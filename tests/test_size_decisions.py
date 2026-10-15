@@ -26,6 +26,10 @@ import cbom  # noqa: E402
 import quantum_mapper as qm  # noqa: E402
 
 FACTS_PATH = os.path.join(ROOT, "data", "manual_facts.json")
+if not os.path.isfile(FACTS_PATH):
+    # manual_facts.json is an optional override file (Solo plan, Day 4): the
+    # pipeline must work without it, so these tests simply do not apply.
+    raise unittest.SkipTest("data/manual_facts.json not present")
 PART1, VIDEO = "Final-Year-project-part1", "Secure-Video-Steganography"
 
 

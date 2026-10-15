@@ -20,8 +20,10 @@ SCANNER_VERSION = "0.4.0"
 # Day 4: smarter key-size extraction lives in its own module
 try:
     from key_size import extract_key_info
+    from finding import finalize, default_project
 except ImportError:
     from src.key_size import extract_key_info
+    from src.finding import finalize, default_project
 
 SCAN_EXTENSIONS = {
     ".py", ".java", ".js", ".ts", ".c", ".cpp", ".h", ".go", ".rs",
@@ -175,9 +177,25 @@ def detect_regex(rel_path, text):
     return findings
 
 
-# For now every extension keeps the old behaviour (same regex everywhere).
+def detect_python(rel_path, text):
+    """Python: regex detector plus AST detector (AST only adds, never removes).
+
+    If the file does not parse (py2, syntax error) detect_ast returns None and
+    the result is exactly the regex result.
+    """
+    try:
+        from ast_detector import detect_ast, merge_ast_into_regex, refine_unknown_sizes
+    except ImportError:
+        from src.ast_detector import detect_ast, merge_ast_into_regex, refine_unknown_sizes
+    found = detect_regex(rel_path, text)
+    merged = merge_ast_into_regex(found, detect_ast(rel_path, text))
+    refine_unknown_sizes(text, merged)      # Day 4: constant propagation
+    return merged
+
+
+# Every extension keeps the regex detector; Python also gets the AST detector.
 for _ext in SCAN_EXTENSIONS:
-    register(_ext, detect_regex)
+    register(_ext, detect_python if _ext == ".py" else detect_regex)
 
 
 def scan_file(path, root):
@@ -201,25 +219,15 @@ def scan_file(path, root):
         findings.extend(fn(rel_path, text))
     # Contract fields every finding carries (later steps fill the real values).
     lang = LANGUAGE_BY_EXT.get(os.path.splitext(path)[1].lower(), "unknown")
+    project = default_project(root)
     for f in findings:
-        f.setdefault("language", lang)
-        f.setdefault("usage_purpose", "unknown")
-        f.setdefault("flags", [])
+        finalize(f, project=project, language=lang)
     return findings
 
 
 def scan_path(root):
-    """Walk a directory (or single file) and scan every eligible source file."""
-    root = os.path.abspath(root)
-    findings = []
-    if os.path.isfile(root):
-        return scan_file(root, os.path.dirname(root))
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        for name in sorted(filenames):
-            if os.path.splitext(name)[1].lower() in SCAN_EXTENSIONS:
-                findings.extend(scan_file(os.path.join(dirpath, name), root))
-    return findings
+    """Backward-compatible wrapper: scan() and return only the findings list."""
+    return scan(root).findings
 
 
 import time

@@ -1,11 +1,19 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import scanner  # noqa: E402
 
+TARGETS = ROOT / "data" / "targets"
+needs_targets = pytest.mark.skipif(
+    not TARGETS.is_dir() or not any(TARGETS.iterdir()),
+    reason="clone the target repos first (git submodule update --init)")
 
+
+@needs_targets
 def test_scan_matches_scan_path_on_real_targets():
     targets = ROOT / "data" / "targets"
     dirs = sorted(p for p in targets.iterdir() if p.is_dir())
@@ -35,10 +43,11 @@ def test_missing_path_reports_error(tmp_path):
     assert res.errors and res.findings == []
 
 
+@needs_targets
 def test_findings_carry_contract_fields():
     targets = ROOT / "data" / "targets"
-    need = {"file", "line", "language", "primitive", "pattern_id",
-            "usage_purpose", "confidence", "key_size", "snippet", "flags"}
+    from finding import REQUIRED_FIELDS
+    need = set(REQUIRED_FIELDS)
     total = 0
     for d in sorted(p for p in targets.iterdir() if p.is_dir()):
         for f in scanner.scan(str(d)).findings:
@@ -48,12 +57,13 @@ def test_findings_carry_contract_fields():
     assert total > 0
 
 
+@needs_targets
 def test_golden_findings_unchanged():
     """The 31 known findings must keep appearing (guard for the AST refactor)."""
     import json
     golden = sorted(tuple(x) for x in json.load(open(ROOT / "tests" / "golden_findings.json")))
     got = []
-    for d in sorted(p for p in (ROOT / "data" / "targets").iterdir() if p.is_dir()):
+    for d in sorted(p for p in TARGETS.iterdir() if p.is_dir()):
         for f in scanner.scan(str(d)).findings:
             got.append((f["file"], f["line"], f["pattern_id"], f["primitive"]))
     assert len(golden) == 31
