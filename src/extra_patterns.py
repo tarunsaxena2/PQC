@@ -1,4 +1,4 @@
-﻿"""
+"""
 extra_patterns.py - Day 3: crypto patterns beyond RSA.
 
 Direct rule of the quantum threat:

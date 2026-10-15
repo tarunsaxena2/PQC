@@ -1,4 +1,4 @@
-﻿# Fixture 3: non-RSA primitives (ECC / DSA / DH / AES / SHA)
+# Fixture 3: non-RSA primitives (ECC / DSA / DH / AES / SHA)
 import hashlib
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM

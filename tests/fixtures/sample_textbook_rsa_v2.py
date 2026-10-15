@@ -1,4 +1,4 @@
-﻿# Fixture 2: other common textbook-RSA styles
+# Fixture 2: other common textbook-RSA styles
 import random
 from math import gcd
 from sympy import randprime, mod_inverse

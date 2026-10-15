@@ -1,4 +1,4 @@
-﻿"""
+"""
 run_all.py - Week 1 Day 5: scan BOTH target repos and write ONE findings.json.
 
 Why this file exists:

@@ -1,4 +1,4 @@
-﻿"""
+"""
 key_size.py - Day 4: key-size extraction for scanner.py.
 
 Problems this module fixes (found on the two target repos):

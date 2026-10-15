@@ -1,4 +1,4 @@
-﻿# Fixture: textbook RSA with no padding (used to sanity-check scanner.py)
+# Fixture: textbook RSA with no padding (used to sanity-check scanner.py)
 from Crypto.PublicKey import RSA
 from Crypto.Util.number import getPrime
 import rsa

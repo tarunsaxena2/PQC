@@ -1,4 +1,4 @@
-﻿"""
+"""
 crosscheck.py - Week 2 Day 1: verify scanner output against the real source.
 
 Two checks:

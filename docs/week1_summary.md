@@ -1,4 +1,4 @@
-﻿# Week 1 Summary: Repository Setup & Detection Engine Core
+# Week 1 Summary: Repository Setup & Detection Engine Core
 
 **Owner:** Tarun Saxena (Detection Engine Lead) | **Branch:** `tarun/detection-engine`
 **Sprint goal:** a general-purpose crypto detection engine (not only RSA), tested on both target repos.

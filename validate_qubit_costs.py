@@ -1,4 +1,4 @@
-﻿"""
+"""
 validate_qubit_costs.py - Shor qubit-cost ki independent manual check (Issue #7)
 
 Kaam: findings.json ke verified modulus sizes se qubits khud recalculate

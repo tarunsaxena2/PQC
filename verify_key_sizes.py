@@ -1,4 +1,4 @@
-﻿"""
+"""
 verify_key_sizes.py - findings.json key sizes ki sanity check (Issue #2)
 
 Kaam: key sizes validate karna aur har project ka summary dena.

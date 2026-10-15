@@ -1,4 +1,4 @@
-﻿"""
+"""
 test_risk_report_generation.py - end-to-end check (Issue #8)
 
 generate_risk_report.py ko asli CLI ki tarah chalata hai (subprocess),

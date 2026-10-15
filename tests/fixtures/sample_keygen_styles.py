@@ -1,4 +1,4 @@
-﻿# Fixture 4: key-size styles
+# Fixture 4: key-size styles
 from Crypto.PublicKey import RSA
 from Crypto.Util import number
 

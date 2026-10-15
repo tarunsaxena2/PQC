@@ -1,4 +1,4 @@
-﻿"""
+"""
 generate_risk_report.py - risk_report.md auto-generate (Issue #8)
 
 Pipeline: findings.json -> quantum_mapper -> qubit cost -> markdown.

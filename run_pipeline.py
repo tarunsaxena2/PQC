@@ -1,4 +1,4 @@
-﻿"""
+"""
 run_pipeline.py - poori pipeline ek command mein (Issue #2)
 
 Chain: scanner (run_all.py) -> mapper + estimator (generate_risk_report.py)
