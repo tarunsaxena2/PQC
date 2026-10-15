@@ -46,3 +46,15 @@ def test_findings_carry_contract_fields():
             assert isinstance(f["flags"], list)
             total += 1
     assert total > 0
+
+
+def test_golden_findings_unchanged():
+    """The 31 known findings must keep appearing (guard for the AST refactor)."""
+    import json
+    golden = sorted(tuple(x) for x in json.load(open(ROOT / "tests" / "golden_findings.json")))
+    got = []
+    for d in sorted(p for p in (ROOT / "data" / "targets").iterdir() if p.is_dir()):
+        for f in scanner.scan(str(d)).findings:
+            got.append((f["file"], f["line"], f["pattern_id"], f["primitive"]))
+    assert len(golden) == 31
+    assert sorted(got) == golden
