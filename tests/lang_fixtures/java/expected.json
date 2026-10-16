@@ -1,0 +1,165 @@
+{
+  "RsaKeyGen.java": [
+    {
+      "line": 7,
+      "primitive": "RSA",
+      "key_size": 1024,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "getInstance(\"RSA\")"
+    },
+    {
+      "line": 13,
+      "primitive": "RSA",
+      "key_size": 3072,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "getInstance(\"RSA\")"
+    }
+  ],
+  "RsaCipherNoPadding.java": [
+    {
+      "line": 5,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [
+        "NO_PADDING"
+      ],
+      "purpose": "encrypt",
+      "needle": "RSA/ECB/NoPadding"
+    }
+  ],
+  "RsaPaddingModes.java": [
+    {
+      "line": 6,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [
+        "PKCS1_V15"
+      ],
+      "purpose": "encrypt",
+      "needle": "RSA/ECB/PKCS1Padding"
+    },
+    {
+      "line": 10,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "encrypt",
+      "needle": "OAEPWithSHA-256AndMGF1Padding"
+    }
+  ],
+  "EcAndDh.java": [
+    {
+      "line": 7,
+      "primitive": "ECC",
+      "key_size": 256,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "getInstance(\"EC\")"
+    },
+    {
+      "line": 11,
+      "primitive": "DH",
+      "key_size": 2048,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "getInstance(\"DH\")"
+    },
+    {
+      "line": 15,
+      "primitive": "ECC",
+      "key_size": null,
+      "flags": [],
+      "purpose": "key-agreement",
+      "needle": "KeyAgreement.getInstance(\"ECDH\")"
+    }
+  ],
+  "SignatureAlgos.java": [
+    {
+      "line": 5,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "sign",
+      "needle": "SHA256withRSA"
+    },
+    {
+      "line": 8,
+      "primitive": "ECC",
+      "key_size": null,
+      "flags": [],
+      "purpose": "sign",
+      "needle": "SHA256withECDSA"
+    }
+  ],
+  "HashAndRng.java": [
+    {
+      "line": 7,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [
+        "WEAK_HASH"
+      ],
+      "purpose": "hash",
+      "needle": "getInstance(\"MD5\")"
+    },
+    {
+      "line": 8,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [
+        "WEAK_HASH"
+      ],
+      "purpose": "hash",
+      "needle": "getInstance(\"SHA-1\")"
+    },
+    {
+      "line": 9,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "hash",
+      "needle": "getInstance(\"SHA-256\")"
+    },
+    {
+      "line": 12,
+      "primitive": "RNG",
+      "key_size": null,
+      "flags": [
+        "INSECURE_RNG"
+      ],
+      "purpose": "random",
+      "needle": "new Random()"
+    }
+  ],
+  "AesModes.java": [
+    {
+      "line": 6,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "ECB"
+      ],
+      "purpose": "encrypt",
+      "needle": "AES/ECB/PKCS5Padding"
+    },
+    {
+      "line": 9,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [],
+      "purpose": "encrypt",
+      "needle": "AES/GCM/NoPadding"
+    },
+    {
+      "line": 12,
+      "primitive": "AES",
+      "key_size": 128,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "KeyGenerator.getInstance(\"AES\")"
+    }
+  ],
+  "SafeNoCrypto.java": []
+}

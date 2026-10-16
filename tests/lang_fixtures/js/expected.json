@@ -1,0 +1,179 @@
+{
+  "rsa_keygen.js": [
+    {
+      "line": 4,
+      "primitive": "RSA",
+      "key_size": 1024,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "generateKeyPairSync('rsa'"
+    },
+    {
+      "line": 9,
+      "primitive": "RSA",
+      "key_size": 4096,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "generateKeyPairSync('rsa'"
+    }
+  ],
+  "rsa_padding.js": [
+    {
+      "line": 4,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [
+        "PKCS1_V15"
+      ],
+      "purpose": "encrypt",
+      "needle": "RSA_PKCS1_PADDING"
+    },
+    {
+      "line": 7,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "encrypt",
+      "needle": "RSA_PKCS1_OAEP_PADDING"
+    }
+  ],
+  "ec_dh.js": [
+    {
+      "line": 3,
+      "primitive": "ECC",
+      "key_size": 256,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "generateKeyPairSync('ec'"
+    },
+    {
+      "line": 4,
+      "primitive": "DH",
+      "key_size": 2048,
+      "flags": [],
+      "purpose": "key-agreement",
+      "needle": "createDiffieHellman(2048)"
+    },
+    {
+      "line": 5,
+      "primitive": "ECC",
+      "key_size": 256,
+      "flags": [],
+      "purpose": "key-agreement",
+      "needle": "createECDH('prime256v1')"
+    }
+  ],
+  "sign_verify.js": [
+    {
+      "line": 4,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "sign",
+      "needle": "createSign('RSA-SHA256')"
+    },
+    {
+      "line": 9,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "verify",
+      "needle": "createVerify('RSA-SHA256')"
+    }
+  ],
+  "hash_cipher.js": [
+    {
+      "line": 3,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [
+        "WEAK_HASH"
+      ],
+      "purpose": "hash",
+      "needle": "createHash('md5')"
+    },
+    {
+      "line": 4,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [
+        "WEAK_HASH"
+      ],
+      "purpose": "hash",
+      "needle": "createHash('sha1')"
+    },
+    {
+      "line": 5,
+      "primitive": "SHA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "hash",
+      "needle": "createHash('sha256')"
+    },
+    {
+      "line": 6,
+      "primitive": "AES",
+      "key_size": 128,
+      "flags": [
+        "ECB"
+      ],
+      "purpose": "encrypt",
+      "needle": "aes-128-ecb"
+    },
+    {
+      "line": 7,
+      "primitive": "AES",
+      "key_size": 256,
+      "flags": [],
+      "purpose": "encrypt",
+      "needle": "aes-256-gcm"
+    }
+  ],
+  "jwt_webcrypto.js": [
+    {
+      "line": 3,
+      "primitive": "RSA",
+      "key_size": null,
+      "flags": [],
+      "purpose": "sign",
+      "needle": "algorithm: 'RS256'"
+    },
+    {
+      "line": 4,
+      "primitive": "ECC",
+      "key_size": null,
+      "flags": [],
+      "purpose": "sign",
+      "needle": "algorithm: 'ES256'"
+    },
+    {
+      "line": 7,
+      "primitive": "RSA",
+      "key_size": 2048,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "crypto.subtle.generateKey("
+    },
+    {
+      "line": 12,
+      "primitive": "ECC",
+      "key_size": 256,
+      "flags": [],
+      "purpose": "keygen",
+      "needle": "crypto.subtle.generateKey("
+    }
+  ],
+  "weak_rng.ts": [
+    {
+      "line": 4,
+      "primitive": "RNG",
+      "key_size": null,
+      "flags": [
+        "INSECURE_RNG"
+      ],
+      "purpose": "random",
+      "needle": "Math.random()"
+    }
+  ],
+  "safe_negative.js": []
+}

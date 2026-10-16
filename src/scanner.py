@@ -194,8 +194,18 @@ def detect_python(rel_path, text):
 
 
 # Every extension keeps the regex detector; Python also gets the AST detector.
+def detect_java_file(rel_path, text):
+    """Java: the dedicated detector (Day 7) replaces the generic regex one."""
+    try:
+        from java_detector import detect_java
+    except ImportError:
+        from src.java_detector import detect_java
+    return detect_java(rel_path, text)
+
+
+_DEDICATED = {".py": detect_python, ".java": detect_java_file}
 for _ext in SCAN_EXTENSIONS:
-    register(_ext, detect_python if _ext == ".py" else detect_regex)
+    register(_ext, _DEDICATED.get(_ext, detect_regex))
 
 
 def scan_file(path, root):
@@ -285,6 +295,14 @@ def scan(path, options=None):
             for name in sorted(filenames):
                 if os.path.splitext(name)[1].lower() in SCAN_EXTENSIONS:
                     todo.append((os.path.join(dirpath, name), root))
+    java_token = None
+    java_files = [f for f, _ in todo if f.lower().endswith(".java")]
+    if java_files:                         # cross-file constants (Day 8)
+        try:
+            import java_detector as _jd
+        except ImportError:
+            from src import java_detector as _jd
+        java_token = _jd.use_index(_jd.build_index(java_files))
     for fpath, base in todo:
         try:
             too_big = os.path.getsize(fpath) > opts.max_file_bytes
@@ -297,6 +315,8 @@ def scan(path, options=None):
             continue
         res.findings.extend(scan_file(fpath, base))
         res.files_scanned += 1
+    if java_token is not None:
+        _jd.reset_index(java_token)
     res.seconds = round(time.time() - start, 3)
     return res
 
