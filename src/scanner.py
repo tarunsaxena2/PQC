@@ -328,6 +328,8 @@ def scan(path, options=None):
         res.files_scanned += 1
     if java_token is not None:
         _jd.reset_index(java_token)
+    # Stable, readable order for tables and exports.
+    res.findings.sort(key=lambda f: (f["file"], f["line"], f["pattern_id"]))
     res.seconds = round(time.time() - start, 3)
     return res
 
