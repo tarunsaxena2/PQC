@@ -26,7 +26,7 @@ except ImportError:
     from src.finding import finalize, default_project
 
 SCAN_EXTENSIONS = {
-    ".py", ".java", ".js", ".ts", ".c", ".cpp", ".h", ".go", ".rs",
+    ".py", ".java", ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".c", ".cpp", ".h", ".go", ".rs",
     ".php", ".rb", ".cs", ".sh", ".pem", ".key", ".pub",
 }
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "build", "dist"}
@@ -142,6 +142,7 @@ for _p in ALL_PATTERNS:
 
 LANGUAGE_BY_EXT = {
     ".py": "python", ".java": "java", ".js": "javascript", ".ts": "typescript",
+    ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript", ".tsx": "typescript",
     ".c": "c", ".cpp": "cpp", ".h": "c", ".go": "go", ".rs": "rust",
     ".php": "php", ".rb": "ruby", ".cs": "csharp", ".sh": "shell",
     ".pem": "key-file", ".key": "key-file", ".pub": "key-file",
@@ -203,7 +204,17 @@ def detect_java_file(rel_path, text):
     return detect_java(rel_path, text)
 
 
+def detect_js_file(rel_path, text):
+    """JavaScript / TypeScript: the dedicated detector (Day 9)."""
+    try:
+        from js_detector import detect_js
+    except ImportError:
+        from src.js_detector import detect_js
+    return detect_js(rel_path, text)
+
+
 _DEDICATED = {".py": detect_python, ".java": detect_java_file}
+_DEDICATED.update({e: detect_js_file for e in (".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx")})
 for _ext in SCAN_EXTENSIONS:
     register(_ext, _DEDICATED.get(_ext, detect_regex))
 
@@ -267,7 +278,7 @@ def _looks_minified(path):
     name = os.path.basename(path).lower()
     if ".min." in name or name.endswith((".bundle.js", ".chunk.js")):
         return True
-    if os.path.splitext(name)[1] not in (".js", ".ts"):
+    if os.path.splitext(name)[1] not in (".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx"):
         return False
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:

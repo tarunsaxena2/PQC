@@ -244,7 +244,7 @@ def look_local(consts):
     return look
 
 
-_TOK = re.compile(r"\s*(?:(\d+)[lL]?|([A-Za-z_][\w.]*)|(<<|>>|[-+*/()]))")
+_TOK = re.compile(r"\s*(?:(0[xX][0-9a-fA-F]+|\d[\d_]*)[lL]?|([A-Za-z_$][\w.$]*)|(<<|>>|\*\*|[-+*/()]))")
 
 
 def eval_int(expr, lookup, depth=0):
@@ -288,9 +288,9 @@ def eval_int(expr, lookup, depth=0):
         if t == "-":
             state["inferred"] = True
             return -primary()
-        if t.isdigit():
-            return int(t)
-        if re.match(r"[A-Za-z_]", t):
+        if t[0].isdigit():
+            return int(t.replace("_", ""), 0) if t[:2].lower() == "0x" else int(t.replace("_", ""))
+        if re.match(r"[A-Za-z_$]", t):
             v, kind = lookup(t)
             if v is None:
                 raise ValueError
@@ -300,11 +300,22 @@ def eval_int(expr, lookup, depth=0):
             return v
         raise ValueError
 
-    def mul():
+    def power():
         v = primary()
+        if peek() == "**":                          # JavaScript: right-associative
+            take()
+            e = power()
+            state["inferred"] = True
+            if not 0 <= e <= 32:
+                raise ValueError
+            v = v ** e
+        return v
+
+    def mul():
+        v = power()
         while peek() in ("*", "/"):
             op = take()
-            r = primary()
+            r = power()
             state["inferred"] = True
             if op == "*":
                 v *= r
