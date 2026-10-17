@@ -1,0 +1,260 @@
+{
+  "py": [
+    {
+      "file": "pkg/utils/crypto_helpers.py",
+      "line": 1,
+      "pattern_id": "AES-IMPORT",
+      "wrapper": null,
+      "callers": [
+        [
+          "pkg/app/api.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/app/service.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/app/worker.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/scripts/cli.py",
+          1,
+          "module-import",
+          1
+        ]
+      ],
+      "caller_count": 4
+    },
+    {
+      "file": "pkg/utils/crypto_helpers.py",
+      "line": 2,
+      "pattern_id": "RSA-IMPORT-PYCRYPTODOME",
+      "wrapper": null,
+      "callers": [
+        [
+          "pkg/app/api.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/app/service.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/app/worker.py",
+          1,
+          "module-import",
+          1
+        ],
+        [
+          "pkg/scripts/cli.py",
+          1,
+          "module-import",
+          1
+        ]
+      ],
+      "caller_count": 4
+    },
+    {
+      "file": "pkg/utils/crypto_helpers.py",
+      "line": 6,
+      "pattern_id": "AES-ECB",
+      "wrapper": "encrypt_blob",
+      "callers": [
+        [
+          "pkg/app/controller.py",
+          5,
+          "import",
+          2
+        ],
+        [
+          "pkg/app/service.py",
+          5,
+          "import",
+          1
+        ],
+        [
+          "pkg/app/service.py",
+          9,
+          "import",
+          1
+        ],
+        [
+          "pkg/app/worker.py",
+          5,
+          "import",
+          1
+        ],
+        [
+          "pkg/utils/crypto_helpers.py",
+          15,
+          "same-file",
+          1
+        ]
+      ],
+      "caller_count": 4
+    },
+    {
+      "file": "pkg/utils/crypto_helpers.py",
+      "line": 6,
+      "pattern_id": "AES-NEW",
+      "wrapper": "encrypt_blob",
+      "callers": [
+        [
+          "pkg/app/controller.py",
+          5,
+          "import",
+          2
+        ],
+        [
+          "pkg/app/service.py",
+          5,
+          "import",
+          1
+        ],
+        [
+          "pkg/app/service.py",
+          9,
+          "import",
+          1
+        ],
+        [
+          "pkg/app/worker.py",
+          5,
+          "import",
+          1
+        ],
+        [
+          "pkg/utils/crypto_helpers.py",
+          15,
+          "same-file",
+          1
+        ]
+      ],
+      "caller_count": 4
+    },
+    {
+      "file": "pkg/utils/crypto_helpers.py",
+      "line": 11,
+      "pattern_id": "RSA-GEN-PYCRYPTODOME",
+      "wrapper": "make_key",
+      "caller_count": 2,
+      "callers": [
+        [
+          "pkg/app/api.py",
+          5,
+          "import",
+          1
+        ],
+        [
+          "pkg/scripts/cli.py",
+          5,
+          "import",
+          1
+        ]
+      ]
+    }
+  ],
+  "js": [
+    {
+      "file": "utils/crypto.js",
+      "line": 4,
+      "pattern_id": "JS-HASH-MD5",
+      "wrapper": "hashPassword",
+      "caller_count": 5,
+      "callers": [
+        [
+          "routes/admin.js",
+          5,
+          "import",
+          1
+        ],
+        [
+          "routes/alias.js",
+          4,
+          "import",
+          1
+        ],
+        [
+          "routes/index.js",
+          4,
+          "import",
+          2
+        ],
+        [
+          "routes/login.js",
+          4,
+          "import",
+          1
+        ],
+        [
+          "routes/login.js",
+          8,
+          "import",
+          1
+        ],
+        [
+          "utils/crypto.js",
+          10,
+          "same-file",
+          1
+        ]
+      ]
+    },
+    {
+      "file": "utils/crypto.js",
+      "line": 7,
+      "pattern_id": "JS-KEYPAIR-RSA",
+      "wrapper": "makeKey",
+      "caller_count": 1,
+      "callers": [
+        [
+          "routes/admin.js",
+          4,
+          "import",
+          1
+        ]
+      ]
+    }
+  ],
+  "java": [
+    {
+      "file": "util/CryptoUtil.java",
+      "line": 7,
+      "pattern_id": "JAVA-CIPHER-AES",
+      "wrapper": "CryptoUtil.aesCipher",
+      "caller_count": 3,
+      "callers": [
+        [
+          "app/Main.java",
+          5,
+          "class-ref",
+          2
+        ],
+        [
+          "app/Service.java",
+          7,
+          "class-ref",
+          1
+        ],
+        [
+          "util/CryptoUtil.java",
+          11,
+          "same-file",
+          1
+        ]
+      ]
+    }
+  ]
+}

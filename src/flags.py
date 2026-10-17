@@ -18,6 +18,11 @@ the pattern) and the Python-only checks (hard-coded keys and IVs through the
 syntax tree, textbook RSA through the existing padding heuristic).
 """
 import ast
+
+try:
+    from astcache import parse as _parse_cached
+except ImportError:
+    from src.astcache import parse as _parse_cached
 import re
 
 try:
@@ -135,8 +140,10 @@ def _arg(call, index, *names):
 
 def python_hardcoded_flags(text, findings):
     """HARDCODED_KEY / HARDCODED_IV on AES.new, AESGCM, Fernet calls."""
+    if not any(f.get("pattern_id") in _KEY_PATTERNS for f in findings):
+        return findings
     try:
-        tree = ast.parse(text)
+        tree = _parse_cached(text)
     except (SyntaxError, ValueError, RecursionError):
         return findings
     resolver = Resolver(tree)

@@ -16,6 +16,12 @@ detect_ast(rel_path, text) returns None when the file cannot be parsed (py2,
 syntax error), so the caller falls back to the regex detector.
 """
 import ast
+import re
+
+try:
+    from astcache import parse as _parse_cached
+except ImportError:
+    from src.astcache import parse as _parse_cached
 
 try:
     from const_resolver import Resolver
@@ -49,6 +55,8 @@ SIZE_ARGS = {
     "RSA-GEN-CRYPTOGRAPHY": (1, ("key_size",)),
 }
 MIN_BITS, MAX_BITS = 8, 16384
+# Every aliased call starts from an import that names one of these top-level modules.
+_API_ROOTS = re.compile(r"\b(?:%s)\b" % "|".join(sorted({k.split(".")[0] for k in CALL_TABLE})))
 
 
 def _pattern_index():
@@ -146,8 +154,10 @@ def _name_basis(pid, call, kind):
 
 def detect_ast(rel_path, text):
     """Find crypto API calls through import aliases. None if text won't parse."""
+    if not _API_ROOTS.search(text):
+        return []                  # no crypto module is named anywhere: nothing to resolve
     try:
-        tree = ast.parse(text)
+        tree = _parse_cached(text)
     except (SyntaxError, ValueError, RecursionError):
         return None
     aliases = build_alias_map(tree)
@@ -226,11 +236,13 @@ def refine_unknown_sizes(text, findings):
     finding's line is looked up in the syntax tree and its size argument is
     resolved by constant propagation. Returns how many findings were filled.
     """
+    patterns = _pattern_index()
+    if not any((patterns.get(f["pattern_id"]) or {}).get("keygen") for f in findings):
+        return 0
     try:
-        tree = ast.parse(text)
+        tree = _parse_cached(text)
     except (SyntaxError, ValueError, RecursionError):
         return 0
-    patterns = _pattern_index()
     resolver = Resolver(tree)
     calls_by_line = {}
     for node in ast.walk(tree):

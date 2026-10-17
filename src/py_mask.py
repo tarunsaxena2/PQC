@@ -85,3 +85,19 @@ class PyMask:
                 if pattern_id not in STRING_OK:        # prose string
                     return True
         return False
+
+
+class LazyPyMask:
+    """A PyMask that tokenises the file only when the first regex match needs checking.
+
+    Most files contain no crypto at all; for them the mask is never built.
+    """
+
+    def __init__(self, text):
+        self._text = text
+        self._mask = None
+
+    def hides(self, line_no, col, pattern_id):
+        if self._mask is None:
+            self._mask = PyMask(self._text)
+        return self._mask.hides(line_no, col, pattern_id)

@@ -25,6 +25,7 @@ df = pd.DataFrame([{
     "purpose": m.get("usage_purpose"), "flags": ", ".join(m.get("flags") or []),
     "quantum": m.get("quantum_algorithm"), "impact": m.get("impact"),
     "phase": PHASES[m["phase"]][0], "confidence": m.get("confidence"),
+    "wrapper": m.get("wrapper"), "caller_files": m.get("caller_count", 0),
 } for m in mapped])
 
 c1, c2, c3, c4 = st.columns(4)
@@ -75,3 +76,9 @@ with right:
     st.write(m.get("mapper_note") or "")
     st.write("Roadmap phase: **%s**, %s" % (PHASES[m["phase"]][0], m["phase_reason"]))
     st.success("Recommended: " + m["recommendation"])
+    if m.get("wrapper"):
+        st.write("Inside function **%s**, called from **%d file(s)**." % (m["wrapper"], m.get("caller_count", 0)))
+    elif m.get("caller_count"):
+        st.write("Module-level code, imported by **%d file(s)**." % m["caller_count"])
+    if m.get("callers"):
+        st.dataframe(pd.DataFrame(m["callers"]), width="stretch", hide_index=True)

@@ -191,10 +191,10 @@ def detect_python(rel_path, text):
     except ImportError:
         from src.ast_detector import detect_ast, merge_ast_into_regex, refine_unknown_sizes
     try:
-        from py_mask import PyMask
+        from py_mask import LazyPyMask
     except ImportError:
-        from src.py_mask import PyMask
-    found = detect_regex(rel_path, text, PyMask(text))   # not comments / docstrings / prose
+        from src.py_mask import LazyPyMask
+    found = detect_regex(rel_path, text, LazyPyMask(text))   # not comments / docstrings / prose
     merged = merge_ast_into_regex(found, detect_ast(rel_path, text))
     refine_unknown_sizes(text, merged)      # Day 4: constant propagation
     try:
@@ -335,6 +335,7 @@ def scan(path, options=None):
         except ImportError:
             from src import java_detector as _jd
         java_token = _jd.use_index(_jd.build_index(java_files))
+    scanned = []                           # files that were really scanned (not skipped)
     for fpath, base in todo:
         try:
             too_big = os.path.getsize(fpath) > opts.max_file_bytes
@@ -347,10 +348,20 @@ def scan(path, options=None):
             continue
         res.findings.extend(scan_file(fpath, base))
         res.files_scanned += 1
+        scanned.append((fpath, base))
     if java_token is not None:
         _jd.reset_index(java_token)
     # Stable, readable order for tables and exports.
     res.findings.sort(key=lambda f: (f["file"], f["line"], f["pattern_id"]))
+    if res.findings:                       # Day 13: who calls the code around each finding
+        try:
+            try:
+                from callgraph import attach_callers
+            except ImportError:
+                from src.callgraph import attach_callers
+            attach_callers(res.findings, [(fp, os.path.relpath(fp, b).replace(os.sep, "/")) for fp, b in scanned])
+        except Exception as exc:           # never let the extra analysis break a scan
+            res.errors.append("Caller analysis skipped: %s" % exc)
     res.seconds = round(time.time() - start, 3)
     return res
 

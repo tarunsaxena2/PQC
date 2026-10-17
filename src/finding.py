@@ -36,6 +36,9 @@ def finalize(finding, project="", language="unknown"):
     finding.setdefault("language", language)
     finding.setdefault("usage_purpose", "unknown")
     finding.setdefault("flags", [])
+    finding.setdefault("wrapper", None)         # Day 13: set by callgraph.attach_callers
+    finding.setdefault("callers", [])
+    finding.setdefault("caller_count", 0)
     finding.setdefault("key_size", None)
     finding.setdefault(
         "key_size_source",

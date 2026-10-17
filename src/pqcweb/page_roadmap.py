@@ -34,6 +34,7 @@ for p in PHASES:
             continue
         st.dataframe(pd.DataFrame([{
             "file": m["file"], "line": m["line"], "primitive": m["primitive"],
+            "callers": m.get("caller_count", 0),
             "why": m["phase_reason"], "recommended": m["recommendation"],
         } for m in group]), width="stretch", hide_index=True)
 
