@@ -25,6 +25,7 @@ WEAK_FLAGS = {
     "WEAK_HASH": "MD5 / SHA-1 are collision-broken",
     "INSECURE_RNG": "not a cryptographically secure random source",
     "HARDCODED_KEY": "key material is hard-coded",
+    "HARDCODED_IV": "IV / nonce is hard-coded",
     "SMALL_KEY": "key is too small",
 }
 FLAG_HELP = dict(WEAK_FLAGS)

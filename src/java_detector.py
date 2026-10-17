@@ -23,6 +23,11 @@ import contextvars
 import os
 import re
 
+try:
+    from flags import add_flag, apply_basic_flags
+except ImportError:
+    from src.flags import add_flag, apply_basic_flags
+
 # ---- masking ---------------------------------------------------------------
 
 def mask_comments_and_find_strings(text):
@@ -104,7 +109,9 @@ RX_SIG = re.compile(r'\bSignature\s*\.\s*getInstance\s*\(\s*' + _STR)
 RX_KA = re.compile(r'\bKeyAgreement\s*\.\s*getInstance\s*\(\s*' + _STR)
 RX_MD = re.compile(r'\bMessageDigest\s*\.\s*getInstance\s*\(\s*' + _STR)
 RX_KEYGEN = re.compile(r'\bKeyGenerator\s*\.\s*getInstance\s*\(\s*' + _STR)
-RX_SKS = re.compile(r'\bnew\s+SecretKeySpec\s*\([^;{}]*?,\s*' + _STR + r'\s*\)')
+RX_SKS = re.compile(r'\bnew\s+SecretKeySpec\s*\(')
+RX_IV = re.compile(r'\bnew\s+IvParameterSpec\s*\(')
+RX_GCM = re.compile(r'\bnew\s+GCMParameterSpec\s*\(')
 RX_RANDOM = re.compile(r'\bnew\s+(?:java\s*\.\s*util\s*\.\s*)?Random\s*\(')
 RX_MATH_RANDOM = re.compile(r'\bMath\s*\.\s*random\s*\(\s*\)')
 RX_TLR = re.compile(r'\bThreadLocalRandom\s*\.\s*current\s*\(')
@@ -403,6 +410,40 @@ def _first_arg(args):
     return args.strip()
 
 
+def split_args(args):
+    """All top-level comma-separated arguments of an argument list."""
+    out, depth, cur = [], 0, []
+    for ch in args:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    tail = "".join(cur).strip()
+    if tail or out:
+        out.append(tail)
+    return out
+
+
+# Bytes that are written into the source: "text".getBytes(), new byte[]{...},
+# new byte[16] (all zeros), or a decode of a string literal.
+_JAVA_LITERAL_BYTES = re.compile(
+    r'^(?:"[^"\n]*"\s*\.\s*getBytes\s*\([^)]*\)'
+    r'|new\s+byte\s*\[\s*\]\s*\{.*\}'
+    r'|new\s+byte\s*\[\s*\d+\s*\]'
+    r'|(?:(?:java\s*\.\s*util\s*\.\s*)?Base64\s*\.\s*getDecoder\s*\(\s*\)\s*\.\s*decode|DatatypeConverter\s*\.\s*parseHexBinary'
+    r'|Hex\s*\.\s*decodeHex|Hex\s*\.\s*decode)\s*\(\s*"[^"\n]*"\s*\))$', re.S)
+
+
+def is_java_literal_bytes(arg):
+    """True if a key/IV argument is bytes written into the source."""
+    return bool(_JAVA_LITERAL_BYTES.match(arg.strip()))
+
+
 class _Resolver:
     """Resolves int names for one Java file."""
 
@@ -608,9 +649,23 @@ def detect_java(rel_path, text):
             found.append(f)
 
     for m, ln in each(RX_SKS):
-        if m.group(1).upper().startswith("AES"):
-            found.append(_finding(rel_path, lines, ln, "AES", "JAVA-SECRETKEYSPEC-AES",
-                         "SecretKeySpec for AES", "key-material", confidence="medium"))
+        args = split_args(_balanced(code, m.end() - 1)[0] or "")
+        alg = re.fullmatch(_STR, args[1]) if len(args) > 1 else None
+        if alg and alg.group(1).upper().startswith("AES"):
+            f = _finding(rel_path, lines, ln, "AES", "JAVA-SECRETKEYSPEC-AES",
+                         "SecretKeySpec for AES", "key-material", confidence="medium")
+            if is_java_literal_bytes(args[0]):
+                add_flag(f, "HARDCODED_KEY")
+            found.append(f)
+
+    for rx, index, pid in ((RX_IV, 0, "JAVA-IV-STATIC"), (RX_GCM, 1, "JAVA-GCM-NONCE-STATIC")):
+        for m, ln in each(rx):
+            args = split_args(_balanced(code, m.end() - 1)[0] or "")
+            if len(args) > index and is_java_literal_bytes(args[index]):
+                f = _finding(rel_path, lines, ln, "AES", pid,
+                             "IV / nonce written into the source", "key-material", confidence="medium")
+                add_flag(f, "HARDCODED_IV")
+                found.append(f)
 
     for rx, pid, desc in ((RX_RANDOM, "JAVA-RNG-RANDOM", "java.util.Random (not cryptographically secure)"),
                           (RX_MATH_RANDOM, "JAVA-RNG-MATH-RANDOM", "Math.random() (not cryptographically secure)"),
@@ -619,5 +674,6 @@ def detect_java(rel_path, text):
             found.append(_finding(rel_path, lines, ln, "RNG", pid, desc, "random",
                          ["INSECURE_RNG"], confidence="medium"))
 
+    apply_basic_flags(found)
     found.sort(key=lambda f: (f["line"], f["pattern_id"]))
     return found

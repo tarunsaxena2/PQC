@@ -156,14 +156,16 @@ def register(ext, fn):
     DETECTORS.setdefault(ext, []).append(fn)
 
 
-def detect_regex(rel_path, text):
-    """The existing regex detector, moved out of scan_file unchanged."""
+def detect_regex(rel_path, text, mask=None):
+    """The regex detector. `mask` (a PyMask) hides matches inside comments/strings."""
     lines = text.splitlines()
     findings = []
     for idx, line in enumerate(lines):
         for pat in ALL_PATTERNS:
             m = pat["compiled"].search(line)
             if not m:
+                continue
+            if mask is not None and mask.hides(idx + 1, m.start(), pat["id"]):
                 continue
             findings.append({
                 "file": rel_path,
@@ -188,9 +190,18 @@ def detect_python(rel_path, text):
         from ast_detector import detect_ast, merge_ast_into_regex, refine_unknown_sizes
     except ImportError:
         from src.ast_detector import detect_ast, merge_ast_into_regex, refine_unknown_sizes
-    found = detect_regex(rel_path, text)
+    try:
+        from py_mask import PyMask
+    except ImportError:
+        from src.py_mask import PyMask
+    found = detect_regex(rel_path, text, PyMask(text))   # not comments / docstrings / prose
     merged = merge_ast_into_regex(found, detect_ast(rel_path, text))
     refine_unknown_sizes(text, merged)      # Day 4: constant propagation
+    try:
+        from flags import apply_python_flags
+    except ImportError:
+        from src.flags import apply_python_flags
+    apply_python_flags(text, merged)        # Day 12: edge-case flags
     return merged
 
 
@@ -241,8 +252,18 @@ def scan_file(path, root):
     # Contract fields every finding carries (later steps fill the real values).
     lang = LANGUAGE_BY_EXT.get(os.path.splitext(path)[1].lower(), "unknown")
     project = default_project(root)
+    try:
+        from purpose import tag_purpose
+    except ImportError:
+        from src.purpose import tag_purpose
+    try:
+        from flags import apply_basic_flags
+    except ImportError:
+        from src.flags import apply_basic_flags
     for f in findings:
+        tag_purpose(f)
         finalize(f, project=project, language=lang)
+    apply_basic_flags(findings)            # idempotent; covers every language
     return findings
 
 

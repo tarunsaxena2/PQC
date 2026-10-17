@@ -184,10 +184,13 @@ class TestFixturesRegression(unittest.TestCase):
     def test_fixture_totals_do_not_change_silently(self):
         findings = scanner.scan_path(FIXTURES)
         summary = scanner.build_report(FIXTURES, findings)["summary"]
-        self.assertEqual(summary["total_findings"], 48)
+        # 47, not 48: the old count included the comment "# using AES-256 for bulk
+        # data" in sample_other_crypto.py. A comment is not a use of AES, so the
+        # comment/docstring mask (src/py_mask.py) now correctly leaves it out.
+        self.assertEqual(summary["total_findings"], 47)
         self.assertEqual(summary["files_with_findings"], 4)
         self.assertEqual(summary["by_primitive"],
-                         {"AES": 8, "DH": 1, "DSA": 1, "ECC": 5, "RSA": 29, "SHA": 4})
+                         {"AES": 7, "DH": 1, "DSA": 1, "ECC": 5, "RSA": 29, "SHA": 4})
 
 
 if __name__ == "__main__":

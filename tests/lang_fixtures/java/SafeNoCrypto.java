@@ -6,3 +6,10 @@ public class SafeNoCrypto {
         return keyPairs + rsaCount;
     }
 }
+class SafeLookalikes {
+    String padding = "NoPadding";
+    String mode = "ECB";
+    byte[] zeros = new byte[16];
+    String hash = "md5";
+    int sizeOfRsaKey = 1024;
+}

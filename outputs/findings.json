@@ -58,10 +58,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "priv_path, pub_path = rsa_crypto.generate_keypair(",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -76,10 +76,10 @@
       "modulus_bits": null,
       "size_basis": "literal in call",
       "snippet": "digest_hex = hashlib.sha256(secret_key.encode(\"utf-8\")).hexdigest()",
+      "flags": [],
+      "usage_purpose": "hash",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "literal",
       "is_default": false
     },
@@ -94,10 +94,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "e = 65537",
+      "flags": [],
+      "usage_purpose": "unknown",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -113,10 +113,12 @@
       "size_basis": "resolved from 'half' (per-prime, modulus = 2 x)",
       "snippet": "p = number.getPrime(half)",
       "key_size_source": "inferred",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "is_default": true
     },
     {
@@ -131,10 +133,12 @@
       "size_basis": "resolved from 'half' (per-prime, modulus = 2 x)",
       "snippet": "q = number.getPrime(half)",
       "key_size_source": "inferred",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "is_default": true
     },
     {
@@ -148,10 +152,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "n = p * q",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -166,10 +170,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "phi = (p - 1) * (q - 1)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -184,10 +188,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "d = number.inverse(e, phi)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -202,10 +206,12 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "c = pow(m, e, n)",
+      "flags": [
+        "NO_PADDING"
+      ],
+      "usage_purpose": "encrypt",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false,
       "edge_flag": "NO_PADDING"
@@ -221,10 +227,12 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "m = pow(c, d, n)",
+      "flags": [
+        "NO_PADDING"
+      ],
+      "usage_purpose": "decrypt",
       "project": "Secure-Video-Steganography",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false,
       "edge_flag": "NO_PADDING"
@@ -240,10 +248,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "pub, priv = generate_small_keypair()",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -258,10 +266,12 @@
       "modulus_bits": 256,
       "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
       "snippet": "pub, priv = generate_keypair(bits=128)",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "literal",
       "is_default": false
     },
@@ -276,10 +286,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "pub_s, priv_s = generate_small_keypair()",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -294,10 +304,12 @@
       "modulus_bits": 256,
       "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
       "snippet": "pub, priv = generate_keypair(bits=128)",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "literal",
       "is_default": false
     },
@@ -312,10 +324,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "pub, priv = generate_small_keypair()",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -330,10 +342,12 @@
       "modulus_bits": 256,
       "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
       "snippet": "pub, priv = generate_keypair(bits=128)",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "literal",
       "is_default": false
     },
@@ -348,10 +362,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "primes = [p for p in range(2, 40) if isprime(p)]",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -366,10 +380,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "phi = (p - 1) * (q - 1)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -384,10 +398,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "e_candidates = [c for c in range(3, phi) if isprime(c) and phi % c != 0]",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -402,10 +416,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "d = pow(e, -1, phi)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -420,10 +434,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "return randprime(low, high)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -439,10 +453,12 @@
       "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
       "snippet": "p = generate_prime(bits)",
       "key_size_source": "resolved_constant",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "is_default": true
     },
     {
@@ -457,10 +473,12 @@
       "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
       "snippet": "q = generate_prime(bits)",
       "key_size_source": "resolved_constant",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "is_default": true
     },
     {
@@ -475,10 +493,12 @@
       "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
       "snippet": "q = generate_prime(bits)",
       "key_size_source": "resolved_constant",
+      "flags": [
+        "SMALL_KEY"
+      ],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "is_default": true
     },
     {
@@ -492,10 +512,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "n = p * q",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -510,10 +530,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "phi = (p - 1) * (q - 1)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -528,10 +548,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "e = 65537",
+      "flags": [],
+      "usage_purpose": "unknown",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -546,10 +566,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "e = nextprime(e)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -564,10 +584,10 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "d = mod_inverse(e, phi)",
+      "flags": [],
+      "usage_purpose": "keygen",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false
     },
@@ -582,10 +602,12 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "return pow(m, e, n)",
+      "flags": [
+        "NO_PADDING"
+      ],
+      "usage_purpose": "encrypt",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false,
       "edge_flag": "NO_PADDING"
@@ -601,10 +623,12 @@
       "modulus_bits": null,
       "size_basis": null,
       "snippet": "return pow(c, d, n)",
+      "flags": [
+        "NO_PADDING"
+      ],
+      "usage_purpose": "decrypt",
       "project": "Final-Year-project-part1",
       "language": "python",
-      "usage_purpose": "unknown",
-      "flags": [],
       "key_size_source": "unknown",
       "is_default": false,
       "edge_flag": "NO_PADDING"

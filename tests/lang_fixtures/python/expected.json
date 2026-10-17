@@ -1,0 +1,400 @@
+{
+  "py_aes.py": [
+    {
+      "line": 1,
+      "pattern_id": "AES-IMPORT",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 3,
+      "pattern_id": "AES-IMPORT",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 7,
+      "pattern_id": "AES-ECB",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "ECB"
+      ]
+    },
+    {
+      "line": 7,
+      "pattern_id": "AES-NEW",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "ECB"
+      ]
+    },
+    {
+      "line": 11,
+      "pattern_id": "AES-CRYPTOGRAPHY",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": []
+    },
+    {
+      "line": 15,
+      "pattern_id": "AES-FERNET",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": []
+    }
+  ],
+  "py_dh_dsa.py": [
+    {
+      "line": 3,
+      "pattern_id": "DH-GEN",
+      "primitive": "DH",
+      "key_size": 2048,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 4,
+      "pattern_id": "DSA-GEN",
+      "primitive": "DSA",
+      "key_size": 2048,
+      "purpose": "keygen",
+      "flags": []
+    }
+  ],
+  "py_ecc.py": [
+    {
+      "line": 1,
+      "pattern_id": "ECC-IMPORT",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 3,
+      "pattern_id": "ECC-IMPORT",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 7,
+      "pattern_id": "ECC-CURVE-NAME",
+      "primitive": "ECC",
+      "key_size": 256,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 7,
+      "pattern_id": "ECC-GEN-CRYPTOGRAPHY",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 11,
+      "pattern_id": "ECC-ECDSA",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "sign",
+      "flags": []
+    },
+    {
+      "line": 15,
+      "pattern_id": "ECC-ECDH",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "key-agreement",
+      "flags": []
+    },
+    {
+      "line": 18,
+      "pattern_id": "ECC-ECDSA",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "sign",
+      "flags": []
+    },
+    {
+      "line": 19,
+      "pattern_id": "ECC-ECDSA",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "verify",
+      "flags": []
+    }
+  ],
+  "py_edwards.py": [
+    {
+      "line": 1,
+      "pattern_id": "ECC-EDDSA",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "sign",
+      "flags": []
+    },
+    {
+      "line": 2,
+      "pattern_id": "ECC-ECDH",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "key-agreement",
+      "flags": []
+    },
+    {
+      "line": 4,
+      "pattern_id": "ECC-EDDSA",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "sign",
+      "flags": []
+    },
+    {
+      "line": 5,
+      "pattern_id": "ECC-ECDH",
+      "primitive": "ECC",
+      "key_size": null,
+      "purpose": "key-agreement",
+      "flags": []
+    }
+  ],
+  "py_hashes.py": [
+    {
+      "line": 4,
+      "pattern_id": "HASH-SHA2-HASHLIB",
+      "primitive": "SHA",
+      "key_size": 256,
+      "purpose": "hash",
+      "flags": []
+    },
+    {
+      "line": 5,
+      "pattern_id": "HASH-WEAK",
+      "primitive": "SHA",
+      "key_size": null,
+      "purpose": "hash",
+      "flags": [
+        "WEAK_HASH"
+      ]
+    },
+    {
+      "line": 6,
+      "pattern_id": "HASH-WEAK",
+      "primitive": "SHA",
+      "key_size": null,
+      "purpose": "hash",
+      "flags": [
+        "WEAK_HASH"
+      ]
+    },
+    {
+      "line": 7,
+      "pattern_id": "HASH-SHA3-HASHLIB",
+      "primitive": "SHA",
+      "key_size": 256,
+      "purpose": "hash",
+      "flags": []
+    },
+    {
+      "line": 8,
+      "pattern_id": "HASH-SHA2-PYCRYPTODOME",
+      "primitive": "SHA",
+      "key_size": 256,
+      "purpose": "hash",
+      "flags": []
+    }
+  ],
+  "py_rsa_keygen.py": [
+    {
+      "line": 1,
+      "pattern_id": "RSA-IMPORT-PYCRYPTODOME",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 2,
+      "pattern_id": "RSA-IMPORT-PYTHON-RSA",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 6,
+      "pattern_id": "RSA-GEN-PYCRYPTODOME",
+      "primitive": "RSA",
+      "key_size": 2048,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 10,
+      "pattern_id": "RSA-GEN-PYTHON-RSA",
+      "primitive": "RSA",
+      "key_size": 1024,
+      "purpose": "keygen",
+      "flags": [
+        "SMALL_KEY"
+      ]
+    }
+  ],
+  "py_rsa_textbook.py": [
+    {
+      "line": 5,
+      "pattern_id": "RSA-MANUAL-PRIME",
+      "primitive": "RSA",
+      "key_size": 512,
+      "purpose": "keygen",
+      "flags": [
+        "SMALL_KEY"
+      ]
+    },
+    {
+      "line": 6,
+      "pattern_id": "RSA-MANUAL-PRIME",
+      "primitive": "RSA",
+      "key_size": 512,
+      "purpose": "keygen",
+      "flags": [
+        "SMALL_KEY"
+      ]
+    },
+    {
+      "line": 7,
+      "pattern_id": "RSA-MANUAL-MODULUS",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 8,
+      "pattern_id": "RSA-MANUAL-PHI",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 10,
+      "pattern_id": "RSA-MANUAL-MODINV",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "keygen",
+      "flags": []
+    },
+    {
+      "line": 15,
+      "pattern_id": "RSA-MODEXP",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "NO_PADDING"
+      ]
+    },
+    {
+      "line": 19,
+      "pattern_id": "RSA-MODEXP",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "decrypt",
+      "flags": [
+        "NO_PADDING"
+      ]
+    },
+    {
+      "line": 23,
+      "pattern_id": "RSA-MODEXP",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "sign",
+      "flags": [
+        "NO_PADDING"
+      ]
+    },
+    {
+      "line": 27,
+      "pattern_id": "RSA-MODEXP",
+      "primitive": "RSA",
+      "key_size": null,
+      "purpose": "verify",
+      "flags": [
+        "NO_PADDING"
+      ]
+    }
+  ],
+  "py_safe_negative.py": [],
+  "py_hardcoded.py": [
+    {
+      "line": 1,
+      "pattern_id": "AES-IMPORT",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "unknown",
+      "flags": []
+    },
+    {
+      "line": 8,
+      "pattern_id": "AES-NEW",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "HARDCODED_IV",
+        "HARDCODED_KEY"
+      ]
+    },
+    {
+      "line": 12,
+      "pattern_id": "AES-NEW",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "HARDCODED_KEY"
+      ]
+    },
+    {
+      "line": 16,
+      "pattern_id": "AES-FERNET",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": [
+        "HARDCODED_KEY"
+      ]
+    },
+    {
+      "line": 20,
+      "pattern_id": "AES-NEW",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": []
+    },
+    {
+      "line": 25,
+      "pattern_id": "AES-NEW",
+      "primitive": "AES",
+      "key_size": null,
+      "purpose": "encrypt",
+      "flags": []
+    }
+  ]
+}

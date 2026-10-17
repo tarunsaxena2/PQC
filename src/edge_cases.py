@@ -46,6 +46,17 @@ def _python_files(repo_path):
               if not SKIP_DIRS.intersection(f.parts))
 
 
+def padding_flag_in_text(text, rsa_line):
+    """True if raw RSA arithmetic is present, or no secure padding, near rsa_line."""
+    lines = text.splitlines()
+    start = max(0, rsa_line - WINDOW)
+    end = min(len(lines), rsa_line + WINDOW)
+    context = "\n".join(lines[start:end])
+    has_safe = any(re.search(p, context) for p in SAFE_PADDING_PATTERNS)
+    has_raw = any(re.search(p, context) for p in RAW_RSA_PATTERNS)
+    return bool(has_raw or not has_safe)
+
+
 def check_padding(file_path, rsa_line):
     """Flag RSA usage with no secure padding near the given line.
 
@@ -53,15 +64,8 @@ def check_padding(file_path, rsa_line):
     RSA arithmetic is present or no padding pattern is found, else None.
     This is a heuristic: confirm each flag by reading the code.
     """
-    lines = Path(file_path).read_text(errors="ignore").splitlines()
-    start = max(0, rsa_line - WINDOW)
-    end = min(len(lines), rsa_line + WINDOW)
-    context = "\n".join(lines[start:end])
-
-    has_safe = any(re.search(p, context) for p in SAFE_PADDING_PATTERNS)
-    has_raw = any(re.search(p, context) for p in RAW_RSA_PATTERNS)
-
-    if has_raw or not has_safe:
+    text = Path(file_path).read_text(errors="ignore")
+    if padding_flag_in_text(text, rsa_line):
         return {
             "flag": "NO_PADDING",
             "file": str(file_path),

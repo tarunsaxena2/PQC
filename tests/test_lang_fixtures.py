@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "lang_fixtures"
 PRIMITIVES = {"RSA", "ECC", "DH", "DSA", "AES", "SHA", "RNG"}
 FLAGS = {"NO_PADDING", "PKCS1_V15", "ECB", "WEAK_HASH", "INSECURE_RNG",
-         "HARDCODED_KEY", "SMALL_KEY"}
+         "HARDCODED_KEY", "HARDCODED_IV", "SMALL_KEY"}
 PURPOSES = {"keygen", "encrypt", "decrypt", "sign", "verify", "key-agreement",
-            "hash", "random"}
+            "hash", "random", "key-material"}
 EXT = {"java": {".java"}, "js": {".js", ".ts"}}
 
 
@@ -31,9 +31,9 @@ def source_files(lang):
 
 
 @pytest.mark.parametrize("lang", ["java", "js"])
-def test_eight_files_each_with_an_expectation_entry(lang):
+def test_nine_files_each_with_an_expectation_entry(lang):
     files = source_files(lang)
-    assert len(files) == 8
+    assert len(files) == 9
     assert {p.name for p in files} == set(load(lang))
 
 

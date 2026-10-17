@@ -4,7 +4,9 @@
       "line": 7,
       "primitive": "RSA",
       "key_size": 1024,
-      "flags": [],
+      "flags": [
+        "SMALL_KEY"
+      ],
       "purpose": "keygen",
       "needle": "getInstance(\"RSA\")"
     },
@@ -161,5 +163,75 @@
       "needle": "KeyGenerator.getInstance(\"AES\")"
     }
   ],
-  "SafeNoCrypto.java": []
+  "SafeNoCrypto.java": [],
+  "HardcodedSecrets.java": [
+    {
+      "line": 8,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_KEY"
+      ],
+      "purpose": "key-material",
+      "needle": "new SecretKeySpec(\"0123456789abcdef\""
+    },
+    {
+      "line": 11,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_KEY"
+      ],
+      "purpose": "key-material",
+      "needle": "new SecretKeySpec(new byte[]"
+    },
+    {
+      "line": 14,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_KEY"
+      ],
+      "purpose": "key-material",
+      "needle": "new SecretKeySpec(java.util.Base64"
+    },
+    {
+      "line": 17,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [],
+      "purpose": "key-material",
+      "needle": "new SecretKeySpec(raw, \"AES\")"
+    },
+    {
+      "line": 20,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_IV"
+      ],
+      "purpose": "key-material",
+      "needle": "new IvParameterSpec(\"0000000000000000\""
+    },
+    {
+      "line": 23,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_IV"
+      ],
+      "purpose": "key-material",
+      "needle": "new IvParameterSpec(new byte[16])"
+    },
+    {
+      "line": 26,
+      "primitive": "AES",
+      "key_size": null,
+      "flags": [
+        "HARDCODED_IV"
+      ],
+      "purpose": "key-material",
+      "needle": "new GCMParameterSpec(128, new byte[12])"
+    }
+  ]
 }

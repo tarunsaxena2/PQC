@@ -297,7 +297,12 @@ def _automated_flag(group):
     """First non-empty edge-case flag in a group of findings, as text (or None)."""
     for item in group:
         for key in PADDING_FLAG_KEYS:
-            text = qm._flag_text(item.get(key))
+            value = item.get(key)
+            if key == "flags" and isinstance(value, list):
+                # "flags" also carries ECB, WEAK_HASH, SMALL_KEY ...: only the
+                # padding ones are a padding risk.
+                value = [x for x in value if x in ("NO_PADDING", "PKCS1_V15")]
+            text = qm._flag_text(value)
             if text:
                 return text, key
     return None, None

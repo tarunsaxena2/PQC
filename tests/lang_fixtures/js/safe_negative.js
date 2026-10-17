@@ -5,3 +5,7 @@ function aesLikeName(keyPairs) {
   return keyPairs + rsaCount;
 }
 module.exports = { aesLikeName, note };
+const padding = 'RSA_NO_PADDING';
+const mode = 'aes-128-ecb';
+const zeros = Buffer.alloc(16);
+const weak = 1024;

@@ -24,11 +24,15 @@ detect_js(rel_path, text) -> list of finding dicts (the scanner contract).
 import re
 
 try:
-    from java_detector import (MAX_BITS, MIN_BITS, _apply_size, _balanced, _finding,
-                               _first_arg, _inside, curve_bits, eval_int)
+    from java_detector import (MAX_BITS, MIN_BITS, _apply_size, _balanced, _brace_blocks,
+                               _enclosing, _finding, _first_arg, _inside, curve_bits, eval_int,
+                               split_args)
+    from flags import add_flag, apply_basic_flags
 except ImportError:
-    from src.java_detector import (MAX_BITS, MIN_BITS, _apply_size, _balanced, _finding,
-                                   _first_arg, _inside, curve_bits, eval_int)
+    from src.java_detector import (MAX_BITS, MIN_BITS, _apply_size, _balanced, _brace_blocks,
+                                   _enclosing, _finding, _first_arg, _inside, curve_bits,
+                                   eval_int, split_args)
+    from src.flags import add_flag, apply_basic_flags
 
 # ---- masking ---------------------------------------------------------------
 
@@ -137,36 +141,68 @@ _DECL = re.compile(r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*number\s*
 class _Names:
     """Resolves `const NAME = <int expr>` within one file."""
 
-    def __init__(self, code):
+    def __init__(self, code, spans=()):
         self.code = code
+        self.blocks = _brace_blocks(code, list(spans))
         self.decl = {}
         for m in _DECL.finditer(code):
             self.decl.setdefault(m.group(1), []).append(m.group(2).strip())
 
-    def _is_parameter(self, name):
-        n = re.escape(name)
-        return bool(re.search(r"\bfunction\s*[\w$]*\s*\([^)]*\b" + n + r"\b", self.code)
-                    or re.search(r"\([^)()]*\b" + n + r"\b[^)()]*\)\s*(?::\s*[\w<>\[\]]+\s*)?=>", self.code)
-                    or re.search(r"\b" + n + r"\s*=>", self.code))
+    def _is_parameter(self, name, pos=None):
+        """True if `name` is a parameter of a function that contains offset pos.
 
-    def lookup(self, name, depth=0):
+        Without a position the whole file is searched (the cautious answer).
+        """
+        n = re.escape(name)
+        if pos is None:
+            return bool(re.search(r"\bfunction\s*[\w$]*\s*\([^)]*\b" + n + r"\b", self.code)
+                        or re.search(r"\([^)()]*\b" + n + r"\b[^)()]*\)\s*(?::\s*[\w<>\[\]]+\s*)?=>", self.code)
+                        or re.search(r"\b" + n + r"\s*=>", self.code))
+        for start, _end in _enclosing(self.blocks, pos):
+            head_start = max(self.code.rfind(c, 0, start) for c in ";{}") + 1
+            header = self.code[head_start:start]
+            if re.search(r"\([^()]*\b" + n + r"\b[^()]*\)", header) or re.search(r"\b" + n + r"\s*=>", header):
+                return True
+        return False
+
+    def lookup(self, name, depth=0, pos=None):
         if depth > 6 or "." in name:
             return None, "unknown"
         exprs = self.decl.get(name)
-        if not exprs or self._is_parameter(name):
+        if not exprs or self._is_parameter(name, pos):
             return None, "unknown"
-        results = {eval_int(e, lambda n: self.lookup(n, depth + 1), depth + 1)[0] for e in exprs}
+        look = lambda n: self.lookup(n, depth + 1, pos)
+        results = {eval_int(e, look, depth + 1)[0] for e in exprs}
         if len(results) != 1 or None in results:
             return None, "unknown"
         value = results.pop()
-        kind = eval_int(exprs[0], lambda n: self.lookup(n, depth + 1), depth + 1)[1]
+        kind = eval_int(exprs[0], look, depth + 1)[1]
         return value, ("resolved_constant" if kind in ("literal", "resolved_constant") else "inferred")
 
 
-def _size_of(expr, names):
+_JS_LITERAL = re.compile(
+    r"""^(?:'[^'\n]*'|"[^"\n]*"|`[^`$]*`"""
+    r"""|Buffer\s*\.\s*from\s*\(\s*(?:'[^'\n]*'|"[^"\n]*"|`[^`$]*`|\[[^\]]*\])[^)]*\)"""
+    r"""|Buffer\s*\.\s*alloc\s*\(\s*\d+[^)]*\)"""
+    r"""|new\s+Uint8Array\s*\(\s*(?:\[[^\]]*\]|\d+)\s*\))$""")
+
+
+def is_js_literal(expr, names, pos=None, _depth=0):
+    """True if a key / IV argument is written into the source (directly or via a const)."""
+    expr = expr.strip()
+    if _JS_LITERAL.match(expr):
+        return True
+    if _depth == 0 and re.fullmatch(r"[A-Za-z_$][\w$]*", expr):
+        decls = names.decl.get(expr)
+        return bool(decls) and not names._is_parameter(expr, pos) and all(
+            is_js_literal(d, names, pos, 1) for d in decls)
+    return False
+
+
+def _size_of(expr, names, pos=None):
     """(bits, source, basis) for an int expression, or (None, 'unknown', None)."""
     expr = expr.strip()
-    value, kind = eval_int(expr, names.lookup)
+    value, kind = eval_int(expr, lambda n: names.lookup(n, 0, pos))
     if value is None or not MIN_BITS <= value <= MAX_BITS:
         return None, "unknown", None
     if kind == "literal":
@@ -200,7 +236,7 @@ def detect_js(rel_path, text):
     code, spans = mask_js(text)
     lines = text.splitlines()
     starts = [0] + [m.end() for m in re.finditer("\n", code)]
-    names = _Names(code)
+    names = _Names(code, spans)
 
     def line_of(pos):
         lo, hi = 0, len(starts)
@@ -236,7 +272,7 @@ def detect_js(rel_path, text):
         if prim in ("RSA", "DSA", "DH"):
             raw = _option(opts, "modulusLength")
             if raw:
-                bits, source, basis = _size_of(raw, names)
+                bits, source, basis = _size_of(raw, names, m.start())
                 if bits:
                     _apply_size(f, bits, source, basis)
         elif prim == "ECC":
@@ -247,7 +283,7 @@ def detect_js(rel_path, text):
         f = _finding(rel_path, lines, ln, "DH", "JS-DH-CREATE",
                      "createDiffieHellman", "key-agreement")
         first = _first_arg(call_args(m))
-        bits, source, basis = _size_of(first, names) if first else (None, "unknown", None)
+        bits, source, basis = _size_of(first, names, m.start()) if first else (None, "unknown", None)
         if bits:
             _apply_size(f, bits, source, basis)
         found.append(f)
@@ -306,6 +342,12 @@ def detect_js(rel_path, text):
         f = _finding(rel_path, lines, ln, "AES", "JS-CIPHER-AES", "AES cipher " + m.group(2),
                      purpose, flags)
         _apply_size(f, int(am.group(1)), "literal", "literal in algorithm name")
+        if m.group(1) in ("Cipheriv", "Decipheriv"):
+            args = split_args(call_args(m))
+            if len(args) > 1 and is_js_literal(args[1], names, m.start()):
+                add_flag(f, "HARDCODED_KEY")
+            if len(args) > 2 and is_js_literal(args[2], names, m.start()):
+                add_flag(f, "HARDCODED_IV")
         found.append(f)
 
     for m, ln in each(RX_HASH):
@@ -322,7 +364,7 @@ def detect_js(rel_path, text):
             f = _finding(rel_path, lines, ln, "RSA", "JS-WEBCRYPTO-RSA", "WebCrypto " + name, "keygen")
             raw = _option(algo, "modulusLength")
             if raw:
-                bits, source, basis = _size_of(raw, names)
+                bits, source, basis = _size_of(raw, names, m.start())
                 if bits:
                     _apply_size(f, bits, source, basis)
             found.append(f)
@@ -335,7 +377,7 @@ def detect_js(rel_path, text):
             f = _finding(rel_path, lines, ln, "AES", "JS-WEBCRYPTO-AES", "WebCrypto " + name, "keygen")
             raw = _option(algo, "length")
             if raw:
-                bits, source, basis = _size_of(raw, names)
+                bits, source, basis = _size_of(raw, names, m.start())
                 if bits:
                     _apply_size(f, bits, source, basis)
             found.append(f)
@@ -352,7 +394,7 @@ def detect_js(rel_path, text):
         first = _first_arg(call_args(m))
         raw = first if not first.startswith("{") else _option(first, "bits")
         if raw:
-            bits, source, basis = _size_of(raw, names)
+            bits, source, basis = _size_of(raw, names, m.start())
             if bits:
                 _apply_size(f, bits, source, basis)
         found.append(f)
@@ -374,5 +416,6 @@ def detect_js(rel_path, text):
                               "Math.random() (not cryptographically secure)", "random",
                               ["INSECURE_RNG"], confidence="low"))
 
+    apply_basic_flags(found)
     found.sort(key=lambda f: (f["line"], f["pattern_id"]))
     return found
