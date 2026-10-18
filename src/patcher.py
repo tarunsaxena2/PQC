@@ -173,13 +173,13 @@ def summarize(patches):
             "verified": sum(1 for p in gen if p.verified)}
 
 
-USAGE = "usage: patcher.py FINDINGS.json --root DIR [--list] [--only FILE:LINE] [--json OUT.json]"
+USAGE = "usage: patcher.py FINDINGS.json --root DIR [--list] [--verify] [--only FILE:LINE] [--json OUT.json]"
 
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     opts = {"--root": None, "--only": None, "--json": None}
-    flags = {"--list": False}
+    flags = {"--list": False, "--verify": False}
     paths = []
     it = iter(args)
     for a in it:
@@ -202,10 +202,14 @@ def main(argv=None):
             print("No finding at %s" % want)
             return 1
     patches = generate_patches(findings, opts["--root"])
+    if flags["--verify"]:
+        import patch_verify                      # runs the template round-trip tests in subprocesses
+        patch_verify.verify_patches(patches)
     if flags["--list"] or not opts["--only"]:
         for p in patches:
-            print("%-12s %-30s %s %s/%s %s" % (p.status, "%s:%s" % (p.file, p.line), p.language,
-                                               p.primitive, p.purpose, p.template))
+            mark = (" verified" if p.verified else " NOT-verified") if flags["--verify"] and p.status == "generated" else ""
+            print("%-12s %-30s %s %s/%s %s%s" % (p.status, "%s:%s" % (p.file, p.line), p.language,
+                                                 p.primitive, p.purpose, p.template, mark))
         print(summarize(patches))
     if opts["--only"]:
         for p in patches:

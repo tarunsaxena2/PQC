@@ -55,7 +55,8 @@ class Patch:
     imports: list = field(default_factory=list)
     added_files: dict = field(default_factory=dict)
     new_source: str = ""            # the patched file on its own (this patch only)
-    verified: bool = False          # True only after the Day 19 equivalence harness passes
+    verified: bool = False          # True only after the equivalence harness (patch_verify.py) passes
+    verification: dict = field(default_factory=dict)   # what the harness checked and found
 
     def to_dict(self):
         return asdict(self)
