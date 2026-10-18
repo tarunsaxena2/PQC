@@ -1,5 +1,5 @@
 {
-  "cbom_version": "1.1",
+  "cbom_version": "1.2",
   "project_count": 2,
   "entry_count": 6,
   "finding_count": 31,
@@ -65,6 +65,27 @@
           }
         ]
       },
+      "risk": {
+        "score": 70.5,
+        "band": "High",
+        "rank": 3,
+        "driver": "rsa_utils.py:45",
+        "size_assumed": true,
+        "components": {
+          "Q": 0.878,
+          "C": 0.8,
+          "H": 0.4,
+          "E": 0.5,
+          "S": 0.5,
+          "logical_qubits": 4099
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
+      },
       "notes": [
         "Key size is not verified; the qubit estimate and classical assessment depend on it.",
         "These lines are helper or usage code with no key size of their own. They operate on the keys in CBOM-002 (8-bit), CBOM-003 (256-bit), so treat this entry as usage of those keys, not as a separate key. No qubit estimate is given for it.",
@@ -123,6 +144,27 @@
           }
         ]
       },
+      "risk": {
+        "score": 80.0,
+        "band": "Critical",
+        "rank": 1,
+        "driver": "app.py:229",
+        "size_assumed": false,
+        "components": {
+          "Q": 1.0,
+          "C": 0.0,
+          "H": 0.4,
+          "E": 0.35,
+          "S": 0.5,
+          "logical_qubits": 19
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
+      },
       "notes": [
         "Two real key paths: generate_keypair(bits=128) gives a 256-bit modulus (app.py:239, 385; main.py:101), and generate_small_keypair() in the R-channel module gives n < 256 (at most 8 bits). The 512-bit default in rsa_utils.py is not used."
       ]
@@ -177,6 +219,27 @@
             "findings": 6
           }
         ]
+      },
+      "risk": {
+        "score": 80.0,
+        "band": "Critical",
+        "rank": 2,
+        "driver": "app.py:239",
+        "size_assumed": false,
+        "components": {
+          "Q": 1.0,
+          "C": 0.8,
+          "H": 0.4,
+          "E": 0.35,
+          "S": 0.5,
+          "logical_qubits": 515
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
       },
       "notes": [
         "Two real key paths: generate_keypair(bits=128) gives a 256-bit modulus (app.py:239, 385; main.py:101), and generate_small_keypair() in the R-channel module gives n < 256 (at most 8 bits). The 512-bit default in rsa_utils.py is not used."
@@ -242,6 +305,27 @@
           }
         ]
       },
+      "risk": {
+        "score": 70.0,
+        "band": "High",
+        "rank": 4,
+        "driver": "rsa_crypto.py:142",
+        "size_assumed": true,
+        "components": {
+          "Q": 0.878,
+          "C": 0.8,
+          "H": 0.4,
+          "E": 0.41,
+          "S": 0.5,
+          "logical_qubits": 4099
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
+      },
       "notes": [
         "Key size is not verified; the qubit estimate and classical assessment depend on it.",
         "These lines are helper or usage code with no key size of their own. They operate on the keys in CBOM-005 (2048-bit), so treat this entry as usage of those keys, not as a separate key. No qubit estimate is given for it.",
@@ -295,6 +379,27 @@
           }
         ]
       },
+      "risk": {
+        "score": 70.0,
+        "band": "High",
+        "rank": 5,
+        "driver": "rsa_crypto.py:48",
+        "size_assumed": false,
+        "components": {
+          "Q": 0.878,
+          "C": 0.8,
+          "H": 0.4,
+          "E": 0.38,
+          "S": 0.5,
+          "logical_qubits": 4099
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
+      },
       "notes": [
         "Key size is user-selectable: the UI offers 1024, 2048 and 3072 bits with 2048 as the UI default; the function default is 1024. A user who picks 1024 gets a key below the 2048-bit minimum."
       ]
@@ -342,6 +447,27 @@
             "findings": 1
           }
         ]
+      },
+      "risk": {
+        "score": 10.9,
+        "band": "Low",
+        "rank": 6,
+        "driver": "frame_selector.py:32",
+        "size_assumed": false,
+        "components": {
+          "Q": 0.15,
+          "C": 0.0,
+          "H": 0.0,
+          "E": 0.41,
+          "S": 0.5,
+          "logical_qubits": null
+        },
+        "assumptions": {
+          "sensitivity": 0.5,
+          "shelf_life_years": 10,
+          "migration_years": 3,
+          "years_to_crqc": 15
+        }
       },
       "notes": []
     }

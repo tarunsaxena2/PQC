@@ -22,15 +22,16 @@ import sys
 
 import quantum_mapper as qm
 import recommend as rec
+import risk as risk_mod
 
-CBOM_VERSION = "1.1"
+CBOM_VERSION = "1.2"
 
 # ---------------------------------------------------------------------------
 # Schema
 # ---------------------------------------------------------------------------
 ENTRY_FIELDS = ("id", "project", "primitive", "key_size_bits", "size_basis",
                 "size_status", "files", "quantum_risk", "classical_risk",
-                "padding_risk", "recommended_pqc", "notes")
+                "padding_risk", "recommended_pqc", "risk", "notes")
 
 BLOCK_FIELDS = {
     "quantum_risk": ("algorithm", "impact", "logical_qubits_estimate",
@@ -38,6 +39,7 @@ BLOCK_FIELDS = {
     "classical_risk": ("status", "basis", "evidence"),
     "padding_risk": ("status", "weakness", "source"),
     "recommended_pqc": ("algorithm", "standard", "rationale", "replaces_purpose"),
+    "risk": ("score", "band", "rank", "driver", "size_assumed", "components", "assumptions"),
 }
 # Values of recommended_pqc.replaces_purpose and .action are defined by recommend.py.
 REPLACES_PURPOSES = rec.REPLACES
@@ -141,6 +143,14 @@ def validate_entry(entry):
         problems.append(f"bad recommended_pqc.replaces_purpose {pqc['replaces_purpose']!r}")
     if "action" in pqc and pqc["action"] not in RECOMMENDATION_ACTIONS:
         problems.append(f"bad recommended_pqc.action {pqc['action']!r}")
+    risk = entry["risk"]
+    score = risk["score"]
+    if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 100:
+        problems.append("risk.score must be a number from 0 to 100")
+    elif risk["band"] != risk_mod.band_of(score):
+        problems.append(f"risk.band {risk['band']!r} does not match score {score}")
+    if not isinstance(risk["rank"], int) or isinstance(risk["rank"], bool) or risk["rank"] < 1:
+        problems.append("risk.rank must be a positive integer")
     leaked = [k for k in _PADDING_KEYS if k in entry["quantum_risk"]]
     if leaked:
         problems.append(f"quantum_risk must not contain padding keys: {leaked}")
@@ -174,6 +184,12 @@ def validate_cbom(cbom):
     for i, entry in enumerate(entries):
         label = ids[i] or f"entry #{i}"
         problems += [f"{label}: {p}" for p in validate_entry(entry)]
+    if not problems:
+        ranks = sorted((e["risk"]["rank"], e["risk"]["score"]) for e in entries)
+        if [r for r, _s in ranks] != list(range(1, len(entries) + 1)):
+            problems.append("risk ranks must be 1..N with no gaps or repeats")
+        elif any(a[1] < b[1] for a, b in zip(ranks, ranks[1:])):
+            problems.append("risk ranks are not in order of risk score")
     return problems
 
 # ---------------------------------------------------------------------------
@@ -335,7 +351,29 @@ def _recommendation(group):
     return {k: combined[k] for k in keep}
 
 
-def _build_entry(entry_id, key, group, project_facts):
+def _entry_risk(group, params):
+    """Risk block of an entry: the highest-scoring finding in the group decides.
+
+    rank is filled in later by build_cbom (it needs every entry).
+    """
+    scored = [(risk_mod.score_finding(g, params), g) for g in group]
+    best, top = max(scored, key=lambda sg: sg[0]["score"])
+    line = top.get("line") if isinstance(top.get("line"), int) else 0
+    return {
+        "score": best["score"],
+        "band": best["band"],
+        "rank": 0,
+        "driver": f"{top.get('file')}:{line}",
+        "size_assumed": any(r["assumed_size"] for r, _g in scored),
+        "components": {k: v for k, v in best["components"].items()},
+        "assumptions": {"sensitivity": params.sensitivity,
+                        "shelf_life_years": params.shelf_life_years,
+                        "migration_years": params.migration_years,
+                        "years_to_crqc": params.years_to_crqc},
+    }
+
+
+def _build_entry(entry_id, key, group, project_facts, params=None):
     """Build one CBOM entry from a group of findings."""
     project, canonical, bits = key
     first = group[0]
@@ -378,6 +416,7 @@ def _build_entry(entry_id, key, group, project_facts):
         "classical_risk": classical,
         "padding_risk": padding_assessment(canonical, group, project_facts),
         "recommended_pqc": _recommendation(group),
+        "risk": _entry_risk(group, params or risk_mod.RiskParams()),
         "notes": notes,
     }
 
@@ -405,11 +444,19 @@ def _link_size_less_entries(entries):
             f"those keys, not as a separate key. No qubit estimate is given for it."))
 
 
-def build_cbom(mapped, facts=None):
+def _assign_ranks(entries):
+    """risk.rank = 1 for the riskiest entry. Ties are broken by id, so output is deterministic."""
+    order = sorted(entries, key=lambda e: (-e["risk"]["score"], e["id"]))
+    for rank, entry in enumerate(order, start=1):
+        entry["risk"]["rank"] = rank
+
+
+def build_cbom(mapped, facts=None, risk_params=None):
     """Build the CBOM dict from mapped findings (quantum_mapper output).
 
     One entry per (project, primitive, size). Output is deterministic: no
-    timestamps, stable ordering and ids.
+    timestamps, stable ordering and ids. risk_params (risk.RiskParams) sets the
+    sensitivity / shelf-life assumptions behind each entry's risk score.
     """
     project_facts = (facts or {}).get("projects", {})
     groups, unmapped = _group_findings(mapped)
@@ -420,9 +467,10 @@ def build_cbom(mapped, facts=None):
         return (str(project), order.index(canonical), -1 if bits is None else bits)
 
     entries = [
-        _build_entry(f"CBOM-{n:03d}", key, groups[key], project_facts.get(key[0], {}))
+        _build_entry(f"CBOM-{n:03d}", key, groups[key], project_facts.get(key[0], {}), risk_params)
         for n, key in enumerate(sorted(groups, key=sort_key), start=1)
     ]
+    _assign_ranks(entries)
     _link_size_less_entries(entries)
     return {
         "cbom_version": CBOM_VERSION,
@@ -492,8 +540,8 @@ def render_markdown(cbom):
         "purpose: textbook RSA is dangerous because it is deterministic, not "
         "because of Shor's algorithm.", "",
         "| ID | Project | Primitive | Size (bits) | Size status | Quantum threat | "
-        "Logical qubits (est.) | Classical risk | Padding | Recommended PQC |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "Logical qubits (est.) | Classical risk | Padding | Risk (0-100) | Recommended PQC |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for e in cbom["entries"]:
         q = e["quantum_risk"]
@@ -502,7 +550,20 @@ def render_markdown(cbom):
             f"{_md(e['key_size_bits'])} | {_md(e['size_status'])} | "
             f"{_md(q['algorithm'] + ' (' + q['impact'] + ')')} | "
             f"{_md(q['logical_qubits_estimate'])} | {_md(e['classical_risk']['status'])} | "
-            f"{_md(e['padding_risk']['status'])} | {_md(e['recommended_pqc']['algorithm'])} |")
+            f"{_md(e['padding_risk']['status'])} | "
+            f"{_md(str(e['risk']['score']) + ' ' + e['risk']['band'] + ' (#' + str(e['risk']['rank']) + ')')} | "
+            f"{_md(e['recommended_pqc']['algorithm'])} |")
+    lines.append("")
+
+    ranked = sorted(cbom["entries"], key=lambda e: e["risk"]["rank"])
+    lines += ["## Risk ranking", "",
+              "Composite 0-100 score (see risk.py). Each entry takes the score of its riskiest finding.", "",
+              "| Rank | ID | Primitive | Score | Band | Riskiest location | Size assumed |",
+              "|---|---|---|---|---|---|---|"]
+    for e in ranked:
+        r = e["risk"]
+        lines.append(f"| {r['rank']} | {_md(e['id'])} | {_md(e['primitive'])} | {r['score']} | "
+                     f"{_md(r['band'])} | {_md(r['driver'])} | {'yes' if r['size_assumed'] else 'no'} |")
     lines.append("")
 
     lines += ["## Evidence", ""]

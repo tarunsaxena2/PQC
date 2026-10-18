@@ -246,7 +246,7 @@ def test_cbom_schema_file_requires_replaces_purpose():
 
 def test_committed_cbom_is_current():
     doc = json.loads((ROOT / "docs" / "cbom.json").read_text(encoding="utf-8"))
-    assert doc["cbom_version"] == cbom.CBOM_VERSION == "1.1"
+    assert doc["cbom_version"] == cbom.CBOM_VERSION == "1.2"
     assert cbom.validate_cbom(doc) == []
     assert all(e["recommended_pqc"]["replaces_purpose"] in R.REPLACES for e in doc["entries"])
 

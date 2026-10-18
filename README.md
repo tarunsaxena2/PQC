@@ -214,6 +214,7 @@ python src/build_dashboard.py outputs/findings.json --facts data/manual_facts.js
 
 # Run all tests
 python run_tests.py
+python -m pytest -q
 ```
 
 </details>

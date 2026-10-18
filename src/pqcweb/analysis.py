@@ -6,11 +6,12 @@ analysis.py - everything the website computes from a scan (no Streamlit here).
     recommend(mapped)  ->  purpose-aware PQC recommendation (text)
 
 The phases are a simple rule-based roadmap. The composite 0-100 risk score
-(Week 3) will refine the order inside each phase; it does not replace them.
+(risk.py) ranks findings inside each phase; it does not replace the phases.
 """
 import quantum_mapper as qm
 import cbom as cbom_mod
 import recommend as rec_engine
+import risk as risk_mod
 
 PHASES = {
     0: ("Fix now", "Classically weak or insecure: broken without any quantum computer"),
@@ -64,7 +65,7 @@ def recommend(m):
     return rec_engine.recommend_for(m)["summary"]
 
 
-def analyse(findings):
+def analyse(findings, risk_params=None):
     """Map every finding and build the CBOM. Never raises for bad single findings."""
     mapped, unmapped = [], []
     for f in findings:
@@ -82,9 +83,12 @@ def analyse(findings):
         detail = rec_engine.recommend_for(m)
         m["recommendation"] = detail["summary"]
         m["recommendation_detail"] = detail
+        r = risk_mod.score_finding(m, risk_params)
+        m["risk_score"], m["risk_band"] = r["score"], r["band"]
+        m["risk_assumed_size"] = r["assumed_size"]
         mapped.append(m)
     try:
-        cbom = cbom_mod.build_cbom(mapped, None)
+        cbom = cbom_mod.build_cbom(mapped, None, risk_params)
     except Exception as exc:
         cbom = {"entries": [], "entry_count": 0, "finding_count": len(mapped),
                 "unmapped": [], "notes": ["CBOM could not be built: %s" % exc]}

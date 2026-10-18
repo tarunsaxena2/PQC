@@ -86,6 +86,40 @@ These ratings are independent of the quantum risk score. A short RSA/DSA/DH key 
 Sizes are the modulus sizes resolved by the scanner's key-size extraction.
 Rows marked 'default only' take the size from a function default value; the size really used by callers or the UI may differ.
 
+## 8. Risk ranking (composite score)
+
+Score 0-100 from algorithm quantum exposure, qubit cost, classical weakness, harvest-now-decrypt-later timing, exposure and data sensitivity (formula in src/risk.py). Assumptions: sensitivity 0.5, data shelf life 10 years, migration 3 years, quantum computer in 15 years. Rank 1 is the riskiest.
+
+| Rank | Score | Band | Project | Location | Primitive | Purpose | Key size |
+|---|---|---|---|---|---|---|---|
+| 1 | 80.0 | Critical | Final-Year-project-part1 | app.py:229 | RSA | keygen | 8 |
+| 2 | 80.0 | Critical | Final-Year-project-part1 | app.py:239 | RSA | keygen | 256 |
+| 3 | 80.0 | Critical | Final-Year-project-part1 | app.py:373 | RSA | keygen | 8 |
+| 4 | 80.0 | Critical | Final-Year-project-part1 | app.py:385 | RSA | keygen | 256 |
+| 5 | 80.0 | Critical | Final-Year-project-part1 | main.py:83 | RSA | keygen | 8 |
+| 6 | 80.0 | Critical | Final-Year-project-part1 | main.py:101 | RSA | keygen | 256 |
+| 7 | 80.0 | Critical | Final-Year-project-part1 | r_channel_stego.py:42 | RSA | keygen | 8 |
+| 8 | 80.0 | Critical | Final-Year-project-part1 | r_channel_stego.py:52 | RSA | keygen | 8 |
+| 9 | 80.0 | Critical | Final-Year-project-part1 | r_channel_stego.py:54 | RSA | keygen | 8 |
+| 10 | 80.0 | Critical | Final-Year-project-part1 | r_channel_stego.py:59 | RSA | keygen | 8 |
+| 11 | 80.0 | Critical | Final-Year-project-part1 | rsa_utils.py:27 | RSA | keygen | 256 |
+| 12 | 80.0 | Critical | Final-Year-project-part1 | rsa_utils.py:28 | RSA | keygen | 256 |
+| 13 | 80.0 | Critical | Final-Year-project-part1 | rsa_utils.py:30 | RSA | keygen | 256 |
+| 14 | 70.5 | High | Final-Year-project-part1 | rsa_utils.py:45 | RSA | encrypt | assumed |
+| 15 | 70.5 | High | Final-Year-project-part1 | rsa_utils.py:50 | RSA | decrypt | assumed |
+| 16 | 70.0 | High | Secure-Video-Steganography | rsa_crypto.py:48 | RSA | keygen | 2048 |
+| 17 | 70.0 | High | Secure-Video-Steganography | rsa_crypto.py:49 | RSA | keygen | 2048 |
+| 18 | 70.0 | High | Secure-Video-Steganography | rsa_crypto.py:142 | RSA | encrypt | assumed |
+| 19 | 70.0 | High | Secure-Video-Steganography | rsa_crypto.py:170 | RSA | decrypt | assumed |
+| 20 | 49.9 | Medium | Final-Year-project-part1 | rsa_utils.py:22 | RSA | keygen | assumed |
+| 21 | 49.6 | Medium | Final-Year-project-part1 | rsa_utils.py:32 | RSA | keygen | assumed |
+| 22 | 49.6 | Medium | Final-Year-project-part1 | rsa_utils.py:33 | RSA | keygen | assumed |
+| 23 | 49.6 | Medium | Final-Year-project-part1 | rsa_utils.py:35 | RSA | unknown | assumed |
+| 24 | 49.6 | Medium | Final-Year-project-part1 | rsa_utils.py:37 | RSA | keygen | assumed |
+| 25 | 49.6 | Medium | Final-Year-project-part1 | rsa_utils.py:39 | RSA | keygen | assumed |
+
+Top 25 of 31 findings shown; the full ranking is in docs/cbom.json (per entry).
+
 ## Logical vs Physical Qubits: Why These Numbers Are Not Breakable Today
 
 The qubit counts in this report (for example 4,099 for a 2048-bit RSA key)

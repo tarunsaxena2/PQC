@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 from src import quantum_mapper as qm  # noqa: E402
+from src import risk as risk_mod  # noqa: E402
 from src.key_strength_check import check_findings, render_markdown  # noqa: E402
 
 # Pehli line ka marker: isse pata chalta hai file script ne banayi hai.
@@ -232,6 +233,24 @@ def build(data, qubits, extras):
     section = section.replace("## Classical key strength",
                               "## 7. Classical key strength", 1)
     out += ["", section.rstrip("\n")]
+
+    # 8. Composite 0-100 risk score (src/risk.py), highest first. Default assumptions.
+    p0 = risk_mod.RiskParams()
+    scored = risk_mod.score_all(mapped, p0)
+    out += ["", "## 8. Risk ranking (composite score)", "",
+            "Score 0-100 from algorithm quantum exposure, qubit cost, classical weakness, "
+            "harvest-now-decrypt-later timing, exposure and data sensitivity (formula in src/risk.py). "
+            "Assumptions: sensitivity %s, data shelf life %s years, migration %s years, "
+            "quantum computer in %s years. Rank 1 is the riskiest."
+            % (p0.sensitivity, p0.shelf_life_years, p0.migration_years, p0.years_to_crqc), ""]
+    rows = [[r["risk_rank"], r["risk_score"], r["risk_band"], proj(r), loc(r),
+             r.get("canonical_primitive") or r.get("primitive"), r.get("usage_purpose"),
+             "assumed" if r["risk_size_assumed"] else r.get("size_used_bits")]
+            for r in scored[:25]]
+    add_table(out, ["Rank", "Score", "Band", "Project", "Location", "Primitive", "Purpose", "Key size"],
+              rows, "No findings.")
+    if len(scored) > 25:
+        out += ["", "Top 25 of %d findings shown; the full ranking is in docs/cbom.json (per entry)." % len(scored)]
 
     # Teammates ke extra sections, file-naam ke order mein.
     for text in extras:

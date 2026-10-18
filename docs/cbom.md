@@ -4,14 +4,27 @@ Entries: 6 | Projects: 2 | Findings covered: 31 | Unmapped: 0
 
 Quantum risk, classical risk and padding risk are shown separately on purpose: textbook RSA is dangerous because it is deterministic, not because of Shor's algorithm.
 
-| ID | Project | Primitive | Size (bits) | Size status | Quantum threat | Logical qubits (est.) | Classical risk | Padding | Recommended PQC |
-|---|---|---|---|---|---|---|---|---|---|
-| CBOM-001 | Final-Year-project-part1 | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
-| CBOM-002 | Final-Year-project-part1 | RSA | 8 | override-confirmed | Shor's algorithm (BROKEN) | 19 | practically-breakable | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
-| CBOM-003 | Final-Year-project-part1 | RSA | 256 | override-confirmed | Shor's algorithm (BROKEN) | 515 | practically-breakable | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
-| CBOM-004 | Secure-Video-Steganography | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
-| CBOM-005 | Secure-Video-Steganography | RSA | 2048 | override-confirmed | Shor's algorithm (BROKEN) | 4099 | meets-minimum | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
-| CBOM-006 | Secure-Video-Steganography | SHA | 256 | scanner-reported | Grover's algorithm (WEAKENED) | - | meets-minimum | not-applicable | SHA-256 or larger (SHA-2 / SHA-3) |
+| ID | Project | Primitive | Size (bits) | Size status | Quantum threat | Logical qubits (est.) | Classical risk | Padding | Risk (0-100) | Recommended PQC |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CBOM-001 | Final-Year-project-part1 | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | 70.5 High (#3) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
+| CBOM-002 | Final-Year-project-part1 | RSA | 8 | override-confirmed | Shor's algorithm (BROKEN) | 19 | practically-breakable | none (textbook RSA) | 80.0 Critical (#1) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
+| CBOM-003 | Final-Year-project-part1 | RSA | 256 | override-confirmed | Shor's algorithm (BROKEN) | 515 | practically-breakable | none (textbook RSA) | 80.0 Critical (#2) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
+| CBOM-004 | Secure-Video-Steganography | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | 70.0 High (#4) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
+| CBOM-005 | Secure-Video-Steganography | RSA | 2048 | override-confirmed | Shor's algorithm (BROKEN) | 4099 | meets-minimum | none (textbook RSA) | 70.0 High (#5) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
+| CBOM-006 | Secure-Video-Steganography | SHA | 256 | scanner-reported | Grover's algorithm (WEAKENED) | - | meets-minimum | not-applicable | 10.9 Low (#6) | SHA-256 or larger (SHA-2 / SHA-3) |
+
+## Risk ranking
+
+Composite 0-100 score (see risk.py). Each entry takes the score of its riskiest finding.
+
+| Rank | ID | Primitive | Score | Band | Riskiest location | Size assumed |
+|---|---|---|---|---|---|---|
+| 1 | CBOM-002 | RSA | 80.0 | Critical | app.py:229 | no |
+| 2 | CBOM-003 | RSA | 80.0 | Critical | app.py:239 | no |
+| 3 | CBOM-001 | RSA | 70.5 | High | rsa_utils.py:45 | yes |
+| 4 | CBOM-004 | RSA | 70.0 | High | rsa_crypto.py:142 | yes |
+| 5 | CBOM-005 | RSA | 70.0 | High | rsa_crypto.py:48 | no |
+| 6 | CBOM-006 | SHA | 10.9 | Low | frame_selector.py:32 | no |
 
 ## Evidence
 

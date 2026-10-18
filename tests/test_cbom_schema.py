@@ -30,12 +30,14 @@ def good_entry():
         "padding_risk": {"status": "none (textbook RSA)", "weakness": "deterministic", "source": "Vaibhav"},
         "recommended_pqc": {"algorithm": "ML-KEM-768 + AES-256-GCM", "standard": "FIPS 203",
                             "rationale": "x", "replaces_purpose": "encryption"},
+        "risk": {"score": 71.8, "band": "High", "rank": 1, "driver": "a.py:1", "size_assumed": False,
+                 "components": {}, "assumptions": {}},
         "notes": [],
     }
 
 
 def good_cbom():
-    return {"cbom_version": "1.1", "project_count": 1, "entry_count": 1, "finding_count": 1,
+    return {"cbom_version": "1.2", "project_count": 1, "entry_count": 1, "finding_count": 1,
             "entries": [good_entry()], "unmapped": [], "experiments": [],
             "references": [], "notes": []}
 

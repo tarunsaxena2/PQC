@@ -42,6 +42,7 @@
           "classical_risk",
           "padding_risk",
           "recommended_pqc",
+          "risk",
           "notes"
         ],
         "properties": {
@@ -258,6 +259,50 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "risk": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "score",
+              "band",
+              "rank",
+              "driver",
+              "size_assumed",
+              "components",
+              "assumptions"
+            ],
+            "properties": {
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "band": {
+                "enum": [
+                  "Critical",
+                  "High",
+                  "Medium",
+                  "Low"
+                ]
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "driver": {
+                "type": "string"
+              },
+              "size_assumed": {
+                "type": "boolean"
+              },
+              "components": {
+                "type": "object"
+              },
+              "assumptions": {
+                "type": "object"
+              }
             }
           }
         }
