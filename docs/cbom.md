@@ -6,11 +6,11 @@ Quantum risk, classical risk and padding risk are shown separately on purpose: t
 
 | ID | Project | Primitive | Size (bits) | Size status | Quantum threat | Logical qubits (est.) | Classical risk | Padding | Recommended PQC |
 |---|---|---|---|---|---|---|---|---|---|
-| CBOM-001 | Final-Year-project-part1 | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 |
-| CBOM-002 | Final-Year-project-part1 | RSA | 8 | override-confirmed | Shor's algorithm (BROKEN) | 19 | practically-breakable | none (textbook RSA) | ML-KEM-768 |
-| CBOM-003 | Final-Year-project-part1 | RSA | 256 | override-confirmed | Shor's algorithm (BROKEN) | 515 | practically-breakable | none (textbook RSA) | ML-KEM-768 |
-| CBOM-004 | Secure-Video-Steganography | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 |
-| CBOM-005 | Secure-Video-Steganography | RSA | 2048 | override-confirmed | Shor's algorithm (BROKEN) | 4099 | meets-minimum | none (textbook RSA) | ML-KEM-768 |
+| CBOM-001 | Final-Year-project-part1 | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
+| CBOM-002 | Final-Year-project-part1 | RSA | 8 | override-confirmed | Shor's algorithm (BROKEN) | 19 | practically-breakable | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
+| CBOM-003 | Final-Year-project-part1 | RSA | 256 | override-confirmed | Shor's algorithm (BROKEN) | 515 | practically-breakable | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
+| CBOM-004 | Secure-Video-Steganography | RSA | - | unknown | Shor's algorithm (BROKEN) | - | unknown | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption] |
+| CBOM-005 | Secure-Video-Steganography | RSA | 2048 | override-confirmed | Shor's algorithm (BROKEN) | 4099 | meets-minimum | none (textbook RSA) | ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) |
 | CBOM-006 | Secure-Video-Steganography | SHA | 256 | scanner-reported | Grover's algorithm (WEAKENED) | - | meets-minimum | not-applicable | SHA-256 or larger (SHA-2 / SHA-3) |
 
 ## Evidence

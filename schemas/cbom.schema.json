@@ -185,7 +185,8 @@
             "required": [
               "algorithm",
               "standard",
-              "rationale"
+              "rationale",
+              "replaces_purpose"
             ],
             "properties": {
               "algorithm": {
@@ -196,6 +197,60 @@
               },
               "rationale": {
                 "type": "string"
+              },
+              "replaces_purpose": {
+                "type": "string",
+                "enum": [
+                  "encryption",
+                  "key-exchange",
+                  "signature",
+                  "symmetric-encryption",
+                  "hash",
+                  "randomness",
+                  "unknown",
+                  "mixed"
+                ]
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "fix-now",
+                  "migrate",
+                  "review",
+                  "keep"
+                ]
+              },
+              "alternatives": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "by_purpose": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "replaces_purpose",
+                    "algorithm",
+                    "action",
+                    "findings"
+                  ],
+                  "properties": {
+                    "replaces_purpose": {
+                      "type": "string"
+                    },
+                    "algorithm": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "findings": {
+                      "type": "integer"
+                    }
+                  }
+                }
               }
             }
           },

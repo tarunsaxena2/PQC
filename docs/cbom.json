@@ -1,5 +1,5 @@
 {
-  "cbom_version": "1.0",
+  "cbom_version": "1.1",
   "project_count": 2,
   "entry_count": 6,
   "finding_count": 31,
@@ -40,9 +40,30 @@
         "automated_flag": "NO_PADDING"
       },
       "recommended_pqc": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish a shared secret, then encrypt the data with AES-256-GCM (do not use bare RSA-style encryption). Parameter set 768 targets NIST security category 3. If this RSA is used for signatures instead, use ML-DSA-65 (FIPS 204)."
+        "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption]",
+        "standard": "NIST FIPS 203 / FIPS 204 / NIST FIPS 203 + FIPS 197",
+        "rationale": "This entry covers several uses of the same primitive. Each use gets its own replacement (see by_purpose): a signature never gets ML-KEM and a key exchange never gets ML-DSA.",
+        "replaces_purpose": "mixed",
+        "action": "fix-now",
+        "alternatives": [
+          "Read the code around the finding to see whether the key signs or encrypts",
+          "Hybrid X25519MLKEM768 while both sides migrate",
+          "ML-KEM-1024 for NIST category 5"
+        ],
+        "by_purpose": [
+          {
+            "replaces_purpose": "unknown",
+            "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+            "action": "migrate",
+            "findings": 6
+          },
+          {
+            "replaces_purpose": "encryption",
+            "algorithm": "ML-KEM-768 + AES-256-GCM",
+            "action": "fix-now",
+            "findings": 2
+          }
+        ]
       },
       "notes": [
         "Key size is not verified; the qubit estimate and classical assessment depend on it.",
@@ -85,9 +106,22 @@
         "automated_flag": null
       },
       "recommended_pqc": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish a shared secret, then encrypt the data with AES-256-GCM (do not use bare RSA-style encryption). Parameter set 768 targets NIST security category 3. If this RSA is used for signatures instead, use ML-DSA-65 (FIPS 204)."
+        "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+        "standard": "NIST FIPS 203 / FIPS 204",
+        "rationale": "The scanner could not tell how this key is used. Encryption and key exchange go to ML-KEM-768 (with AES-256-GCM for the data); signatures go to ML-DSA-65. A KEM cannot sign and a signature scheme cannot encrypt, so the right one depends on the use.",
+        "replaces_purpose": "unknown",
+        "action": "migrate",
+        "alternatives": [
+          "Read the code around the finding to see whether the key signs or encrypts"
+        ],
+        "by_purpose": [
+          {
+            "replaces_purpose": "unknown",
+            "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+            "action": "migrate",
+            "findings": 7
+          }
+        ]
       },
       "notes": [
         "Two real key paths: generate_keypair(bits=128) gives a 256-bit modulus (app.py:239, 385; main.py:101), and generate_small_keypair() in the R-channel module gives n < 256 (at most 8 bits). The 512-bit default in rsa_utils.py is not used."
@@ -127,9 +161,22 @@
         "automated_flag": null
       },
       "recommended_pqc": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish a shared secret, then encrypt the data with AES-256-GCM (do not use bare RSA-style encryption). Parameter set 768 targets NIST security category 3. If this RSA is used for signatures instead, use ML-DSA-65 (FIPS 204)."
+        "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+        "standard": "NIST FIPS 203 / FIPS 204",
+        "rationale": "The scanner could not tell how this key is used. Encryption and key exchange go to ML-KEM-768 (with AES-256-GCM for the data); signatures go to ML-DSA-65. A KEM cannot sign and a signature scheme cannot encrypt, so the right one depends on the use. Fix first: the key is below the classical minimum (exploitable without a quantum computer).",
+        "replaces_purpose": "unknown",
+        "action": "fix-now",
+        "alternatives": [
+          "Read the code around the finding to see whether the key signs or encrypts"
+        ],
+        "by_purpose": [
+          {
+            "replaces_purpose": "unknown",
+            "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+            "action": "fix-now",
+            "findings": 6
+          }
+        ]
       },
       "notes": [
         "Two real key paths: generate_keypair(bits=128) gives a 256-bit modulus (app.py:239, 385; main.py:101), and generate_small_keypair() in the R-channel module gives n < 256 (at most 8 bits). The 512-bit default in rsa_utils.py is not used."
@@ -170,9 +217,30 @@
         "automated_flag": "NO_PADDING"
       },
       "recommended_pqc": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish a shared secret, then encrypt the data with AES-256-GCM (do not use bare RSA-style encryption). Parameter set 768 targets NIST security category 3. If this RSA is used for signatures instead, use ML-DSA-65 (FIPS 204)."
+        "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures) [unknown]; ML-KEM-768 + AES-256-GCM [encryption]",
+        "standard": "NIST FIPS 203 / FIPS 204 / NIST FIPS 203 + FIPS 197",
+        "rationale": "This entry covers several uses of the same primitive. Each use gets its own replacement (see by_purpose): a signature never gets ML-KEM and a key exchange never gets ML-DSA.",
+        "replaces_purpose": "mixed",
+        "action": "fix-now",
+        "alternatives": [
+          "Read the code around the finding to see whether the key signs or encrypts",
+          "Hybrid X25519MLKEM768 while both sides migrate",
+          "ML-KEM-1024 for NIST category 5"
+        ],
+        "by_purpose": [
+          {
+            "replaces_purpose": "unknown",
+            "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+            "action": "migrate",
+            "findings": 5
+          },
+          {
+            "replaces_purpose": "encryption",
+            "algorithm": "ML-KEM-768 + AES-256-GCM",
+            "action": "fix-now",
+            "findings": 2
+          }
+        ]
       },
       "notes": [
         "Key size is not verified; the qubit estimate and classical assessment depend on it.",
@@ -210,9 +278,22 @@
         "automated_flag": null
       },
       "recommended_pqc": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish a shared secret, then encrypt the data with AES-256-GCM (do not use bare RSA-style encryption). Parameter set 768 targets NIST security category 3. If this RSA is used for signatures instead, use ML-DSA-65 (FIPS 204)."
+        "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+        "standard": "NIST FIPS 203 / FIPS 204",
+        "rationale": "The scanner could not tell how this key is used. Encryption and key exchange go to ML-KEM-768 (with AES-256-GCM for the data); signatures go to ML-DSA-65. A KEM cannot sign and a signature scheme cannot encrypt, so the right one depends on the use. Fix first: the key is below the classical minimum (exploitable without a quantum computer).",
+        "replaces_purpose": "unknown",
+        "action": "fix-now",
+        "alternatives": [
+          "Read the code around the finding to see whether the key signs or encrypts"
+        ],
+        "by_purpose": [
+          {
+            "replaces_purpose": "unknown",
+            "algorithm": "ML-KEM-768 (encryption / key exchange) or ML-DSA-65 (signatures)",
+            "action": "fix-now",
+            "findings": 2
+          }
+        ]
       },
       "notes": [
         "Key size is user-selectable: the UI offers 1024, 2048 and 3072 bits with 2048 as the UI default; the function default is 1024. A user who picks 1024 gets a key below the 2048-bit minimum."
@@ -249,7 +330,18 @@
       "recommended_pqc": {
         "algorithm": "SHA-256 or larger (SHA-2 / SHA-3)",
         "standard": "NIST FIPS 180-4 / FIPS 202",
-        "rationale": "Grover's algorithm halves preimage resistance; a 256-bit or larger output keeps about 128-bit security."
+        "rationale": "Grover's algorithm halves preimage resistance; a 256-bit or larger output keeps about 128-bit security.",
+        "replaces_purpose": "hash",
+        "action": "keep",
+        "alternatives": [],
+        "by_purpose": [
+          {
+            "replaces_purpose": "hash",
+            "algorithm": "SHA-256 or larger (SHA-2 / SHA-3)",
+            "action": "keep",
+            "findings": 1
+          }
+        ]
       },
       "notes": []
     }

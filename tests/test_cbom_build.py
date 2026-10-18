@@ -70,10 +70,22 @@ class TestRsaEntries(unittest.TestCase):
         doc = build([f("RSA", modulus_bits=1024)])
         self.assertEqual(doc["entries"][0]["quantum_risk"]["logical_qubits_estimate"], 2051)
 
-    def test_recommendation_is_ml_kem_768(self):
-        entry = build([f("RSA", modulus_bits=1024)])["entries"][0]
-        self.assertEqual(entry["recommended_pqc"]["algorithm"], "ML-KEM-768")
-        self.assertIn("AES-256-GCM", entry["recommended_pqc"]["rationale"])
+    def test_recommendation_follows_the_purpose(self):
+        # Before Day 14 every RSA entry got ML-KEM-768, even signatures.
+        enc = build([f("RSA", modulus_bits=1024, usage_purpose="encrypt")])["entries"][0]["recommended_pqc"]
+        self.assertEqual(enc["algorithm"], "ML-KEM-768 + AES-256-GCM")
+        self.assertEqual(enc["replaces_purpose"], "encryption")
+        self.assertIn("AES-256-GCM", enc["rationale"])
+        sig = build([f("RSA", modulus_bits=1024, usage_purpose="sign")])["entries"][0]["recommended_pqc"]
+        self.assertEqual(sig["algorithm"], "ML-DSA-65")
+        self.assertEqual(sig["replaces_purpose"], "signature")
+        self.assertNotIn("ML-KEM", sig["algorithm"])
+
+    def test_unknown_purpose_names_both_options_instead_of_guessing(self):
+        rec = build([f("RSA", modulus_bits=1024)])["entries"][0]["recommended_pqc"]
+        self.assertEqual(rec["replaces_purpose"], "unknown")
+        self.assertIn("ML-KEM-768", rec["algorithm"])
+        self.assertIn("ML-DSA-65", rec["algorithm"])
 
     def test_padding_comes_from_manual_facts_and_stays_out_of_quantum_block(self):
         entry = build([f("RSA", modulus_bits=1024)])["entries"][0]

@@ -28,13 +28,14 @@ def good_entry():
                          "post_quantum_security_bits": 0},
         "classical_risk": {"status": "below-minimum", "basis": "x", "evidence": []},
         "padding_risk": {"status": "none (textbook RSA)", "weakness": "deterministic", "source": "Vaibhav"},
-        "recommended_pqc": {"algorithm": "ML-KEM-768", "standard": "FIPS 203", "rationale": "x"},
+        "recommended_pqc": {"algorithm": "ML-KEM-768 + AES-256-GCM", "standard": "FIPS 203",
+                            "rationale": "x", "replaces_purpose": "encryption"},
         "notes": [],
     }
 
 
 def good_cbom():
-    return {"cbom_version": "1.0", "project_count": 1, "entry_count": 1, "finding_count": 1,
+    return {"cbom_version": "1.1", "project_count": 1, "entry_count": 1, "finding_count": 1,
             "entries": [good_entry()], "unmapped": [], "experiments": [],
             "references": [], "notes": []}
 

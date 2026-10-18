@@ -21,8 +21,9 @@ import json
 import sys
 
 import quantum_mapper as qm
+import recommend as rec
 
-CBOM_VERSION = "1.0"
+CBOM_VERSION = "1.1"
 
 # ---------------------------------------------------------------------------
 # Schema
@@ -36,8 +37,11 @@ BLOCK_FIELDS = {
                      "estimate_basis", "post_quantum_security_bits"),
     "classical_risk": ("status", "basis", "evidence"),
     "padding_risk": ("status", "weakness", "source"),
-    "recommended_pqc": ("algorithm", "standard", "rationale"),
+    "recommended_pqc": ("algorithm", "standard", "rationale", "replaces_purpose"),
 }
+# Values of recommended_pqc.replaces_purpose and .action are defined by recommend.py.
+REPLACES_PURPOSES = rec.REPLACES
+RECOMMENDATION_ACTIONS = rec.ACTIONS
 
 CBOM_FIELDS = ("cbom_version", "project_count", "entry_count", "finding_count",
                "entries", "unmapped", "experiments", "references", "notes")
@@ -132,6 +136,11 @@ def validate_entry(entry):
     qubits = entry["quantum_risk"]["logical_qubits_estimate"]
     if qubits is not None and (not isinstance(qubits, int) or qubits <= 0):
         problems.append("logical_qubits_estimate must be a positive integer or null")
+    pqc = entry["recommended_pqc"]
+    if pqc["replaces_purpose"] not in REPLACES_PURPOSES:
+        problems.append(f"bad recommended_pqc.replaces_purpose {pqc['replaces_purpose']!r}")
+    if "action" in pqc and pqc["action"] not in RECOMMENDATION_ACTIONS:
+        problems.append(f"bad recommended_pqc.action {pqc['action']!r}")
     leaked = [k for k in _PADDING_KEYS if k in entry["quantum_risk"]]
     if leaked:
         problems.append(f"quantum_risk must not contain padding keys: {leaked}")
@@ -170,57 +179,8 @@ def validate_cbom(cbom):
 # ---------------------------------------------------------------------------
 # Building the CBOM from mapped findings
 # ---------------------------------------------------------------------------
-PQC_RECOMMENDATIONS = {
-    "RSA": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "ML-KEM is a key-encapsulation mechanism: use it to establish "
-                     "a shared secret, then encrypt the data with AES-256-GCM "
-                     "(do not use bare RSA-style encryption). Parameter set 768 "
-                     "targets NIST security category 3. If this RSA is used for "
-                     "signatures instead, use ML-DSA-65 (FIPS 204).",
-    },
-    "ECC": {
-        "algorithm": "ML-KEM-768 (key exchange) / ML-DSA-65 (signatures)",
-        "standard": "NIST FIPS 203 / FIPS 204",
-        "rationale": "ECDH-style key agreement maps to ML-KEM; ECDSA/EdDSA-style "
-                     "signatures map to ML-DSA. Shor's algorithm breaks the "
-                     "elliptic-curve discrete log.",
-    },
-    "DSA": {
-        "algorithm": "ML-DSA-65",
-        "standard": "NIST FIPS 204",
-        "rationale": "DSA signatures rely on the discrete log problem, which "
-                     "Shor's algorithm solves.",
-    },
-    "DH": {
-        "algorithm": "ML-KEM-768",
-        "standard": "NIST FIPS 203",
-        "rationale": "Diffie-Hellman key exchange relies on the discrete log "
-                     "problem; ML-KEM replaces it. Recorded traffic is exposed to "
-                     "harvest-now-decrypt-later attacks.",
-    },
-    "AES": {
-        "algorithm": "AES-256 (no PQC replacement needed)",
-        "standard": "NIST FIPS 197",
-        "rationale": "Grover's algorithm only halves the effective key size, so "
-                     "AES-256 keeps about 128-bit security.",
-    },
-    "SHA": {
-        "algorithm": "SHA-256 or larger (SHA-2 / SHA-3)",
-        "standard": "NIST FIPS 180-4 / FIPS 202",
-        "rationale": "Grover's algorithm halves preimage resistance; a 256-bit "
-                     "or larger output keeps about 128-bit security.",
-    },
-}
-_LEGACY_RECOMMENDATION = {
-    "algorithm": "AES-256-GCM (replace the legacy cipher)",
-    "standard": "NIST FIPS 197 / SP 800-38D",
-    "rationale": "This cipher is already weak classically, so replace it now. "
-                 "AES-256 is also comfortable against Grover's algorithm.",
-}
-for _name in qm.LEGACY_CIPHERS:
-    PQC_RECOMMENDATIONS[_name] = dict(_LEGACY_RECOMMENDATION)
+# What each primitive should become is decided by recommend.py (purpose-aware), not by
+# a per-primitive table: a table gave every RSA entry ML-KEM-768, even signatures.
 
 # Field names under which the edge-case module might store a padding flag.
 PADDING_FLAG_KEYS = ("edge_flag", "padding", "padding_status", "padding_flag",
@@ -368,6 +328,13 @@ def _file_refs(group):
     return [f"{file}:{line}" for file, line in sorted(pairs)]
 
 
+def _recommendation(group):
+    """The entry's recommendation: one per use of the primitive (see recommend.combine)."""
+    combined = rec.combine([rec.recommend_for(item) for item in group])
+    keep = ("algorithm", "standard", "rationale", "replaces_purpose", "action", "alternatives", "by_purpose")
+    return {k: combined[k] for k in keep}
+
+
 def _build_entry(entry_id, key, group, project_facts):
     """Build one CBOM entry from a group of findings."""
     project, canonical, bits = key
@@ -410,7 +377,7 @@ def _build_entry(entry_id, key, group, project_facts):
         },
         "classical_risk": classical,
         "padding_risk": padding_assessment(canonical, group, project_facts),
-        "recommended_pqc": dict(PQC_RECOMMENDATIONS[canonical]),
+        "recommended_pqc": _recommendation(group),
         "notes": notes,
     }
 

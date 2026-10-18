@@ -76,6 +76,13 @@ with right:
     st.write(m.get("mapper_note") or "")
     st.write("Roadmap phase: **%s**, %s" % (PHASES[m["phase"]][0], m["phase_reason"]))
     st.success("Recommended: " + m["recommendation"])
+    detail = m.get("recommendation_detail")
+    if detail:
+        with st.expander("Why this recommendation (%s)" % detail["action"]):
+            st.write(detail["rationale"])
+            st.caption("Standard: " + detail["standard"])
+            for alt in detail["alternatives"]:
+                st.write("- " + alt)
     if m.get("wrapper"):
         st.write("Inside function **%s**, called from **%d file(s)**." % (m["wrapper"], m.get("caller_count", 0)))
     elif m.get("caller_count"):

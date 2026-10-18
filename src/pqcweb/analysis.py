@@ -10,6 +10,7 @@ The phases are a simple rule-based roadmap. The composite 0-100 risk score
 """
 import quantum_mapper as qm
 import cbom as cbom_mod
+import recommend as rec_engine
 
 PHASES = {
     0: ("Fix now", "Classically weak or insecure: broken without any quantum computer"),
@@ -59,24 +60,8 @@ def phase_of(m):
 
 
 def recommend(m):
-    """Purpose-aware PQC recommendation. A signature never gets ML-KEM."""
-    canon = m.get("canonical_primitive")
-    flags = set(m.get("flags") or [])
-    purpose = m.get("usage_purpose")
-    size = m.get("size_used_bits") or m.get("key_size")
-    if m.get("primitive") == "RNG":
-        return "Use a CSPRNG (SecureRandom, crypto.randomBytes, secrets)"
-    if canon in PUBLIC_KEY:
-        if purpose in SIGNATURE:
-            return "ML-DSA-65 (FIPS 204); SLH-DSA for long-lived or firmware signatures"
-        if purpose in CONFIDENTIALITY or canon == "DH":
-            return "ML-KEM-768 (FIPS 203) + AES-256-GCM"
-        return "ML-KEM-768 for encryption / key exchange, ML-DSA-65 for signatures (depends on purpose)"
-    if canon == "AES":
-        return "AES-256-GCM" if (size or 0) < 256 or "ECB" in flags else "Keep AES-256 (use GCM, not ECB)"
-    if canon == "SHA" or m.get("primitive") == "SHA":
-        return "SHA-256 or SHA3-256 (SHA-384+ for long-term)" if "WEAK_HASH" in flags else "Keep: SHA-256 or larger"
-    return "Manual review"
+    """One-line recommendation for the tables. The engine is recommend.py (shared with the CBOM)."""
+    return rec_engine.recommend_for(m)["summary"]
 
 
 def analyse(findings):
@@ -94,7 +79,9 @@ def analyse(findings):
             unmapped.append({"file": f.get("file"), "line": f.get("line"), "error": str(exc)})
             continue
         m["phase"], m["phase_reason"] = phase_of(m)
-        m["recommendation"] = recommend(m)
+        detail = rec_engine.recommend_for(m)
+        m["recommendation"] = detail["summary"]
+        m["recommendation_detail"] = detail
         mapped.append(m)
     try:
         cbom = cbom_mod.build_cbom(mapped, None)

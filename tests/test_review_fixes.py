@@ -145,7 +145,12 @@ class TestLegacyInCbom(unittest.TestCase):
         self.assertEqual(e["quantum_risk"]["post_quantum_security_bits"], 56)
 
     def test_every_table_primitive_has_a_recommendation(self):
-        self.assertEqual(set(cbom.PQC_RECOMMENDATIONS), set(qm.PRIMITIVE_TABLE))
+        import recommend
+        for name in qm.PRIMITIVE_TABLE:
+            with self.subTest(primitive=name):
+                rec = recommend.recommend(name)
+                self.assertTrue(rec["algorithm"])
+                self.assertNotEqual(rec["algorithm"], "Manual review")
 
     def test_markdown_renders_legacy_rows(self):
         doc = cbom.build_cbom(qm.map_findings([f("RC4")]), None)
