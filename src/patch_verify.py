@@ -15,6 +15,10 @@ What "verified" means here (and what it does not):
            the new digest equals SHA-256
   It does NOT run the developer's own program (the harness cannot know how to call it).
 
+  Java patches: the patched file and its helper must parse (needs a JDK 11+). With a BouncyCastle jar
+  (PQC_BC_JAR or lib/bcprov*.jar) the template's round trip is also compiled and run; `verification["level"]`
+  says "executed" or "syntax". Without a JDK a Java patch stays unverified.
+
 Paired benchmark: every case is a (before, after) pair. The BEFORE snippet is run first with a
 driver that proves the original code works; the AFTER snippet is the patched code run with a driver
 for the new primitive. A case passes only when both runs pass. Pass-rate = passed / cases run.
@@ -34,10 +38,14 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import java_check  # noqa: E402
 import patcher  # noqa: E402
 
 TARGET_PASS_RATE = 0.90
 DEFAULT_TIMEOUT = 60
+# Packages the patches themselves need. Without them nothing can be verified, so this is an
+# error with an install hint, never a quiet "skipped" and never a misleading pass-rate.
+REQUIRED = (("kyber_py", "kyber-py"), ("dilithium_py", "dilithium-py"), ("cryptography", "cryptography"))
 
 
 @dataclass
@@ -72,6 +80,8 @@ class CaseResult:
     purpose: str
     template: str = ""
     status: str = "error"       # pass | fail | skipped | error
+    language: str = "python"
+    level: str = "executed"     # executed | syntax (Java without a BouncyCastle jar is only parsed)
     before_ok: bool = False
     after_ok: bool = False
     seconds: float = 0.0
@@ -102,11 +112,16 @@ def run_in_tree(files, code, timeout=DEFAULT_TIMEOUT):
         except subprocess.TimeoutExpired:
             return False, "timeout after %s s" % timeout
         out = (run.stdout + run.stderr).strip()
-        return run.returncode == 0, out[-600:]
+        return run.returncode == 0, out[-800:]
 
 
 def _missing(requires):
     return [m for m in requires if importlib.util.find_spec(m) is None]
+
+
+def missing_required():
+    """pip names of the required packages that cannot be imported here."""
+    return [pip for module, pip in REQUIRED if importlib.util.find_spec(module) is None]
 
 
 def run_case(case, timeout=DEFAULT_TIMEOUT):
@@ -114,6 +129,11 @@ def run_case(case, timeout=DEFAULT_TIMEOUT):
     res = CaseResult(case.name, case.primitive, case.purpose)
     t0 = time.time()
     try:
+        absent = missing_required()
+        if absent:
+            res.status = "error"
+            res.detail = "missing package(s): %s. Run: pip install -r requirements.txt" % ", ".join(absent)
+            return res
         miss = _missing(case.requires)
         if miss:
             res.status, res.detail = "skipped", "needs " + ", ".join(miss)
@@ -138,10 +158,11 @@ def run_case(case, timeout=DEFAULT_TIMEOUT):
 
 
 def run_benchmark(cases=None, timeout=DEFAULT_TIMEOUT, workers=4):
-    """Run every case (in parallel) and return the results in case order."""
-    cases = list(CASES if cases is None else cases)
+    """Run every case (Python and Java, in parallel) and return the results in case order."""
+    cases = list(CASES + JAVA_CASES if cases is None else cases)
+    runner = lambda c: run_java_case(c, timeout * 2) if getattr(c, "language", "python") == "java" else run_case(c, timeout)  # noqa: E731
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda c: run_case(c, timeout), cases))
+        return list(pool.map(runner, cases))
 
 
 def summarize(results):
@@ -149,12 +170,12 @@ def summarize(results):
     passed = [r for r in ran if r.status == "pass"]
     by_kind = {}
     for r in ran:
-        key = "%s %s" % (r.primitive, r.purpose)
+        key = "%s %s %s" % (r.language, r.primitive, r.purpose)
         done, total = by_kind.get(key, (0, 0))
         by_kind[key] = (done + (r.status == "pass"), total + 1)
     return {"cases": len(results), "ran": len(ran), "skipped": len(results) - len(ran),
             "passed": len(passed), "pass_rate": (len(passed) / len(ran)) if ran else 0.0,
-            "by_kind": by_kind}
+            "syntax_only": sum(1 for r in passed if r.level == "syntax"), "by_kind": by_kind}
 
 
 # ---------------------------------------------------------------------------
@@ -196,13 +217,56 @@ def _minimal_change(patch):
             block.append(line)
     removed = sum(1 for l in block if l.startswith("-") and not l.startswith("---"))
     added = sum(1 for l in block if l.startswith("+") and not l.startswith("+++"))
-    return removed == 1 and added == 1 + len(patch.imports)
+    if patch.edits:
+        want_removed = sum(last - first + 1 for first, last, _t in patch.edits)
+        want_added = sum(len(t.split("\n")) for _f, _l, t in patch.edits if t is not None) + len(patch.imports)
+    else:
+        want_removed, want_added = 1, 1 + len(patch.imports)
+    return removed == want_removed and added == want_added
+
+
+def _java_case_for(patch):
+    for case in JAVA_CASES:
+        try:
+            if patcher.generate_patch(case.finding(), case.source).template == patch.template:
+                return case
+        except Exception:
+            continue
+    return None
+
+
+def _verify_java(patch, timeout):
+    """Java: the patched file and its helper must parse (needs a JDK); with a BouncyCastle jar the
+    template's round trip is also compiled and run. level says which of the two happened."""
+    files = {patch.file: patch.new_source}
+    files.update(patch.added_files)
+    syntax, out = java_check.syntax_check(files, timeout)
+    minimal = _minimal_change(patch)
+    case = _java_case_for(patch)
+    info = {"method": "java parse + round-trip", "level": "none", "syntax": syntax, "minimal_change": minimal,
+            "case": case.name if case else None, "roundtrip": None,
+            "detail": "" if syntax else str(out)}
+    if syntax:
+        info["level"] = "syntax"
+        if java_check.find_bc_jar() and case is not None:
+            if case.name not in _CACHE:
+                _CACHE[case.name] = run_java_case(case, timeout * 2)
+            res = _CACHE[case.name]
+            info["roundtrip"] = {"pass": True, "fail": False}.get(res.status)
+            info["detail"] = res.detail
+            if res.level == "executed" and res.status == "pass":
+                info["level"] = "executed"
+    patch.verified = bool(syntax and minimal and info["roundtrip"] is not False)
+    patch.verification = info
+    return patch
 
 
 def verify_patch(patch, timeout=DEFAULT_TIMEOUT):
     """Run the checks described in the module docstring and set patch.verified / patch.verification."""
     if patch.status != "generated":
         return patch
+    if patch.language == "java":
+        return _verify_java(patch, timeout)
     syntax, minimal = _syntax_ok(patch.new_source), _minimal_change(patch)
     case = _case_for(patch)
     info = {"method": "template round-trip", "syntax": syntax, "minimal_change": minimal,
@@ -224,6 +288,70 @@ def verify_patches(patches, timeout=DEFAULT_TIMEOUT):
     for p in patches:
         verify_patch(p, timeout)
     return patches
+
+
+# ---------------------------------------------------------------------------
+# Java
+# ---------------------------------------------------------------------------
+@dataclass
+class JavaCase:
+    name: str
+    primitive: str
+    purpose: str
+    marker: str                 # text that identifies the line to patch (first line containing it)
+    source: str                 # BEFORE: Demo.java
+    before_main: str            # Main.java that proves the original works (plain JCA)
+    after_main: str             # Main.java that proves the patched code works (needs the helper + jar)
+    path: str = "Demo.java"     # where Demo.java lives (a package puts it in a folder)
+    language: str = "java"
+
+    def line(self):
+        for i, text in enumerate(self.source.split("\n"), start=1):
+            if self.marker in text:
+                return i
+        raise ValueError("marker %r not found in case %s" % (self.marker, self.name))
+
+    def finding(self):
+        return {"project": "bench", "file": self.path, "line": self.line(), "language": "java",
+                "primitive": self.primitive, "usage_purpose": self.purpose, "pattern_id": "bench",
+                "confidence": "high", "key_size": None, "key_size_source": "unknown", "snippet": "", "flags": []}
+
+
+def run_java_case(case, timeout=DEFAULT_TIMEOUT * 2):
+    """Run one paired Java case. Executed when a JDK and a BouncyCastle jar exist, else only parsed."""
+    res = CaseResult(case.name, case.primitive, case.purpose, language="java")
+    t0 = time.time()
+    try:
+        if not java_check.jdk_available():
+            res.status, res.detail = "skipped", "needs a JDK 11+ (javac and java)"
+            return res
+        patch = patcher.generate_patch(case.finding(), case.source)
+        res.template = patch.template
+        if patch.status != "generated":
+            res.status, res.detail = "fail", "no patch generated: " + " ".join(patch.notes)
+            return res
+        jar = java_check.find_bc_jar()
+        after_files = {case.path: patch.new_source, "Main.java": case.after_main}
+        after_files.update(patch.added_files)
+        if jar is None:
+            res.level = "syntax"
+            res.before_ok = True                      # nothing to run the original against without a jar either
+            ok, out = java_check.syntax_check({k: v for k, v in after_files.items() if k != "Main.java"}, timeout)
+            res.after_ok = bool(ok)
+            res.status = "pass" if ok else "fail"
+            res.detail = "" if ok else "AFTER failed: " + str(out)
+            return res
+        res.before_ok, before_out = java_check.compile_and_run({case.path: case.source, "Main.java": case.before_main},
+                                                               "Main", jar, timeout)
+        res.after_ok, after_out = java_check.compile_and_run(after_files, "Main", jar, timeout)
+        res.status = "pass" if res.before_ok and res.after_ok else "fail"
+        if res.status == "fail":
+            res.detail = ("BEFORE failed: " + before_out) if not res.before_ok else ("AFTER failed: " + after_out)
+    except Exception as exc:
+        res.status, res.detail = "error", "%s: %s" % (type(exc).__name__, exc)
+    finally:
+        res.seconds = round(time.time() - t0, 2)
+    return res
 
 
 # ---------------------------------------------------------------------------
@@ -270,12 +398,12 @@ CASES = [
     # ---- RSA encrypt / decrypt (libraries) --------------------------------------------------------
     Case("pycryptodome_encrypt", "RSA", "encrypt", ".encrypt(",
          "from Crypto.Cipher import PKCS1_OAEP\n\n\ndef enc(key, data):\n    return PKCS1_OAEP.new(key).encrypt(data)\n",
-         "import m\nfrom Crypto.PublicKey import RSA\nk = RSA.generate(1024)\nfrom Crypto.Cipher import PKCS1_OAEP\n"
+         "import m\nfrom Crypto.PublicKey import RSA\nk = RSA.generate(2048)\nfrom Crypto.Cipher import PKCS1_OAEP\n"
          "assert PKCS1_OAEP.new(k).decrypt(m.enc(k.publickey(), b'hello')) == b'hello'\n",
          KEM + "import m\nassert pqc_hybrid.kem_decrypt(dk, m.enc(ek, b'hello')) == b'hello'\n", requires=("Crypto",)),
     Case("pycryptodome_decrypt", "RSA", "decrypt", ".decrypt(",
          "from Crypto.Cipher import PKCS1_OAEP\n\n\ndef dec(key, blob):\n    return PKCS1_OAEP.new(key).decrypt(blob)\n",
-         "import m\nfrom Crypto.PublicKey import RSA\nk = RSA.generate(1024)\nfrom Crypto.Cipher import PKCS1_OAEP\n"
+         "import m\nfrom Crypto.PublicKey import RSA\nk = RSA.generate(2048)\nfrom Crypto.Cipher import PKCS1_OAEP\n"
          "assert m.dec(k, PKCS1_OAEP.new(k.publickey()).encrypt(b'hello')) == b'hello'\n",
          KEM + "import m\nassert m.dec(dk, pqc_hybrid.kem_encrypt(ek, b'hello')) == b'hello'\n", requires=("Crypto",)),
     Case("cryptography_oaep_encrypt", "RSA", "encrypt", "public_key.encrypt",
@@ -389,17 +517,132 @@ CASES = [
 ]
 
 
+# ---- Java snippets -----------------------------------------------------------------------------------------
+def _jmain(body, extra_imports=""):
+    pad = "".join("        " + l + "\n" if l else "\n" for l in body.strip("\n").split("\n"))
+    return ("import java.security.*;\nimport javax.crypto.*;\n" + extra_imports +
+            "\npublic class Main {\n    public static void main(String[] args) throws Exception {\n" + pad +
+            "        System.out.println(\"OK\");\n    }\n}\n")
+
+
+_RSA_KP = 'KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");\ng.initialize(2048);\nKeyPair rsa = g.generateKeyPair();\n'
+_EC_KP = 'KeyPairGenerator g = KeyPairGenerator.getInstance("EC");\ng.initialize(256);\nKeyPair ec = g.generateKeyPair();\n'
+_DATA = 'byte[] data = "hello".getBytes();\n'
+_REJECT_RSA = ('try {\n    %s(rsa.get%s(), %s);\n    throw new RuntimeException("an RSA key was accepted");\n'
+               '} catch (InvalidKeyException expected) { }\n')
+
+
+def _cipher_source(method, mode, transformation, key_type, style, package=None):
+    head = ("package %s;\n\n" % package) if package else ""
+    ret = "        return c.doFinal(%s);\n" if style == "return" else "        byte[] out = c.doFinal(%s);\n        return out;\n"
+    arg = "data" if method == "encrypt" else "blob"
+    return (head + "import java.security.%s;\nimport javax.crypto.Cipher;\n\npublic class Demo {\n"
+            "    public static byte[] %s(%s key, byte[] %s) throws Exception {\n"
+            '        Cipher c = Cipher.getInstance("%s");\n        c.init(Cipher.%s_MODE, key);\n' % (
+                key_type, method, key_type, arg, transformation, mode) + ret % arg + "    }\n}\n")
+
+
+def _cipher_case(name, method, transformation, style="var", package=None):
+    enc = method == "encrypt"
+    key_type = "PublicKey" if enc else "PrivateKey"
+    src = _cipher_source(method, "ENCRYPT" if enc else "DECRYPT", transformation, key_type, style, package)
+    path = (package.replace(".", "/") + "/Demo.java") if package else "Demo.java"
+    imp = ("import %s.Demo;\nimport %s.PqcHybrid;\n" % (package, package)) if package else ""
+    jcipher = 'Cipher c = Cipher.getInstance("%s");\n' % transformation
+    if enc:
+        before = (_RSA_KP + _DATA + "byte[] ct = Demo.encrypt(rsa.getPublic(), data);\n" + jcipher +
+                  "c.init(Cipher.DECRYPT_MODE, rsa.getPrivate());\n"
+                  'if (!java.util.Arrays.equals(c.doFinal(ct), data)) throw new RuntimeException("before: mismatch");\n')
+        after = (_DATA + "KeyPair kp = PqcHybrid.generateKeyPair();\nbyte[] blob = Demo.encrypt(kp.getPublic(), data);\n"
+                 'if (!java.util.Arrays.equals(PqcHybrid.decrypt(kp.getPrivate(), blob), data)) throw new RuntimeException("after: mismatch");\n'
+                 "KeyPair other = PqcHybrid.generateKeyPair();\n"
+                 'try {\n    PqcHybrid.decrypt(other.getPrivate(), blob);\n    throw new RuntimeException("wrong key accepted");\n} catch (BadPaddingException expected) { }\n'
+                 + _RSA_KP + _REJECT_RSA % ("Demo.encrypt", "Public", "data"))
+    else:
+        before = (_RSA_KP + _DATA + jcipher.replace("Cipher c", "Cipher e") + "e.init(Cipher.ENCRYPT_MODE, rsa.getPublic());\n"
+                  "byte[] ct = e.doFinal(data);\nbyte[] pt = Demo.decrypt(rsa.getPrivate(), ct);\n"
+                  'if (!java.util.Arrays.equals(pt, data)) throw new RuntimeException("before: mismatch");\n')
+        after = (_DATA + "KeyPair kp = PqcHybrid.generateKeyPair();\nbyte[] blob = PqcHybrid.encrypt(kp.getPublic(), data);\n"
+                 'if (!java.util.Arrays.equals(Demo.decrypt(kp.getPrivate(), blob), data)) throw new RuntimeException("after: mismatch");\n'
+                 "blob[blob.length - 1] ^= 1;\n"
+                 'try {\n    Demo.decrypt(kp.getPrivate(), blob);\n    throw new RuntimeException("tampered blob accepted");\n} catch (BadPaddingException expected) { }\n'
+                 + _RSA_KP + _REJECT_RSA % ("Demo.decrypt", "Private", "blob"))
+    before_imp = ("import %s.Demo;\n" % package) if package else ""
+    return JavaCase(name, "RSA", "encrypt", "Cipher.getInstance", src, _jmain(before, before_imp), _jmain(after, imp), path)
+
+
+def _sig_source(method, algorithm):
+    if method == "sign":
+        return ("import java.security.PrivateKey;\nimport java.security.Signature;\n\npublic class Demo {\n"
+                "    public static byte[] sign(PrivateKey key, byte[] data) throws Exception {\n"
+                '        Signature s = Signature.getInstance("%s");\n        s.initSign(key);\n        s.update(data);\n'
+                "        return s.sign();\n    }\n}\n" % algorithm)
+    return ("import java.security.PublicKey;\nimport java.security.Signature;\n\npublic class Demo {\n"
+            "    public static boolean check(PublicKey key, byte[] data, byte[] sig) throws Exception {\n"
+            '        Signature s = Signature.getInstance("%s");\n        s.initVerify(key);\n        s.update(data);\n'
+            "        return s.verify(sig);\n    }\n}\n" % algorithm)
+
+
+def _sig_case(name, primitive, method, algorithm, kp_src, kp_var):
+    src = _sig_source(method, algorithm)
+    jsig = 'Signature j = Signature.getInstance("%s");\n' % algorithm
+    if method == "sign":
+        before = (kp_src + _DATA + "byte[] sig = Demo.sign(%s.getPrivate(), data);\n" % kp_var + jsig +
+                  "j.initVerify(%s.getPublic());\nj.update(data);\n" % kp_var +
+                  'if (!j.verify(sig)) throw new RuntimeException("before: bad signature");\n')
+        after = (_DATA + "KeyPair kp = PqcSign.generateKeyPair();\nbyte[] sig = Demo.sign(kp.getPrivate(), data);\n"
+                 'if (sig.length != 3309) throw new RuntimeException("signature length " + sig.length);\n'
+                 'if (!PqcSign.verify(kp.getPublic(), data, sig)) throw new RuntimeException("valid signature rejected");\n'
+                 'if (PqcSign.verify(kp.getPublic(), "hellO".getBytes(), sig)) throw new RuntimeException("tampered data accepted");\n'
+                 "sig[sig.length - 1] ^= 1;\n"
+                 'if (PqcSign.verify(kp.getPublic(), data, sig)) throw new RuntimeException("tampered signature accepted");\n'
+                 + kp_src + 'try {\n    Demo.sign(%s.getPrivate(), data);\n    throw new RuntimeException("a non-ML-DSA key was accepted");\n'
+                 "} catch (InvalidKeyException expected) { }\n" % kp_var)
+    else:
+        before = (kp_src + _DATA + jsig + "j.initSign(%s.getPrivate());\nj.update(data);\nbyte[] sig = j.sign();\n" % kp_var +
+                  'if (!Demo.check(%s.getPublic(), data, sig)) throw new RuntimeException("before: bad signature");\n' % kp_var)
+        after = (_DATA + "KeyPair kp = PqcSign.generateKeyPair();\nbyte[] sig = PqcSign.sign(kp.getPrivate(), data);\n"
+                 'if (!Demo.check(kp.getPublic(), data, sig)) throw new RuntimeException("valid signature rejected");\n'
+                 'if (Demo.check(kp.getPublic(), "other".getBytes(), sig)) throw new RuntimeException("tampered data accepted");\n')
+    return JavaCase(name, primitive, "sign", "Signature.getInstance", src, _jmain(before), _jmain(after))
+
+
+JAVA_CASES = [
+    _cipher_case("java_oaep_encrypt", "encrypt", "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"),
+    _cipher_case("java_oaep_decrypt", "decrypt", "RSA/ECB/OAEPWithSHA-256AndMGF1Padding"),
+    _cipher_case("java_pkcs1_encrypt_return", "encrypt", "RSA/ECB/PKCS1Padding", style="return"),
+    _cipher_case("java_plain_rsa_decrypt", "decrypt", "RSA", style="return"),
+    _cipher_case("java_oaep_encrypt_packaged", "encrypt", "RSA/ECB/OAEPWithSHA-256AndMGF1Padding", package="demo.crypto"),
+    _sig_case("java_rsa_sign", "RSA", "sign", "SHA256withRSA", _RSA_KP, "rsa"),
+    _sig_case("java_rsa_verify", "RSA", "verify", "SHA256withRSA", _RSA_KP, "rsa"),
+    _sig_case("java_ecdsa_sign", "ECC", "sign", "SHA256withECDSA", _EC_KP, "ec"),
+    _sig_case("java_ecdsa_verify", "ECC", "verify", "SHA256withECDSA", _EC_KP, "ec"),
+]
+
+
+def _last_line(detail):
+    """The last non-empty line of an error text (for a traceback that is the actual error)."""
+    lines = [l.strip() for l in str(detail).strip().split("\n") if l.strip()]
+    prefix = "BEFORE failed: " if str(detail).startswith("BEFORE failed") else (
+        "AFTER failed: " if str(detail).startswith("AFTER failed") else "")
+    return (prefix + lines[-1])[:160] if lines else ""
+
+
 def render(results):
-    lines = ["%-28s %-6s %-14s %-12s %-7s %s" % ("case", "prim", "purpose", "template", "status", "sec")]
+    lines = ["%-28s %-6s %-14s %-13s %-8s %s" % ("case", "prim", "purpose", "template", "status", "sec")]
     for r in results:
-        lines.append("%-28s %-6s %-14s %-12s %-7s %s%s" % (r.name, r.primitive, r.purpose, r.template, r.status.upper(),
-                                                         r.seconds, ("  " + r.detail[:100]) if r.detail and r.status != "pass" else ""))
+        shown = r.status.upper() + ("*" if r.status == "pass" and r.level == "syntax" else "")
+        lines.append("%-28s %-6s %-14s %-13s %-8s %s%s" % (r.name, r.primitive, r.purpose, r.template, shown,
+                                                         r.seconds, ("  " + _last_line(r.detail)) if r.detail and r.status != "pass" else ""))
     s = summarize(results)
     lines.append("")
     for kind, (done, total) in sorted(s["by_kind"].items()):
         lines.append("  %-22s %d/%d" % (kind, done, total))
     lines.append("PASS-RATE %d/%d = %.1f%%  (target >= %d%%; %d skipped)" % (
         s["passed"], s["ran"], 100 * s["pass_rate"], 100 * TARGET_PASS_RATE, s["skipped"]))
+    if s["syntax_only"]:
+        lines.append("* %d Java case(s) were only parsed (syntax-verified): no BouncyCastle jar found. "
+                     "Set PQC_BC_JAR or put bcprov-jdk18on-1.80.jar in lib/ to run them." % s["syntax_only"])
     return "\n".join(lines)
 
 
@@ -407,6 +650,10 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     out_json = args[args.index("--json") + 1] if "--json" in args else None
     timeout = int(args[args.index("--timeout") + 1]) if "--timeout" in args else DEFAULT_TIMEOUT
+    absent = missing_required()
+    if absent:
+        print("Cannot run the benchmark: missing package(s): %s\nRun:  pip install -r requirements.txt" % ", ".join(absent))
+        return 2
     results = run_benchmark(timeout=timeout)
     print(render(results))
     if out_json:

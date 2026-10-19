@@ -163,6 +163,7 @@ def aes_256_key(source, finding):
 # SHA-1 / MD5  ->  SHA-256
 # ---------------------------------------------------------------------------
 _WEAK = {"md5", "sha1"}
+_STRONG = {"sha224", "sha256", "sha384", "sha512"}
 _WEAK_CRYPTO = {"MD5", "SHA1", "SHA"}          # Crypto.Hash module names
 
 
@@ -176,6 +177,9 @@ def sha256_replacement(source, finding):
             continue
         f = call.func
         imports = []
+        if (isinstance(f, ast.Attribute) and _name(f.value) == "hashlib"
+                and (f.attr in _STRONG or f.attr.startswith(("sha3_", "blake2")))):
+            return "hashlib.%s is already a strong hash (SHA-2 / SHA-3 family): nothing to change." % f.attr
         if isinstance(f, ast.Attribute) and _name(f.value) == "hashlib" and f.attr in _WEAK:
             new_line = replace_span(source, f, "hashlib.sha256")
         elif (isinstance(f, ast.Attribute) and _name(f.value) == "hashlib" and f.attr == "new" and call.args

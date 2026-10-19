@@ -26,14 +26,27 @@ REGISTRY = {}
 
 @dataclass
 class Rewrite:
-    """A template's answer: replace one line, add imports, add helper files."""
-    line: int                       # 1-based line to replace (may differ from the finding's line)
-    after_line: str                 # the whole replacement line (indentation included)
+    """A template's answer: what to replace, which imports and helper files to add.
+
+    Either give one line (`line`, `after_line`) or a list of `edits`, each
+    (first_line, last_line, replacement_text). A replacement of None deletes those lines.
+    """
+    line: int = 0                   # 1-based line to replace (may differ from the finding's line)
+    after_line: str = None          # the whole replacement line (indentation included)
+    edits: list = field(default_factory=list)         # [(first_line, last_line, text or None)]
     imports: list = field(default_factory=list)       # import statements to add at the top
     deps: list = field(default_factory=list)          # pip requirements, e.g. "kyber-py>=1.0"
     notes: list = field(default_factory=list)         # what the developer must still do
     added_files: dict = field(default_factory=dict)   # path next to the patched file -> content
     template: str = ""
+
+    def __post_init__(self):
+        if not self.edits:
+            if self.after_line is None:
+                raise ValueError("a Rewrite needs after_line or edits")
+            self.edits = [(self.line, self.line, self.after_line)]
+        self.edits = [tuple(e) for e in self.edits]
+        self.line = self.edits[0][0]
 
 
 @dataclass
@@ -45,7 +58,9 @@ class Patch:
     primitive: str
     purpose: str
     status: str = "generated"       # "generated" or "unsupported"
-    edit_line: int = 0              # line that is replaced (e.g. the key-creation line for AES-128 -> 256)
+    edit_line: int = 0              # first line that is replaced (e.g. the key-creation line for AES-128 -> 256)
+    edit_end_line: int = 0          # last line that is replaced
+    edits: list = field(default_factory=list)   # [[first_line, last_line, text or None], ...] on the original file
     template: str = ""
     before: str = ""
     after: str = ""
@@ -54,6 +69,7 @@ class Patch:
     notes: list = field(default_factory=list)
     imports: list = field(default_factory=list)
     added_files: dict = field(default_factory=dict)
+    modified_files: dict = field(default_factory=dict)   # existing files other than the source (pom.xml, build.gradle) -> new text
     new_source: str = ""            # the patched file on its own (this patch only)
     verified: bool = False          # True only after the equivalence harness (patch_verify.py) passes
     verification: dict = field(default_factory=dict)   # what the harness checked and found
@@ -106,14 +122,29 @@ def _import_insert_index(source):
     return max(last, doc_end)
 
 
-def apply_edits(source, edits, imports=()):
-    """Apply single-line edits [(line, after_line)], then add import lines. Pure function.
+def normalise_edits(edits):
+    """Every edit as (first_line, last_line, text or None). (line, text) pairs are accepted too."""
+    out = []
+    for e in edits:
+        out.append((e[0], e[0], e[1]) if len(e) == 2 else (e[0], e[1], e[2]))
+    return out
 
-    Edits are applied by ORIGINAL line number (line count does not change), imports last.
+
+def apply_edits(source, edits, imports=()):
+    """Apply edits, then add import lines. Pure function.
+
+    Each edit is (first_line, last_line, text) on the ORIGINAL line numbers (text None deletes the
+    lines). Edits are applied from the bottom up so numbers do not drift; identical edits count once
+    and edits that overlap raise ValueError. Imports are added last.
     """
     lines = source.split("\n")
-    for line_no, after in dict.fromkeys(edits):      # identical edits (two findings, one line) apply once
-        lines[line_no - 1] = after
+    todo = list(dict.fromkeys(normalise_edits(edits)))
+    ordered = sorted(todo, key=lambda e: (e[0], e[1]))
+    for a, b in zip(ordered, ordered[1:]):
+        if b[0] <= a[1]:
+            raise ValueError("overlapping edits at lines %d-%d and %d-%d" % (a[0], a[1], b[0], b[1]))
+    for first, last, text in sorted(todo, key=lambda e: -e[0]):
+        lines[first - 1:last] = [] if text is None else text.split("\n")
     text = "\n".join(lines)
     wanted = [s for s in dict.fromkeys(imports) if s not in text.split("\n")]
     if wanted:

@@ -283,3 +283,8 @@ def test_fixture_findings_give_patches_for_every_planned_kind():
     got = {(p.primitive, p.purpose) for p in patches if p.status == "generated"}
     assert {("RSA", "encrypt"), ("RSA", "decrypt"), ("RSA", "sign"), ("ECC", "sign"),
             ("ECC", "key-agreement"), ("SHA", "hash")} <= got
+
+
+def test_already_strong_hash_says_so():
+    p = patcher.generate_patch(finding(2, "SHA", "hash"), "import hashlib\nd = hashlib.sha256(x.encode()).hexdigest()\n")
+    assert p.status == "unsupported" and "already a strong hash" in p.notes[0]

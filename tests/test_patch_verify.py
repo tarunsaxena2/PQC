@@ -168,3 +168,26 @@ def test_patcher_cli_verify_flag(tmp_path):
                          capture_output=True, text=True, timeout=120)
     assert run.returncode == 0, run.stderr
     assert " verified" in run.stdout and "NOT-verified" not in run.stdout
+
+
+# ---- missing packages are reported clearly, never as a silent wrong pass-rate -------------------------------
+def test_missing_required_package_is_an_error_with_an_install_hint(monkeypatch):
+    real = V.importlib.util.find_spec
+    monkeypatch.setattr(V.importlib.util, "find_spec", lambda name, *a: None if name == "dilithium_py" else real(name, *a))
+    assert V.missing_required() == ["dilithium-py"]
+    r = V.run_case(case("ecdsa_sign"))
+    assert r.status == "error" and "dilithium-py" in r.detail and "pip install -r requirements.txt" in r.detail
+
+
+def test_cli_stops_before_running_when_packages_are_missing(monkeypatch, capsys):
+    monkeypatch.setattr(V, "missing_required", lambda: ["dilithium-py"])
+    assert V.main([]) == 2
+    out = capsys.readouterr().out
+    assert "missing package" in out and "pip install -r requirements.txt" in out and "PASS-RATE" not in out
+
+
+def test_render_shows_the_real_error_line_not_the_start_of_the_traceback():
+    r = V.CaseResult("x", "RSA", "sign", status="fail",
+                     detail='AFTER failed: Traceback (most recent call last):\n  File "<string>", line 1\n'
+                            "ModuleNotFoundError: No module named 'dilithium_py'")
+    assert "ModuleNotFoundError: No module named 'dilithium_py'" in V.render([r])

@@ -239,3 +239,62 @@ def test_textbook_call_inside_other_statements(line_src, expected):
     src = "def f(m, e, n, msg=b'', pub=(1, 2)):\n%s\n" % line_src
     p = patcher.generate_patch(finding("m.py", 2, "encrypt"), src)
     assert p.status == "generated" and p.after == expected
+
+
+def test_cli_list_explains_why_a_row_is_unsupported(tmp_path):
+    proj = tmp_path / "p"
+    proj.mkdir()
+    (proj / "rsa_demo.py").write_text("def encrypt(m, e, n):\n    return pow(m, e, n)\n", encoding="utf-8")
+    other = finding("not_in_this_folder.py", 3, "encrypt")          # file lives in another project's folder
+    here = finding("rsa_demo.py", 2, "encrypt")
+    fj = tmp_path / "f.json"
+    fj.write_text(json.dumps([here, other]), encoding="utf-8")
+    run = subprocess.run([sys.executable, str(ROOT / "src" / "patcher.py"), str(fj), "--root", str(proj), "--list"],
+                         capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    assert "generated" in run.stdout and "<- Source file not found under the scan folder" in run.stdout
+
+
+# ---- files in sub-folders: the scanner records the project-relative name -----------------------------------
+SRC = "def encrypt(m, e, n):\n    return pow(m, e, n)\n"
+
+
+def test_source_in_a_subfolder_is_found_and_the_helper_goes_next_to_it(tmp_path):
+    proj = tmp_path / "proj"
+    (proj / "sub" / "pkg").mkdir(parents=True)
+    (proj / "sub" / "pkg" / "rsa_demo.py").write_text(SRC, encoding="utf-8")
+    (proj / "node_modules").mkdir()
+    (proj / "node_modules" / "rsa_demo.py").write_text("junk\n", encoding="utf-8")      # must be ignored
+    p, = patcher.generate_patches([finding("rsa_demo.py", 2, "encrypt")], str(proj))
+    assert p.status == "generated" and p.file == "sub/pkg/rsa_demo.py"
+    assert list(p.added_files) == ["sub/pkg/pqc_hybrid.py"]
+    with patcher.patched_copy([p], str(proj)) as dest:
+        assert (Path(dest) / "sub" / "pkg" / "pqc_hybrid.py").is_file()
+        assert "kem_encrypt_int(e, m)" in (Path(dest) / "sub" / "pkg" / "rsa_demo.py").read_text(encoding="utf-8")
+
+
+def test_obvious_location_wins_over_a_search(tmp_path):
+    proj = tmp_path / "proj"
+    (proj / "sub").mkdir(parents=True)
+    (proj / "rsa_demo.py").write_text(SRC, encoding="utf-8")
+    (proj / "sub" / "rsa_demo.py").write_text(SRC, encoding="utf-8")
+    p, = patcher.generate_patches([finding("rsa_demo.py", 2, "encrypt")], str(proj))
+    assert p.status == "generated" and p.file == "rsa_demo.py"
+
+
+def test_two_files_with_the_same_name_are_refused_not_guessed(tmp_path):
+    proj = tmp_path / "proj"
+    for d in ("a", "b"):
+        (proj / d).mkdir(parents=True)
+        (proj / d / "rsa_demo.py").write_text(SRC, encoding="utf-8")
+    p, = patcher.generate_patches([finding("rsa_demo.py", 2, "encrypt")], str(proj))
+    assert p.status == "unsupported" and "More than one file named rsa_demo.py" in p.notes[0]
+
+
+def test_path_with_a_folder_part_matches_only_that_folder(tmp_path):
+    proj = tmp_path / "proj"
+    for d in ("a", "b"):
+        (proj / d).mkdir(parents=True)
+        (proj / d / "rsa_demo.py").write_text(SRC, encoding="utf-8")
+    p, = patcher.generate_patches([finding("b/rsa_demo.py", 2, "encrypt")], str(proj))
+    assert p.status == "generated" and p.file == "b/rsa_demo.py"
