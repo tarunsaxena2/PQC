@@ -292,6 +292,8 @@ class ScanResult:
     files_skipped: int = 0
     errors: list = field(default_factory=list)
     seconds: float = 0.0
+    patches: list = field(default_factory=list)    # patch_core.Patch per finding (scan_service.build_patches)
+    sources: dict = field(default_factory=dict)    # {relative path: original text} of the files those patches change
 
 
 def _looks_minified(path):

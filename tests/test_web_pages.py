@@ -67,7 +67,9 @@ def test_findings_search_with_no_match(demo):
 def test_cbom_page_shows_entries_and_downloads(demo):
     at = page("page_cbom.py", demo)
     assert len(at.dataframe[0].value) == demo["cbom"]["entry_count"]
-    assert len(at.get("download_button")) == 2
+    assert {b.proto.label for b in at.get("download_button")} == {
+        "Ranked findings (CSV)", "CBOM as CSV", "Manager report (PDF)", "CBOM as JSON", "CycloneDX 1.6 (JSON)",
+        "CBOM as Markdown"}
 
 
 def test_roadmap_counts_add_up(demo):

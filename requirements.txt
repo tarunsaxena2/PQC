@@ -12,3 +12,8 @@ kyber-py>=1.0
 cryptography>=42
 dilithium-py>=1.0
 pycryptodome>=3.20
+
+# Exports (Day 26): PDF report; the tests read the PDF back and validate CycloneDX against the official schema
+reportlab>=4.0
+pypdf>=5.0
+jsonschema>=4.20

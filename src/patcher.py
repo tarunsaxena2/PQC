@@ -26,6 +26,7 @@ import patch_templates_py  # noqa: E402,F401  (importing registers the Python te
 import patch_templates_py_more  # noqa: E402,F401
 import patch_templates_py_sign  # noqa: E402,F401
 import patch_templates_java  # noqa: E402,F401
+import patch_templates_js  # noqa: E402,F401
 import quantum_mapper as qm  # noqa: E402
 
 SKIP_DIRS = (".git", "node_modules", "__pycache__", "venv", ".venv")

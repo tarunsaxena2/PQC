@@ -19,6 +19,7 @@ Rules the whole patch generator follows:
 """
 import ast
 import difflib
+import re
 from dataclasses import dataclass, field, asdict
 
 REGISTRY = {}
@@ -106,12 +107,44 @@ def replace_span(source, node, new_text):
     return (raw[:node.col_offset] + new_text.encode("utf-8") + raw[node.end_col_offset:]).decode("utf-8")
 
 
+_JS_IMPORT_LINE = re.compile(
+    r"""^(?:import\s.*['"][^'"]*['"]\s*;?\s*(?://.*)?$"""          # import x from 'y';   import 'y';
+    r"""|(?:const|let|var)\s+[^=;]+=\s*require\s*\(.*$"""          # const x = require('y');
+    r"""|\}\s*=\s*require\s*\(.*$"""                             # } = require('y');  (end of a multi-line destructuring)
+    r"""|\}\s*from\s+['"].*$)""")                                  # } from 'y';        (end of a multi-line import)
+_JS_HEADER_LINE = re.compile(r"""^(?:#!.*|\s*//.*|\s*/\*.*|\s*\*.*|\s*['"]use strict['"];?\s*)$""")
+
+
+def _js_import_insert_index(source):
+    """Same as _import_insert_index for JavaScript text (it cannot be parsed with ast).
+
+    After the last column-0 import / require line; without one, after the file header
+    (shebang, leading comments, 'use strict'); else -1 (top of file).
+    """
+    lines = source.split("\n")
+    last = -1
+    for i, line in enumerate(lines):
+        if _JS_IMPORT_LINE.match(line):
+            last = i
+    if last >= 0:
+        return last
+    header = -1
+    for i, line in enumerate(lines[:40]):
+        if line.strip() == "" and header >= 0:
+            continue
+        if _JS_HEADER_LINE.match(line):
+            header = i
+        else:
+            break
+    return header
+
+
 def _import_insert_index(source):
     """0-based index of the line AFTER which new imports go (-1 = top of file)."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
-        return -1
+        return _js_import_insert_index(source)
     last, doc_end = -1, -1
     for i, stmt in enumerate(tree.body):
         if i == 0 and isinstance(stmt, ast.Expr) and isinstance(getattr(stmt, "value", None), ast.Constant) \

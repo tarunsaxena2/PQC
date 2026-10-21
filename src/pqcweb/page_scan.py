@@ -11,21 +11,48 @@ import streamlit as st  # noqa: E402
 
 from pqcweb import common  # noqa: E402
 import scan_service as svc  # noqa: E402
-from ingest import IngestError  # noqa: E402
+from ingest import IngestError, SNIPPET_FILES, MAX_SNIPPET_BYTES  # noqa: E402
 
 common.header("Scan", "Find quantum-vulnerable cryptography in Python, Java and JavaScript / TypeScript code. "
                       "Uploaded code is only read as text, never run.")
 
-tab_zip, tab_folder, tab_demo = st.tabs(["Upload zip", "Local folder", "Try demo repo"])
+tab_github, tab_zip, tab_snippet, tab_folder, tab_demo = st.tabs(
+    ["GitHub URL", "Upload zip", "Paste snippet", "Local folder", "Try demo repo"])
+
+with tab_github:
+    st.write("Public repositories only, up to 50 MB. Examples: `https://github.com/owner/repo`, "
+             "`owner/repo`, `https://github.com/owner/repo/tree/branch`.")
+    gh_url = st.text_input("GitHub repository", key="github_url", placeholder="https://github.com/owner/repo")
+    if st.button("Scan repository", disabled=not gh_url.strip(), key="scan_github"):
+        bar, update = common.progress_bar("Starting...")
+        try:
+            res, label, cached = common.github_scan(gh_url, update)
+            common.store_scan(res, label + (" (cached)" if cached else ""))
+        except IngestError as e:
+            st.error("Could not scan this repository: " + str(e))
+        finally:
+            bar.empty()
 
 with tab_zip:
     up = st.file_uploader("Zip of a repository (max 50 MB)", type=["zip"])
     if st.button("Scan zip", disabled=up is None, key="scan_zip"):
         try:
             with st.spinner("Extracting and scanning..."):
-                common.store_scan(svc.scan_zip(up.getvalue()), up.name)
+                common.store_scan(common.cached_scan_zip(up.getvalue()), up.name)
         except IngestError as e:
             st.error("Upload rejected: " + str(e))
+
+with tab_snippet:
+    st.write("Paste a code snippet (up to %d KB). It is scanned like a one-file repository and never run." %
+             (MAX_SNIPPET_BYTES // 1024))
+    lang = st.selectbox("Language", ["Auto-detect"] + list(SNIPPET_FILES), key="snippet_lang")
+    code = st.text_area("Code", height=220, key="snippet_code")
+    if st.button("Scan snippet", disabled=not code.strip(), key="scan_snippet"):
+        try:
+            with st.spinner("Scanning..."):
+                common.store_scan(common.cached_scan_snippet(code, lang), "pasted snippet")
+        except IngestError as e:
+            st.error("Could not scan this snippet: " + str(e))
 
 with tab_folder:
     folder = st.text_input("Folder path on this machine", key="folder_path")

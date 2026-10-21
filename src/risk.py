@@ -19,7 +19,9 @@ Formula (every term is 0..1, weights sum to 1):
     H  harvest-now-decrypt-later (Mosca): margin = shelf_life + migration_time - years_to_CRQC,
                         H = clamp(0.5 + margin / 20). Public-key confidentiality only;
                         signatures get H = 0 (an old signature cannot be "harvested" and forged later)
-    E  exposure         0.7 * path heuristic + 0.3 * callers (wrappers used by many files)
+    E  exposure         0.7 * path heuristic + 0.3 * callers (wrappers used by many files); when the user states
+                        how exposed the system is (params.exposure 0..1: internal 0.1, partner/VPN 0.5, public
+                        internet 0.95) E = 0.5 * that heuristic + 0.5 * the stated exposure
     S  data sensitivity 0..1, chosen by the user (sidebar on the website)
 
 Bands: >= 80 Critical, >= 60 High, >= 35 Medium, else Low.
@@ -35,6 +37,7 @@ import math
 import os
 import sys
 from dataclasses import dataclass
+from typing import Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -80,6 +83,7 @@ class RiskParams:
     shelf_life_years: float = 10     # how long the data must stay secret
     migration_years: float = 3       # how long migrating this system will take
     years_to_crqc: float = 15        # assumed years until a cryptographically relevant quantum computer
+    exposure: Optional[float] = None  # 0..1 how exposed the system is; None = judge by file paths and callers only
 
 
 def _clamp(x, lo=0.0, hi=1.0):
@@ -99,6 +103,11 @@ def _bits(m):
     if bits:
         return int(bits), False
     return DEFAULT_SIZE.get(m.get("canonical_primitive")), True
+
+
+def key_bits(m):
+    """(bits, assumed?) for a mapped finding: its resolved key size, or a typical size marked as assumed."""
+    return _bits(m)
 
 
 def shor_qubits(canonical, bits):
@@ -160,9 +169,13 @@ def _path_score(path):
     return 0.5
 
 
-def _exposure_term(m):
+def _exposure_term(m, params=None):
     callers = _clamp((m.get("caller_count") or 0) / CALLERS_CAP)
-    return 0.7 * _path_score(m.get("file")) + 0.3 * callers
+    heuristic = 0.7 * _path_score(m.get("file")) + 0.3 * callers
+    stated = getattr(params, "exposure", None)
+    if stated is None:
+        return heuristic
+    return 0.5 * heuristic + 0.5 * _clamp(stated)
 
 
 def _hndl_term(m, params):
@@ -181,7 +194,7 @@ def score_finding(m, params=None):
     Q, assumed, qubits = _quantum_term(m, notes)
     C = _classical_term(m, notes)
     H = _hndl_term(m, params)
-    E = _exposure_term(m)
+    E = _exposure_term(m, params)
     S = _clamp(params.sensitivity)
     raw = (WEIGHTS["Q"] * Q + WEIGHTS["C"] * C + WEIGHTS["H"] * H
            + WEIGHTS["E"] * E + WEIGHTS["S"] * S * max(Q, C))

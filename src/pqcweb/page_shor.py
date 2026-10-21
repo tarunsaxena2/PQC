@@ -17,28 +17,38 @@ tab_calc, tab_demo = st.tabs(["Qubit calculator", "Shor's demo"])
 
 with tab_calc:
     a = common.get_analysis()
-    sizes = {}
-    if a:
-        for m in a["mapped"]:
-            if m.get("canonical_primitive") in ("RSA", "DH", "DSA") and (m.get("modulus_bits") or 0) > 0:
-                sizes["%s:%s  %s %d bits" % (m["file"], m["line"], m["primitive"], m["modulus_bits"])] = m["modulus_bits"]
-    source = st.radio("Key size from", ["Type a size", "A finding from the scan"] if sizes else ["Type a size"],
+    entries = shor.finding_sizes(a["mapped"]) if a else {}
+    ss = st.session_state
+    prefill = ss.pop("calc_prefill", None)            # set by "Open in the qubit calculator" on the Findings page
+    if prefill in entries:
+        ss["calc_source"], ss["calc_finding"] = "A finding from the scan", prefill
+    source = st.radio("Key size from", ["Type a size", "A finding from the scan"] if entries else ["Type a size"],
                       horizontal=True, key="calc_source")
+    primitive, assumed, found = "RSA", False, None
     if source == "A finding from the scan":
-        label = st.selectbox("Finding", list(sizes), key="calc_finding")
-        bits = sizes[label]
+        label = st.selectbox("Finding", list(entries), key="calc_finding")
+        chosen = entries[label]
+        bits, primitive, assumed, found = chosen["bits"], chosen["primitive"], chosen["assumed"], chosen["finding"]
     else:
         bits = st.number_input("Modulus size in bits", min_value=8, max_value=16384, value=2048,
                                step=8, key="calc_bits")
-    q = shor.logical_qubits(bits)
+    q = shor.qubits_for(primitive, bits)
     c1, c2 = st.columns(2)
-    c1.metric("Modulus", "%d bits" % bits)
-    c2.metric("Logical qubits (2n + 3)", "{:,}".format(q))
+    c1.metric("Key size" if primitive == "ECC" else "Modulus", "%d bits" % bits)
+    c2.metric("Logical qubits (9n + 2⌈log₂ n⌉ + 10)" if primitive == "ECC" else "Logical qubits (2n + 3)",
+              "{:,}".format(q))
+    if found:
+        st.caption("%s, line %s: %s %s. Recommended: %s" % (found["file"], found["line"], found["primitive"],
+                                                          found.get("usage_purpose") or "", found["recommendation"]))
+    if assumed:
+        st.warning("The key size of this finding could not be read from the code, so a typical %d bits is assumed." % bits)
     st.table(pd.DataFrame([{"key": name, "logical qubits": "{:,}".format(shor.logical_qubits(b))}
                            for name, b in shor.COMMON_SIZES]).set_index("key"))
     st.caption("Logical qubits only. Physical qubits after error correction are far more. "
-               "The 2n + 3 formula is the project's estimate (Beauregard 2003) and applies to RSA-style moduli; "
-               "elliptic-curve estimates differ and are not computed here.")
+               "The 2n + 3 formula is the project's estimate (Beauregard 2003) and applies to RSA-style moduli "
+               "(also used for DH and DSA as a proxy). For elliptic curves the estimate 9n + 2⌈log₂ n⌉ + 10 "
+               "(Roetteler et al. 2017) is used, the same as in the risk score; check it against the paper before "
+               "quoting it.")
 
 with tab_demo:
     st.write("Shor's algorithm finds the period of a^x mod N, which reveals the factors of N. "

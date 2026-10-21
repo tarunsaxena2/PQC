@@ -1,5 +1,4 @@
 """CBOM page: the Cryptographic Bill of Materials for the scanned code."""
-import json
 import os
 import sys
 
@@ -11,10 +10,10 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from pqcweb import common  # noqa: E402
-import cbom as cbom_mod  # noqa: E402
 
 common.header("CBOM", "Cryptographic Bill of Materials: one entry per algorithm and key size.")
 a = common.require_scan()
+common.risk_caption()
 cb = a["cbom"]
 entries = cb.get("entries", [])
 
@@ -43,8 +42,23 @@ st.write("**Why PQC:** " + e["recommended_pqc"]["rationale"])
 with st.expander("Raw entry (JSON)"):
     st.json(e)
 
-st.subheader("Download")
-d1, d2 = st.columns(2)
-d1.download_button("CBOM as JSON", json.dumps(cb, indent=2), "cbom.json", "application/json", key="dl_cbom_json")
-d2.download_button("CBOM as Markdown", cbom_mod.render_markdown(cb), "cbom.md", "text/markdown", key="dl_cbom_md")
-st.caption("CSV, CycloneDX and a PDF report arrive with the export step.")
+st.subheader("Export")
+files = common.export_files(a, st.session_state.get("scan_label"))
+r1 = st.columns(3)
+with r1[0]:
+    common.download_button("Ranked findings (CSV)", files["findings.csv"], "pqc_findings.csv", "text/csv", "dl_findings_csv", name="findings.csv")
+with r1[1]:
+    common.download_button("CBOM as CSV", files["cbom.csv"], "cbom.csv", "text/csv", "dl_cbom_csv", name="cbom.csv")
+with r1[2]:
+    common.download_button("Manager report (PDF)", files["report.pdf"], "pqc_report.pdf", "application/pdf", "dl_report_pdf", name="report.pdf")
+r2 = st.columns(3)
+with r2[0]:
+    common.download_button("CBOM as JSON", files["cbom.json"], "cbom.json", "application/json", "dl_cbom_json", name="cbom.json")
+with r2[1]:
+    common.download_button("CycloneDX 1.6 (JSON)", files["cbom.cdx.json"], "cbom.cdx.json", "application/vnd.cyclonedx+json",
+                           "dl_cbom_cdx", name="cbom.cdx.json")
+with r2[2]:
+    common.download_button("CBOM as Markdown", files["cbom.md"], "cbom.md", "text/markdown", "dl_cbom_md", name="cbom.md")
+st.caption("The JSON follows this project's CBOM schema. The CycloneDX file uses the CycloneDX 1.6 cryptographic-asset "
+           "format, one asset per CBOM entry, so other tools can read it. Every file is made with the assumptions shown "
+           "above.")

@@ -15,6 +15,9 @@ What "verified" means here (and what it does not):
            the new digest equals SHA-256
   It does NOT run the developer's own program (the harness cannot know how to call it).
 
+  JavaScript patches: `node --check` on the patched file and its helper; with Node 20.19+/22.12+ and
+  `npm install` (@noble/post-quantum) the template's round trip is run too (`level` "executed" / "syntax").
+
   Java patches: the patched file and its helper must parse (needs a JDK 11+). With a BouncyCastle jar
   (PQC_BC_JAR or lib/bcprov*.jar) the template's round trip is also compiled and run; `verification["level"]`
   says "executed" or "syntax". Without a JDK a Java patch stays unverified.
@@ -39,6 +42,7 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import java_check  # noqa: E402
+import js_check  # noqa: E402
 import patcher  # noqa: E402
 
 TARGET_PASS_RATE = 0.90
@@ -159,8 +163,9 @@ def run_case(case, timeout=DEFAULT_TIMEOUT):
 
 def run_benchmark(cases=None, timeout=DEFAULT_TIMEOUT, workers=4):
     """Run every case (Python and Java, in parallel) and return the results in case order."""
-    cases = list(CASES + JAVA_CASES if cases is None else cases)
-    runner = lambda c: run_java_case(c, timeout * 2) if getattr(c, "language", "python") == "java" else run_case(c, timeout)  # noqa: E731
+    cases = list(CASES + JAVA_CASES + JS_CASES if cases is None else cases)
+    runners = {"java": lambda c: run_java_case(c, timeout * 2), "javascript": lambda c: run_js_case(c, timeout * 2)}
+    runner = lambda c: runners.get(getattr(c, "language", "python"), lambda c: run_case(c, timeout))(c)  # noqa: E731
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(runner, cases))
 
@@ -267,6 +272,8 @@ def verify_patch(patch, timeout=DEFAULT_TIMEOUT):
         return patch
     if patch.language == "java":
         return _verify_java(patch, timeout)
+    if patch.language in ("javascript", "typescript"):
+        return _verify_js(patch, timeout)
     syntax, minimal = _syntax_ok(patch.new_source), _minimal_change(patch)
     case = _case_for(patch)
     info = {"method": "template round-trip", "syntax": syntax, "minimal_change": minimal,
@@ -641,9 +648,190 @@ def render(results):
     lines.append("PASS-RATE %d/%d = %.1f%%  (target >= %d%%; %d skipped)" % (
         s["passed"], s["ran"], 100 * s["pass_rate"], 100 * TARGET_PASS_RATE, s["skipped"]))
     if s["syntax_only"]:
-        lines.append("* %d Java case(s) were only parsed (syntax-verified): no BouncyCastle jar found. "
-                     "Set PQC_BC_JAR or put bcprov-jdk18on-1.80.jar in lib/ to run them." % s["syntax_only"])
+        lines.append("* %d Java/JavaScript case(s) were only parsed (syntax-verified): Java needs a BouncyCastle jar "
+                     "(PQC_BC_JAR or lib/bcprov-jdk18on-1.80.jar), JavaScript needs `npm install` (Node 20.19+ / 22.12+) "
+                     "to run them." % s["syntax_only"])
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# JavaScript (Solo plan, Day 21)
+# ---------------------------------------------------------------------------
+@dataclass
+class JsCase:
+    name: str
+    primitive: str
+    purpose: str
+    marker: str                 # text that identifies the line to patch (first line containing it)
+    source: str                 # BEFORE: m.js (CommonJS)
+    before_driver: str          # driver.js that proves the original works (plain node:crypto)
+    after_driver: str           # driver.js that proves the patched code works (next to the helper)
+    needs_noble: bool = True    # False: the patched code needs no helper file (AES key size, SHA-256)
+    language: str = "javascript"
+
+    def line(self):
+        for i, text in enumerate(self.source.split("\n"), start=1):
+            if self.marker in text:
+                return i
+        raise ValueError("marker %r not found in case %s" % (self.marker, self.name))
+
+    def finding(self):
+        return {"project": "bench", "file": "m.js", "line": self.line(), "language": "javascript",
+                "primitive": self.primitive, "usage_purpose": self.purpose, "pattern_id": "bench",
+                "confidence": "high", "key_size": None, "key_size_source": "unknown", "snippet": "", "flags": []}
+
+
+def run_js_case(case, timeout=DEFAULT_TIMEOUT):
+    """Run one paired JavaScript case. Executed when Node and @noble/post-quantum exist, else only parsed."""
+    res = CaseResult(case.name, case.primitive, case.purpose, language="javascript")
+    t0 = time.time()
+    try:
+        if not js_check.node_available():
+            res.status, res.detail = "skipped", "needs Node.js 20.19+ / 22.12+"
+            return res
+        patch = patcher.generate_patch(case.finding(), case.source)
+        res.template = patch.template
+        if patch.status != "generated":
+            res.status, res.detail = "fail", "no patch generated: " + " ".join(patch.notes)
+            return res
+        res.before_ok, before_out = js_check.run({"m.js": case.source, "driver.js": case.before_driver},
+                                                 "driver.js", timeout)
+        files = {"m.js": patch.new_source}
+        files.update(patch.added_files)
+        syntax, syntax_out = js_check.syntax_check(files, timeout)
+        if syntax and (not case.needs_noble or js_check.can_run_helpers()):
+            res.after_ok, after_out = js_check.run(dict(files, **{"driver.js": case.after_driver}), "driver.js", timeout)
+        else:
+            res.level = "syntax"
+            res.after_ok, after_out = bool(syntax), syntax_out
+        res.status = "pass" if res.before_ok and res.after_ok else "fail"
+        if res.status == "fail":
+            res.detail = (("BEFORE failed: " + before_out) if not res.before_ok else ("AFTER failed: " + str(after_out)))
+    except Exception as exc:
+        res.status, res.detail = "error", "%s: %s" % (type(exc).__name__, exc)
+    finally:
+        res.seconds = round(time.time() - t0, 2)
+    return res
+
+
+_JS_HEAD = "const assert = require('assert');\nconst crypto = require('crypto');\nconst m = require('./m.js');\n"
+_JS_OAEP = "{ key: %s, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }"
+
+JS_CASES = [
+    JsCase("js_rsa_encrypt", "RSA", "encrypt", "publicEncrypt",
+           "const crypto = require('crypto');\n\nfunction encryptFor(publicKey, data) {\n"
+           "  return crypto.publicEncrypt({ key: publicKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, "
+           "oaepHash: 'sha256' }, data);\n}\nmodule.exports = { encryptFor };\n",
+           _JS_HEAD + "const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });\n"
+           "const ct = m.encryptFor(publicKey, Buffer.from('hello'));\n"
+           "assert.strictEqual(crypto.privateDecrypt(" + _JS_OAEP % "privateKey" + ", ct).toString(), 'hello');\n",
+           _JS_HEAD + "const h = require('./pqc_hybrid.cjs');\nconst kp = h.generateKeyPair();\n"
+           "const blob = m.encryptFor(kp.publicKey, Buffer.from('hello'));\n"
+           "assert.strictEqual(h.decrypt(kp.privateKey, blob).toString(), 'hello');\n"
+           "const bad = Buffer.from(blob); bad[bad.length - 1] ^= 1;\n"
+           "assert.throws(() => h.decrypt(kp.privateKey, bad));\n"),
+    JsCase("js_rsa_decrypt", "RSA", "decrypt", "privateDecrypt",
+           "const crypto = require('crypto');\n\nfunction decryptWith(privateKey, blob) {\n"
+           "  return crypto.privateDecrypt({ key: privateKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, "
+           "oaepHash: 'sha256' }, blob);\n}\nmodule.exports = { decryptWith };\n",
+           _JS_HEAD + "const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });\n"
+           "const ct = crypto.publicEncrypt(" + _JS_OAEP % "publicKey" + ", Buffer.from('hello'));\n"
+           "assert.strictEqual(m.decryptWith(privateKey, ct).toString(), 'hello');\n",
+           _JS_HEAD + "const h = require('./pqc_hybrid.cjs');\nconst kp = h.generateKeyPair();\n"
+           "const blob = h.encrypt(kp.publicKey, Buffer.from('hello'));\n"
+           "assert.strictEqual(m.decryptWith(kp.privateKey, blob).toString(), 'hello');\n"
+           "const other = h.generateKeyPair();\nassert.throws(() => m.decryptWith(other.privateKey, blob));\n"),
+    JsCase("js_sign_stmt", "RSA", "sign", "createSign",
+           "const crypto = require('crypto');\n\nfunction signIt(privateKey, data) {\n"
+           "  const s = crypto.createSign('RSA-SHA256');\n  s.update(data);\n  return s.sign(privateKey);\n}\n"
+           "module.exports = { signIt };\n",
+           _JS_HEAD + "const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });\n"
+           "const sig = m.signIt(privateKey, 'hello');\n"
+           "assert.ok(crypto.createVerify('RSA-SHA256').update('hello').verify(publicKey, sig));\n"
+           "assert.ok(!crypto.createVerify('RSA-SHA256').update('hellO').verify(publicKey, sig));\n",
+           _JS_HEAD + "const p = require('./pqc_sign.cjs');\nconst kp = p.generateKeyPair();\n"
+           "const sig = m.signIt(kp.privateKey, 'hello');\nassert.strictEqual(sig.length, 3309);\n"
+           "assert.ok(p.verify(kp.publicKey, 'hello', sig));\nassert.ok(!p.verify(kp.publicKey, 'hellO', sig));\n"),
+    JsCase("js_verify_stmt", "RSA", "verify", "createVerify",
+           "const crypto = require('crypto');\n\nfunction verifyIt(publicKey, data, sig) {\n"
+           "  const v = crypto.createVerify('RSA-SHA256');\n  v.update(data);\n  return v.verify(publicKey, sig);\n}\n"
+           "module.exports = { verifyIt };\n",
+           _JS_HEAD + "const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });\n"
+           "const sig = crypto.createSign('RSA-SHA256').update('hello').sign(privateKey);\n"
+           "assert.strictEqual(m.verifyIt(publicKey, 'hello', sig), true);\n"
+           "assert.strictEqual(m.verifyIt(publicKey, 'hellO', sig), false);\n",
+           _JS_HEAD + "const p = require('./pqc_sign.cjs');\nconst kp = p.generateKeyPair();\n"
+           "const sig = p.sign(kp.privateKey, 'hello');\nassert.strictEqual(m.verifyIt(kp.publicKey, 'hello', sig), true);\n"
+           "assert.strictEqual(m.verifyIt(kp.publicKey, 'hellO', sig), false);\n"
+           "const bad = Buffer.from(sig); bad[0] ^= 1;\nassert.strictEqual(m.verifyIt(kp.publicKey, 'hello', bad), false);\n"),
+    JsCase("js_sign_chain_b64", "ECC", "sign", "createSign",
+           "const crypto = require('crypto');\n\nfunction signB64(privateKey, text) {\n"
+           "  return crypto.createSign('SHA256').update(text).sign(privateKey, 'base64');\n}\n"
+           "module.exports = { signB64 };\n",
+           _JS_HEAD + "const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });\n"
+           "const sig = m.signB64(privateKey, 'hello');\n"
+           "assert.ok(crypto.createVerify('SHA256').update('hello').verify(publicKey, sig, 'base64'));\n",
+           _JS_HEAD + "const p = require('./pqc_sign.cjs');\nconst kp = p.generateKeyPair();\n"
+           "const sig = m.signB64(kp.privateKey, 'hello');\nassert.strictEqual(typeof sig, 'string');\n"
+           "assert.ok(p.verify(kp.publicKey, 'hello', Buffer.from(sig, 'base64')));\n"),
+    JsCase("js_aes128_key", "AES", "encrypt", "createCipheriv",
+           "const crypto = require('crypto');\nconst key = crypto.randomBytes(16);\n\nfunction seal(data) {\n"
+           "  const iv = crypto.randomBytes(12);\n  const c = crypto.createCipheriv('aes-128-gcm', key, iv);\n"
+           "  const body = Buffer.concat([c.update(data), c.final()]);\n  return { iv, body, tag: c.getAuthTag() };\n}\n"
+           "module.exports = { seal, key };\n",
+           _JS_HEAD + "assert.strictEqual(m.key.length, 16);\nconst s = m.seal(Buffer.from('hello'));\n"
+           "const d = crypto.createDecipheriv('aes-128-gcm', m.key, s.iv);\nd.setAuthTag(s.tag);\n"
+           "assert.strictEqual(Buffer.concat([d.update(s.body), d.final()]).toString(), 'hello');\n",
+           _JS_HEAD + "assert.strictEqual(m.key.length, 32);\nconst s = m.seal(Buffer.from('hello'));\n"
+           "const d = crypto.createDecipheriv('aes-256-gcm', m.key, s.iv);\nd.setAuthTag(s.tag);\n"
+           "assert.strictEqual(Buffer.concat([d.update(s.body), d.final()]).toString(), 'hello');\n",
+           needs_noble=False),
+    JsCase("js_sha1_hash", "SHA", "hash", "createHash",
+           "const crypto = require('crypto');\n\nfunction digest(data) {\n"
+           "  return crypto.createHash('sha1').update(data).digest('hex');\n}\nmodule.exports = { digest };\n",
+           _JS_HEAD + "assert.strictEqual(m.digest('abc'), crypto.createHash('sha1').update('abc').digest('hex'));\n"
+           "assert.strictEqual(m.digest('abc').length, 40);\n",
+           _JS_HEAD + "assert.strictEqual(m.digest('abc'), crypto.createHash('sha256').update('abc').digest('hex'));\n"
+           "assert.strictEqual(m.digest('abc').length, 64);\n",
+           needs_noble=False),
+]
+
+
+def _js_case_for(patch):
+    for case in JS_CASES:
+        if case.purpose != patch.purpose:
+            continue
+        try:
+            if patcher.generate_patch(case.finding(), case.source).template == patch.template:
+                return case
+        except Exception:
+            continue
+    return None
+
+
+def _verify_js(patch, timeout):
+    """JavaScript: the patched file and its helper must pass `node --check`. With Node 20.19+/22.12+ and
+    @noble/post-quantum (npm install) the template's round trip is also run; `level` says which happened."""
+    files = {patch.file: patch.new_source}
+    files.update(patch.added_files)
+    syntax, out = js_check.syntax_check(files, timeout)
+    minimal = _minimal_change(patch)
+    case = _js_case_for(patch)
+    info = {"method": "node --check + round-trip", "level": "none", "syntax": syntax, "minimal_change": minimal,
+            "case": case.name if case else None, "roundtrip": None, "detail": "" if syntax else str(out)}
+    if syntax:
+        info["level"] = "syntax"
+        if case is not None and (not case.needs_noble or js_check.can_run_helpers()):
+            if case.name not in _CACHE:
+                _CACHE[case.name] = run_js_case(case, timeout * 2)
+            res = _CACHE[case.name]
+            info["roundtrip"] = {"pass": True, "fail": False}.get(res.status)
+            info["detail"] = res.detail
+            if res.level == "executed" and res.status == "pass":
+                info["level"] = "executed"
+    patch.verified = bool(syntax and minimal and info["roundtrip"] is not False)
+    patch.verification = info
+    return patch
 
 
 def main(argv=None):

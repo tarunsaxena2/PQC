@@ -366,10 +366,11 @@ def _entry_risk(group, params):
         "driver": f"{top.get('file')}:{line}",
         "size_assumed": any(r["assumed_size"] for r, _g in scored),
         "components": {k: v for k, v in best["components"].items()},
-        "assumptions": {"sensitivity": params.sensitivity,
-                        "shelf_life_years": params.shelf_life_years,
-                        "migration_years": params.migration_years,
-                        "years_to_crqc": params.years_to_crqc},
+        "assumptions": dict({"sensitivity": params.sensitivity,
+                             "shelf_life_years": params.shelf_life_years,
+                             "migration_years": params.migration_years,
+                             "years_to_crqc": params.years_to_crqc},
+                            **({"exposure": params.exposure} if params.exposure is not None else {})),
     }
 
 

@@ -32,8 +32,26 @@ maps each use to the quantum threat, and recommends a post-quantum replacement.
 - `Math.random()` and `java.util.Random` are flagged with lower confidence because they are often used for non-security purposes.
 - **Shor's demo runs on a simulator at toy sizes** (N = 15, 21). It does not break real keys.
 - Qubit numbers are **logical** qubits (2n + 3). Physical qubits after error correction are much higher.
-- The roadmap phases are rule-based. The composite 0-100 risk score and automatic code patches are not built yet.
+- The roadmap phases are rule-based. The composite 0-100 risk score ranks findings inside each phase; it rests on
+  assumptions you can change (data sensitivity, shelf life, exposure, years until a quantum computer), and the
+  last one is a guess, not a forecast.
 - Uploaded code is only read as text and never executed. Zips are checked for zip-slip, symlinks, size and zip bombs.
+  GitHub repositories are fetched only from public github.com URLs, up to 50 MB.
+
+### Code patches
+- A patch is made only where the code has a shape a template understands (for example `RSA.generate`, a `Cipher` used
+  in the same method, `createSign(...).update(d).sign(k)`). Everything else gets the recommendation and the reason why
+  no patch was made. Keys created in one place and used in another, `createECDH`, JWT algorithms, WebCrypto and
+  TypeScript files are not patched automatically.
+- **Executed** means the template's own round trip ran and passed: encrypt then decrypt returns the same data, a
+  signature verifies and a changed message does not. **Syntax-verified** means the patched code and its helper only
+  parse (Java needs a JDK, JavaScript needs Node). Neither proves that your application still works: run your tests.
+- Python patches are executed-verified; Java and JavaScript patches are executed only when a JDK with BouncyCastle, or
+  Node with `@noble/post-quantum`, is installed on the machine running this site, and syntax-verified otherwise.
+- Patches are never applied to your repository. Data and keys made with the old algorithm cannot be read with the new one,
+  and signatures grow from 64-256 bytes to 3,309 bytes (ML-DSA-65), so check every field that stores one.
+- The post-quantum libraries used by the generated helpers are educational or not FIPS-validated. In production use a
+  validated provider.
 
 ### Standards
 ML-KEM (FIPS 203) for key establishment, ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures.

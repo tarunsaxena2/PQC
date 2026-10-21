@@ -1,0 +1,9 @@
+{
+  "name": "pqc-migration-advisor-js-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Only used to run the JavaScript patch round-trip checks (src/patch_verify.py). The scanner itself is Python.",
+  "devDependencies": {
+    "@noble/post-quantum": "0.5.2"
+  }
+}
