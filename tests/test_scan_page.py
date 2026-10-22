@@ -1,4 +1,5 @@
 """Day 5: the Scan page runs headless and shows a findings table."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import io
 import sys
 import zipfile
@@ -18,7 +19,7 @@ def click(at, key):
 
 
 def test_demo_button_shows_a_table():
-    at = AppTest.from_file(PAGE, default_timeout=60).run()
+    at = AppTest.from_file(PAGE, default_timeout=APPTEST_TIMEOUT).run()
     assert not at.exception
     click(at, "scan_demo")
     assert not at.exception
@@ -28,7 +29,7 @@ def test_demo_button_shows_a_table():
 
 def test_folder_scan_and_bad_path(tmp_path):
     (tmp_path / "a.py").write_text("from Crypto.PublicKey import RSA as R\nR.generate(2048)\n")
-    at = AppTest.from_file(PAGE, default_timeout=60).run()
+    at = AppTest.from_file(PAGE, default_timeout=APPTEST_TIMEOUT).run()
     at.text_input(key="folder_path").set_value(str(tmp_path))
     click(at, "scan_folder")
     assert not at.exception and len(at.dataframe) == 1

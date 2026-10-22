@@ -1,5 +1,6 @@
 """Day 25: patches made during the scan, the Patches page (diff viewer, verified badge, downloads), the qubit
 calculator linked to findings, and the About page."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import io
 import os
 import pickle
@@ -223,7 +224,7 @@ def test_single_patch_zip(demo):
 # ---------------------------------------------------------------------------
 @pytest.fixture
 def app():
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     assert not at.exception
     at.switch_page(PATCHES_PAGE).run()
@@ -288,7 +289,7 @@ def test_a_finding_without_a_patch_shows_why_and_the_recommendation(app):
 
 def test_a_page_without_stored_patches_still_shows_the_recommendations():
     from pqcweb import analysis
-    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_patches.py"), default_timeout=60)
+    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_patches.py"), default_timeout=APPTEST_TIMEOUT)
     at.session_state["analysis"] = analysis.analyse(svc.scan_folder(str(DEMO)).findings)
     at.run()
     assert not at.exception and any("Scan the code again" in i.value for i in at.info)
@@ -299,7 +300,7 @@ def test_github_scan_to_verified_patches_end_to_end(monkeypatch):
     """The Day 25 'done when': a repository URL, scanned, patched and checked in the app."""
     zbytes = make_zip({"r-abc/app.py": MD5_PY, "r-abc/lib/sig.py": "import hashlib\nh = hashlib.sha1(b'x').hexdigest()\n"})
     monkeypatch.setattr(svc, "fetch_github_zip", lambda text, limits=None, opener=None, progress=None, **k: (zbytes, "o/r"))
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     next(t for t in at.text_input if t.key == "github_url").input("https://github.com/o/r").run()
     next(b for b in at.button if b.key == "scan_github").click().run()
     assert at.session_state["scan_label"] == "o/r"
@@ -370,7 +371,7 @@ def test_symmetric_findings_have_no_calculator_button(app):
 # About
 # ---------------------------------------------------------------------------
 def test_about_page_describes_patches_honestly():
-    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_about.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_about.py"), default_timeout=APPTEST_TIMEOUT).run()
     text = " ".join(m.value for m in at.markdown)
     assert not at.exception and "not built yet" not in text
     for phrase in ("Executed", "Syntax-verified", "never applied to your repository", "run your tests", "3,309 bytes"):

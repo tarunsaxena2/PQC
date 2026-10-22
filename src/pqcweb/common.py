@@ -149,6 +149,7 @@ def store_scan(result, label):
     st.session_state["scan_label"] = label
     st.session_state["analysis"] = analyse(result.findings, get_risk_params())
     st.session_state["analysis_base"] = None             # get_analysis() makes the new analysis the base
+    st.session_state.pop("triage", None)                 # AI answers belong to the scan they were asked about
 
 
 # ---------------------------------------------------------------------------
@@ -261,3 +262,25 @@ def download_button(label, data, file_name, mime, key, name=None):
         st.caption("%s: could not be built for this scan%s" % (label, " (" + why + ")." if why else "."))
         return
     st.download_button(label, data, file_name, mime, key=key, on_click="ignore")
+
+
+# ---------------------------------------------------------------------------
+# optional AI triage (Day 27)
+# ---------------------------------------------------------------------------
+def llm_client():
+    """A Claude client when an API key is configured (secrets.toml or the environment), else None."""
+    import llm_triage
+
+    def secret(name):
+        try:
+            return st.secrets.get(name)
+        except Exception:                                    # no secrets file
+            return None
+    return llm_triage.make_client(secret)
+
+
+@st.cache_resource
+def triage_cache():
+    """Answers already paid for, shared by all sessions (bounded). The key is a hash of model and prompt."""
+    import llm_triage
+    return llm_triage.BoundedCache()

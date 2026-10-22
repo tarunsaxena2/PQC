@@ -1,5 +1,6 @@
 """Day 22: GitHub URL download and pasted snippets. All offline (a fake opener stands in for the network);
 the live check at the bottom runs only with PQC_LIVE_TESTS=1."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import io
 import os
 import stat
@@ -291,7 +292,7 @@ def test_pasted_code_is_never_executed(tmp_path):
 def test_scan_page_has_the_new_tabs_and_scans_a_snippet():
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     assert not at.exception
     assert [t.label for t in at.tabs][:5] == ["GitHub URL", "Upload zip", "Paste snippet", "Local folder", "Try demo repo"]
     keys = {b.key for b in at.button}
@@ -305,7 +306,7 @@ def test_scan_page_has_the_new_tabs_and_scans_a_snippet():
 def test_scan_page_shows_an_error_for_a_bad_github_url():
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     next(t for t in at.text_input if t.key == "github_url").input("https://evil.com/x/y").run()
     next(b for b in at.button if b.key == "scan_github").click().run()
     assert not at.exception and any("Only public github.com" in e.value for e in at.error)

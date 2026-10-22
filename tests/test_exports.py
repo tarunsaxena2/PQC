@@ -1,4 +1,5 @@
 """Day 26: CSV, CBOM JSON, CycloneDX 1.6 and the PDF manager report."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import csv
 import io
 import json
@@ -18,9 +19,14 @@ import scan_service as svc  # noqa: E402
 from pqcweb import analysis as A  # noqa: E402
 from tests.test_ingest_github import make_zip  # noqa: E402
 
-jsonschema = pytest.importorskip("jsonschema")
-pypdf = pytest.importorskip("pypdf")
-from referencing import Registry, Resource  # noqa: E402
+try:
+    import jsonschema
+    import pypdf
+    import reportlab  # noqa: F401
+    from referencing import Registry, Resource
+except ImportError as _exc:      # unittest (run_tests.py) and pytest both report this as a skip, not an error
+    import unittest
+    raise unittest.SkipTest("needs the export packages (%s): python -m pip install -r requirements.txt" % _exc)
 
 SCHEMAS = ROOT / "schemas" / "cyclonedx"
 FOLDERS = {"demo": ROOT / "demo" / "sample_repo", "js": ROOT / "tests" / "lang_fixtures" / "js",
@@ -93,11 +99,13 @@ def test_csv_cells_cannot_run_as_formulas(value, expected):
 
 
 def test_a_hostile_repository_cannot_put_a_formula_into_the_csv(tmp_path):
-    (tmp_path / "=cmd|' C calc'!A0.py").write_text("import hashlib\nh = hashlib.md5(b'x').hexdigest()  # =evil\n", encoding="utf-8")
+    # (the name only uses characters Windows allows in a file name: no | < > " : ? *)
+    (tmp_path / "=cmd' C calc'!A0.py").write_text("import hashlib\nh = hashlib.md5(b'x').hexdigest()  # =evil\n", encoding="utf-8")
+    (tmp_path / "@SUM(A1).py").write_text("import hashlib\nh = hashlib.md5(b'x').hexdigest()\n", encoding="utf-8")
     a = A.analyse(svc.scan_folder(str(tmp_path)).findings)
-    text = X.findings_csv(a["mapped"])
-    out = rows(text)
-    assert out and out[0]["file"].startswith("'=cmd") and all(not v.startswith(("=", "+", "@")) for v in out[0].values())
+    out = rows(X.findings_csv(a["mapped"]))
+    assert {r["file"] for r in out} == {"'=cmd' C calc'!A0.py", "'@SUM(A1).py"}
+    assert out and all(not v.startswith(("=", "+", "@")) for r in out for v in r.values())
 
 
 def test_csv_quotes_commas_quotes_and_newlines():
@@ -232,10 +240,16 @@ def test_cyclonedx_for_an_empty_scan_and_hostile_names(tmp_path):
     empty = A.analyse([])
     bom = X.cyclonedx(empty, "nothing")
     assert bom["components"] == [] and not list(validator().iter_errors(bom))
-    (tmp_path / "<script>\"quote'.py").write_text("import hashlib\nhashlib.md5(b'x')\n", encoding="utf-8")
+    (tmp_path / "evil.py").write_text("import hashlib\nhashlib.md5(b'x')\n", encoding="utf-8")
     a = A.analyse(svc.scan_folder(str(tmp_path)).findings)
+    hostile = '<script>"quote\'.py'                  # not a legal file name on Windows, so it is put in by hand
+    for m in a["mapped"]:
+        m["file"] = hostile
+    for e in a["cbom"]["entries"]:
+        e["files"] = [f.replace("evil.py", hostile) for f in e["files"]]
     bom = X.cyclonedx(a, '<img src="x">')
     assert not list(validator().iter_errors(bom)) and "<script>" in json.dumps(bom)    # data only, never interpreted
+    assert bom["components"][0]["evidence"]["occurrences"][0]["location"] == hostile
 
 
 # ---------------------------------------------------------------------------
@@ -346,7 +360,7 @@ def test_pdf_text_helper():
 # ---------------------------------------------------------------------------
 def test_exports_through_the_app():
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     at.switch_page("src/pqcweb/page_cbom.py").run()
     assert not at.exception, at.exception
@@ -372,7 +386,7 @@ def test_exports_through_the_app():
 
 def test_the_roadmap_and_findings_pages_offer_their_downloads():
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     at.switch_page("src/pqcweb/page_roadmap.py").run()
     assert not at.exception and [b.key for b in at.get("download_button")] == ["dl_report_pdf_roadmap"]
@@ -383,7 +397,7 @@ def test_the_roadmap_and_findings_pages_offer_their_downloads():
 def test_one_failing_export_does_not_break_the_page(monkeypatch):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setattr(X, "report_pdf", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no pdf")))
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     at.switch_page("src/pqcweb/page_cbom.py").run()
     assert not at.exception
@@ -403,7 +417,7 @@ def test_a_missing_package_is_named_on_the_page(monkeypatch):
         return real_import(name, *a, **k)
 
     monkeypatch.setattr(builtins, "__import__", no_reportlab)
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     at.switch_page("src/pqcweb/page_cbom.py").run()
     assert not at.exception

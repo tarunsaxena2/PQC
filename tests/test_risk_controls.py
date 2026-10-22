@@ -1,4 +1,5 @@
 """Day 24: risk assumptions (sidebar sliders), live rescoring, Mosca, context lines, Findings and Risk Roadmap pages."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import os
 import sys
 from pathlib import Path
@@ -198,7 +199,7 @@ def test_format_context_marks_the_finding_line(demo_findings):
 # ---------------------------------------------------------------------------
 @pytest.fixture
 def app():
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     at.button(key="scan_demo").click().run()
     assert not at.exception
     return at
@@ -363,7 +364,7 @@ def test_a_new_scan_keeps_the_assumptions_and_scores_with_them(app):
 
 
 def test_an_analysis_put_into_the_session_from_outside_becomes_the_base():
-    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_findings.py"), default_timeout=60)
+    at = AppTest.from_file(str(ROOT / "src" / "pqcweb" / "page_findings.py"), default_timeout=APPTEST_TIMEOUT)
     demo = A.analyse(svc.scan_folder(DEMO).findings)
     at.session_state["analysis"] = demo
     at.run()

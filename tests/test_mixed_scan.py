@@ -1,5 +1,6 @@
 """Day 10: one scan_path call handles a mixed Python + Java + JS repo, and the
 deploy files (entry point, config, light imports) are in place."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import io
 import subprocess
 import sys
@@ -65,7 +66,7 @@ def test_zip_upload_gives_the_same_findings_as_the_folder():
 def test_streamlit_entry_point_and_demo_button():
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     assert not at.exception
     next(b for b in at.button if b.key == "scan_demo").click().run()
     assert not at.exception

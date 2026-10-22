@@ -1,4 +1,5 @@
 """Day 23: progress callbacks, st.cache_data, and a GitHub scan that stays in the session across pages."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import os
 import sys
 from pathlib import Path
@@ -113,7 +114,7 @@ def github_app(monkeypatch):
         return zbytes, "%s/%s%s" % (owner, repo, "@" + refs[0] if refs[0] else "")
 
     monkeypatch.setattr(svc, "fetch_github_zip", fake_fetch)
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     assert not at.exception
     return at, fetches
 
@@ -179,7 +180,7 @@ def test_a_failed_scan_keeps_the_previous_result(github_app, monkeypatch):
 
 
 def test_demo_button_and_snippet_still_fill_the_session():
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     next(b for b in at.button if b.key == "scan_demo").click().run()
     assert at.session_state["scan_label"] == "demo repo"
     next(t for t in at.text_area if t.key == "snippet_code").input(CODE).run()

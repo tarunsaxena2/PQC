@@ -38,6 +38,15 @@ maps each use to the quantum threat, and recommends a post-quantum replacement.
 - Uploaded code is only read as text and never executed. Zips are checked for zip-slip, symlinks, size and zip bombs.
   GitHub repositories are fetched only from public github.com URLs, up to 50 MB.
 
+### Optional AI second opinion
+- Off by default. For findings with medium or low confidence a Claude model can be asked whether the line is really
+  cryptography. This sends the flagged line and the lines around it to the Claude API (Anthropic), after cutting out
+  private keys, tokens and values assigned to names like password or secret. Use it only for code you may share.
+- The answer is advisory. It never changes a finding, a score, a recommendation or a patch; the page can hide the
+  findings the model judged not to be cryptography, and shows what it said and why. The model can be wrong.
+- Whether it helps is measured on findings labelled by people (precision before and after, and how many real findings it
+  would have hidden). If it does not improve the result, that is reported as it is.
+
 ### Code patches
 - A patch is made only where the code has a shape a template understands (for example `RSA.generate`, a `Cipher` used
   in the same method, `createSign(...).update(d).sign(k)`). Everything else gets the recommendation and the reason why

@@ -11,6 +11,7 @@ import streamlit as st  # noqa: E402
 
 from pqcweb import common  # noqa: E402
 import exports  # noqa: E402
+import llm_triage  # noqa: E402
 from pqcweb import analysis, shor  # noqa: E402
 from pqcweb.analysis import BAND_ORDER, FLAG_HELP, PHASES  # noqa: E402
 
@@ -23,6 +24,43 @@ if not mapped:
     st.info("The scan found no cryptography.")
     st.stop()
 
+# ---- optional AI second opinion (off by default, advisory only) --------------------------------------------------
+client = common.llm_client()
+doubtful = llm_triage.candidates(mapped)
+with st.expander("AI second opinion on doubtful findings (optional, off by default)"):
+    st.markdown("For findings the scanner is **not sure** about (medium or low confidence), a Claude model can say "
+                "whether the line is really cryptography and what it is used for. It is **advisory**: it never changes "
+                "a finding, a score, a recommendation or a patch, and it can be wrong.")
+    st.warning("Pressing the button sends the flagged line and the lines around it (secrets such as private keys and "
+               "tokens are cut out first) to the Claude API of Anthropic. Do not use it for confidential code.")
+    agree = st.checkbox("I understand that code is sent to the Claude API", key="triage_consent")
+    st.caption("%d doubtful finding(s) would be sent (at most %d per run)." % (len(doubtful), llm_triage.MAX_FINDINGS))
+    if client is None:
+        st.info("No API key found. Add ANTHROPIC_API_KEY to .streamlit/secrets.toml (see secrets.toml.example) or set "
+                "it in the environment, then restart the app.")
+    if st.button("Ask the AI about %d finding(s)" % len(doubtful), key="run_triage",
+                 disabled=not (agree and client is not None and doubtful)):
+        bar, update = common.progress_bar("Asking...")
+        try:
+            answers = llm_triage.triage_findings(mapped, client, cache=common.triage_cache(),
+                                                 progress=lambda i, n, f: update(i / n, "Asked about %d of %d" % (i, n)))
+        finally:
+            bar.empty()
+        st.session_state["triage"] = {"label": st.session_state.get("scan_label"), "model": client.model,
+                                      "results": answers}
+    triage = st.session_state.get("triage")
+    if triage:
+        answered = list(triage["results"].values())
+        ok = [r for r in answered if r.status == "ok"]
+        st.caption("AI-assisted, advisory. Model %s. %d answered (%d from the cache), %d without an answer."
+                   % (triage["model"], len(ok), sum(1 for r in ok if r.cached), len(answered) - len(ok)))
+        problems = sorted({r.error for r in answered if r.status != "ok" and r.error})
+        for problem in problems[:3]:
+            st.caption("No answer: " + problem)
+    hide_ai = st.checkbox("Hide findings the AI judged not to be cryptography (a view, nothing is deleted)",
+                          key="triage_hide", disabled=not triage)
+triage_results = (triage or {}).get("results", {}) if triage else {}
+
 rank = {i: r for r, i in enumerate(sorted(range(len(mapped)), key=lambda i: -mapped[i]["risk_score"]), 1)}
 df = pd.DataFrame([{
     "rank": rank[i], "risk": m["risk_score"], "band": m["risk_band"],
@@ -32,6 +70,7 @@ df = pd.DataFrame([{
     "quantum": m.get("quantum_algorithm"), "impact": m.get("impact"),
     "phase": PHASES[m["phase"]][0], "confidence": m.get("confidence"),
     "wrapper": m.get("wrapper"), "caller_files": m.get("caller_count", 0),
+    **({"AI view (advisory)": llm_triage.view_of(triage_results.get(llm_triage.finding_key(m)))} if triage_results else {}),
 } for i, m in enumerate(mapped)])
 
 c1, c2, c3, c4, c5 = st.columns(5)
@@ -60,6 +99,8 @@ if bands:
     mask &= df["band"].isin(bands)
 if flags:
     mask &= df["flags"].apply(lambda s: any(f in s.split(", ") for f in flags))
+if triage_results and hide_ai:
+    mask &= df["AI view (advisory)"] != "likely not crypto"
 if text:
     snippets = pd.Series([m.get("snippet", "") for m in mapped], index=df.index)
     mask &= df["file"].str.contains(text, case=False, regex=False) | snippets.str.contains(text, case=False, regex=False)
@@ -94,6 +135,17 @@ with left:
     st.write("Detector pattern `%s`, confidence: %s." % (m["pattern_id"], m.get("confidence")))
     if m.get("description"):
         st.write(m["description"])
+    ai = triage_results.get(llm_triage.finding_key(m))
+    if ai is not None and ai.status == "ok":
+        v = ai.verdict
+        st.info("AI-assisted, advisory: " + ("this looks like real cryptography." if v.is_real_crypto
+                                              else "this looks like a false alarm, not cryptography."))
+        st.text(v.reason)
+        if v.is_real_crypto and v.purpose not in (None, "unknown") and v.purpose != m.get("usage_purpose"):
+            st.caption("The AI reads the purpose as %s; the scanner said %s. The recommendation on this page uses the "
+                       "scanner's purpose." % (v.purpose, m.get("usage_purpose") or "unknown"))
+    elif ai is not None:
+        st.caption("AI: no answer for this finding (%s)." % (ai.error or "unknown reason"))
     st.write("Key size: **%s** (source: %s%s)" % (
         m.get("key_size") if m.get("key_size") is not None else "unknown", m.get("key_size_source"),
         ", " + m["size_basis"] if m.get("size_basis") else ""))

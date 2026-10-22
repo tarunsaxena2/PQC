@@ -1,4 +1,5 @@
 """Every website page runs headless, with and without a scan."""
+from tests import APPTEST_TIMEOUT  # noqa: E402
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def demo():
 
 
 def page(name, demo=None):
-    at = AppTest.from_file(str(PAGES / name), default_timeout=60)
+    at = AppTest.from_file(str(PAGES / name), default_timeout=APPTEST_TIMEOUT)
     if demo is not None:
         at.session_state["analysis"] = demo
     return at.run()
@@ -65,6 +66,7 @@ def test_findings_search_with_no_match(demo):
 
 
 def test_cbom_page_shows_entries_and_downloads(demo):
+    pytest.importorskip("reportlab")          # the PDF button needs it (tests/test_environment.py says what is missing)
     at = page("page_cbom.py", demo)
     assert len(at.dataframe[0].value) == demo["cbom"]["entry_count"]
     assert {b.proto.label for b in at.get("download_button")} == {
@@ -117,7 +119,7 @@ def test_scan_page_feeds_the_other_pages():
 
 
 def test_full_site_navigation_entry():
-    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=60).run()
+    at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=APPTEST_TIMEOUT).run()
     assert not at.exception
     at.button(key="scan_demo").click().run()
     assert not at.exception and len(at.dataframe) == 1
