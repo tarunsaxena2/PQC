@@ -1,208 +1,211 @@
 id,repo,file,line,language,primitive,pattern_id,snippet,context,is_real_crypto,purpose_correct,labeler,notes
-js-001,noble-curves,benchmark/thirdparty/minerva_attack.py,35,javascript,ECC,ECC-CURVE-NAME,"curve = get_curve(""secp256r1""); H = hashlib.new(""sha256"")"," 32: # use GLOBAL rank (i+SKIP) so bounds match the true order statistic, minus a conservative margin
- 33: Solver.geom_bound = lambda self, i: max(_orig(self, i + SKIP) - MARGIN, 0)
- 34: 
->35: curve = get_curve(""secp256r1""); H = hashlib.new(""sha256"")
- 36: with open(SIGS) as f:
- 37:     fl = f.readline().split()
- 38:     pub = curve.decode_point(unhexlify(fl[0])); data = unhexlify(fl[1]); priv = int(fl[2], 16)",,,,
-js-002,elliptic,benchmarks/deps/jodid.js,82,javascript,RNG,JS-RNG-MATH-RANDOM,"(function(e,t){typeof define==""function""&&define.amd?define([],t):typeof module==""object""&&module.exports?module.exports=t():e.jodid25519=t()})(this,function(){function o(e,t,n){e!=null&&(""number""==ty"," 79:  * You should have received a copy of the license along with this program.
- 80:  */
- 81: 
->82: (function(e,t){typeof define==""function""&&define.amd?define([],t):typeof module==""object""&&module.exports?module.exports=t():e.jodid25519=t()})(this,function(){",,,,
-js-003,node-jsonwebtoken,test/wrong_alg.tests.js,28,javascript,RSA,JS-JWT-RS256,"jwt.verify(TOKEN, pub, {algorithms: ['RS256']});"," 25:   describe('signing with pub key as HS256 and whitelisting only RS256', function () {
- 26:     it('should not verify', function () {
- 27:       expect(function () {
->28:         jwt.verify(TOKEN, pub, {algorithms: ['RS256']});
- 29:       }).to.throw(JsonWebTokenError, /invalid algorithm/);
- 30:     });
- 31:   });",,,,
-js-004,jose,test/jwks/remote.test.ts,586,javascript,RSA,JS-JWT-RS256,"const err = await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput))"," 583:   agent.enableNetConnect()
- 584:   const url = new URL('https://op.example.com/jwks')
- 585:   const JWKS = createRemoteJWKSet(url, { [customFetch]: fetch })
->586:   const err = await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput))
- 587:   t.true(err instanceof Error)
- 588:   t.true(err.cause instanceof Error && 'code' in err.cause && err.cause.code === 'ENOTFOUND')
- 589: })",,,,
-js-005,node-forge,tests/legacy/common.js,344,javascript,SHA,JS-FORGE-MD5,var md = forge.md.md5.create();," 341:    {
- 342:       var expect = '9e107d9d372bb6826bd81d3542a419d6';
- 343:       test.expect.html(expect);
->344:       var md = forge.md.md5.create();
- 345:       md.start();
- 346:       md.update('The quick brown fox jumps over the lazy dog');
- 347:       test.result.html(md.digest().toHex());",,,,
-js-006,noble-curves,benchmark/thirdparty/minerva_3p.mjs,32,javascript,SHA,JS-HASH-SHA256,const digest = createHash('sha256').update(msg).digest(); // 32-byte hash," 29:     const pubHex = key.getPublic().encode('hex', false);
- 30:     const gMulX = (k) => BigInt('0x' + ec.g.mul(k.toString(16)).getX().toString(16)) % n; // (k*G).x mod n
- 31:     const sign = (msg) => {
->32:       const digest = createHash('sha256').update(msg).digest(); // 32-byte hash
- 33:       const z = mod(H(msg), n);
- 34:       let best = Infinity, r, s;
- 35:       for (let t = 0; t < R; t++) {",,,,
-js-007,elliptic,benchmarks/deps/secp256k1.js,25,javascript,RNG,JS-RNG-MATH-RANDOM,"var Module;if(!Module)Module=(typeof Module!==""undefined""?Module:null)||{};var moduleOverrides={};for(var key in Module){if(Module.hasOwnProperty(key)){moduleOverrides[key]=Module[key]}}var ENVIRONMEN"," 22: OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- 23: THE SOFTWARE.
- 24: */
->25: var Module;if(!Module)Module=(typeof Module!==""undefined""?Module:null)||{};var moduleOverrides={};for(var key in Module){if(Module.hasOwnProperty(key)){moduleOv
- 26: var asm=(function(global,env,buffer) {
- 27: ""use asm"";var a=new global.Int8Array(buffer);var b=new global.Int16Array(buffer);var c=new global.Int32Array(buffer);var d=new global.Uint8Array(buffer);var e=n
- 28: // EMSCRIPTEN_START_FUNCS",,,,
-js-008,node-jsonwebtoken,test/verify.tests.js,288,javascript,ECC,JS-JWT-ES256,"jwt.verify(token, key, { algorithms: ['ES256'] });"," 285:       const key = fs.readFileSync(path.join(__dirname, 'rsa-public.pem'));
- 286: 
- 287:       expect(function() {
->288:         jwt.verify(token, key, { algorithms: ['ES256'] });
- 289:       }).to.throw('""alg"" parameter for ""rsa"" key type must be one of: RS256, PS256, RS384, PS384, RS512, PS512.');
- 290:     });
- 291: ",,,,
-js-009,jose,test/jwks/remote.test.ts,81,javascript,RSA,JS-JWT-RS256,"alg: 'RS256',"," 78:       dq: 'uXKWlusX2TjVvM0-FO2r8tdkqeNP_7XAA15FIPOI5Cszb6loOIQ0t6wy3puPteSXClBCYJPQ-MeLab4-wUpaTovBOq0FdpK53ruNBZUbMkMIDL6p1CxKnPKufkeh747RtfYYnSk7O4E8PfNV0CWdx
- 79:       qi: '3BLQ03cHEmO8nUT7U8M_H_JciEWAH8XWh_9nihIhXzLKYbNmWM16Ah0F9DUg0GPeiG7e_08ZJ4X3oK1bHnnXdns6NSOEoULWfHl5LUY5PoFPYaBDy3f6td2SCTE83p1YzegXKysWEk1snA2ROq4UE
- 80:       kty: 'RSA',
->81:       alg: 'RS256',
- 82:       kid: 'hJU8GvYjtifxLVuBDSNmhLBF19wQHaZvQhfpT3wKzpE',
- 83:     },
- 84:     {",,,,
-js-010,node-forge,tests/legacy/common.js,472,javascript,SHA,JS-FORGE-SHA1,var md = forge.md.sha1.create();," 469:    {
- 470:       var expect = '2fd4e1c67a2d28fced849ee1bb76e7391b93eb12';
- 471:       test.expect.html(expect);
->472:       var md = forge.md.sha1.create();
- 473:       md.start();
- 474:       md.update('The quick brown fox jumps over the lazy dog');
- 475:       test.result.html(md.digest().toHex());",,,,
-js-011,noble-curves,benchmark/thirdparty/minerva_attack.py,35,javascript,SHA,HASH-HASHLIB-NEW,"curve = get_curve(""secp256r1""); H = hashlib.new(""sha256"")"," 32: # use GLOBAL rank (i+SKIP) so bounds match the true order statistic, minus a conservative margin
- 33: Solver.geom_bound = lambda self, i: max(_orig(self, i + SKIP) - MARGIN, 0)
- 34: 
->35: curve = get_curve(""secp256r1""); H = hashlib.new(""sha256"")
- 36: with open(SIGS) as f:
- 37:     fl = f.readline().split()
- 38:     pub = curve.decode_point(unhexlify(fl[0])); data = unhexlify(fl[1]); priv = int(fl[2], 16)",,,,
-js-012,elliptic,benchmarks/index.js,77,javascript,SHA,JS-HASH-SHA256,var m4 = crypto.createHash('sha256').update(str).digest();," 74: var s3 = ecdsa.sign(m3, k3.privateKey);
- 75: assert(ecdsa.verify(m3, s3, k3.publicKey));
- 76: 
->77: var m4 = crypto.createHash('sha256').update(str).digest();
- 78: var k4priv = crypto.randomBytes(32);
- 79: var k4pub = secp256k1.createPublicKey(k4priv);
- 80: var s4 = secp256k1.sign(k4priv, m4);",,,,
-js-013,node-jsonwebtoken,test/schema.tests.js,27,javascript,RSA,JS-JWT-PS256,"sign({algorithm: 'PS256'}, cert_rsa_priv);"," 24:       sign({algorithm: 'RS384'}, cert_rsa_priv);
- 25:       sign({algorithm: 'RS512'}, cert_rsa_priv);
- 26:       if (PS_SUPPORTED) {
->27:         sign({algorithm: 'PS256'}, cert_rsa_priv);
- 28:         sign({algorithm: 'PS384'}, cert_rsa_priv);
- 29:         sign({algorithm: 'PS512'}, cert_rsa_priv);
- 30:       }",,,,
-js-014,jose,test/jwks/local.test.ts,239,javascript,RSA,JS-JWT-RS256,"t.is(await set({ alg: 'RS256' }), rs[0])"," 236:   t.not(rs[0], ps[0])
- 237:   t.is(rs[0].algorithm.name, 'RSASSA-PKCS1-v1_5')
- 238:   t.is(ps[0].algorithm.name, 'RSA-PSS')
->239:   t.is(await set({ alg: 'RS256' }), rs[0])
- 240:   t.is(await set({ alg: 'PS256' }), ps[0])
- 241:   t.is(imports.count, 2)
- 242: })",,,,
-js-015,node-forge,tests/legacy/common.js,452,javascript,SHA,JS-FORGE-SHA1,var md = forge.md.sha1.create();," 449:    {
- 450:       var expect = 'da39a3ee5e6b4b0d3255bfef95601890afd80709';
- 451:       test.expect.html(expect);
->452:       var md = forge.md.sha1.create();
- 453:       test.result.html(md.digest().toHex());
- 454:       test.check();
- 455:    });",,,,
-js-016,noble-curves,benchmark/thirdparty/minerva_lattice.py,19,javascript,ECC,ECC-CURVE-NAME,"curve = get_curve(""secp256r1"")   # noble p256 == NIST P-256 == secp256r1"," 16: from ec import get_curve, Mod
- 17: from fpylll import LLL, BKZ, IntegerMatrix
- 18: 
->19: curve = get_curve(""secp256r1"")   # noble p256 == NIST P-256 == secp256r1
- 20: n = curve.group.n
- 21: G = curve.g
- 22: ",,,,
-js-017,elliptic,benchmarks/index.js,91,javascript,RSA,JS-SIGN-RSA,crypto.createSign('RSA-SHA256').update(str).sign(ok);," 88:     k2.sec.sign(m2, 0);
- 89:   },
- 90:   openssl: function() {
->91:     crypto.createSign('RSA-SHA256').update(str).sign(ok);
- 92:   },
- 93:   ecdsa: function() {
- 94:     ecdsa.sign(m3, k3.privateKey);",,,,
-js-018,node-jsonwebtoken,test/schema.tests.js,28,javascript,RSA,JS-JWT-PS384,"sign({algorithm: 'PS384'}, cert_rsa_priv);"," 25:       sign({algorithm: 'RS512'}, cert_rsa_priv);
- 26:       if (PS_SUPPORTED) {
- 27:         sign({algorithm: 'PS256'}, cert_rsa_priv);
->28:         sign({algorithm: 'PS384'}, cert_rsa_priv);
- 29:         sign({algorithm: 'PS512'}, cert_rsa_priv);
- 30:       }
- 31:       sign({algorithm: 'ES256'}, cert_ecdsa_priv);",,,,
-js-019,jose,test/jwks/remote.test.ts,430,javascript,ECC,JS-JWT-ES256,"const jwt = await new SignJWT().setProtectedHeader({ alg: 'ES256', kid: 'one' }).sign(key)"," 427:   const JWKS = createRemoteJWKSet(url, { cacheMaxAge: Infinity, [customFetch]: fetch })
- 428:   const key = await importJWK({ ...jwk, alg: 'ES256' })
- 429:   {
->430:     const jwt = await new SignJWT().setProtectedHeader({ alg: 'ES256', kid: 'one' }).sign(key)
- 431:     await t.notThrowsAsync(jwtVerify(jwt, JWKS))
- 432:     await t.notThrowsAsync(jwtVerify(jwt, JWKS))
- 433:     timekeeper.travel((now + 60 * 10) * 1000)",,,,
-js-020,node-forge,tests/legacy/common.js,116,javascript,SHA,JS-FORGE-SHA1,var md = forge.md.sha1.create();," 113:             // do sign/verify test
- 114:             try
- 115:             {
->116:                var md = forge.md.sha1.create();
- 117:                md.update('foo');
- 118:                var signature = keys.privateKey.sign(md);
- 119:                keys.publicKey.verify(md.digest().getBytes(), signature);",,,,
-js-021,noble-curves,benchmark/thirdparty/minerva_3p.mjs,18,javascript,SHA,JS-HASH-SHA256,const H = (b) => BigInt('0x' + createHash('sha256').update(b).digest('hex'));," 15: 
- 16: const mod = (a, m) => ((a % m) + m) % m;
- 17: const inv = (a, m) => { let [g, x, r, s] = [mod(a, m), 1n, m, 0n]; while (r) { const q = g / r; [g, r] = [r, g - q * r]; [x, s] = [s, x - q * s]; } return mod(x
->18: const H = (b) => BigInt('0x' + createHash('sha256').update(b).digest('hex'));
- 19: const hx = (x) => x.toString(16);
- 20: 
- 21: // --- per-library P-256 signer: returns { n, d, pubHex, sign(msg)->{r,s,z,timeNs} } ---",,,,
-js-022,elliptic,benchmarks/deps/jodid.js,11,javascript,RNG,JS-RNG-MATH-RANDOM,"if(void 0===b)throw new SyntaxError(""key required"");return new Ic({hash:ud,key:b,saltLength:c}).sign(a).result}function Uc(a,b,c,d){if(void 0===a)throw new SyntaxError(""signature required"");if(void 0="," 8: hc=hc+fc|0;gc=gc+ec+(hc>>>0<fc>>>0?1:0)|0;ic=(_b>>>14|$b<<18)^(_b>>>18|$b<<14)^(_b<<23|$b>>>9)|0;hc=hc+ic|0;gc=gc+(($b>>>14|_b<<18)^($b>>>18|_b<<14)^($b<<23|_b>
- 9: var c=a.verify;return void 0!==c?pb.call(this,c):this.verify=null,this}function tb(a){if(null===this.key)throw new o(""no key is associated with the instance"");i
- 10: wb=((f(F,ab)|0)+(sb>>>16)|0)+(tb>>>16)|0;ib=tb<<16|rb&65535;jb=wb;rb=((f(y,N)|0)+(cb&65535)|0)+(kb&65535)|0;sb=((f(G,N)|0)+(cb>>>16)|0)+(kb>>>16)|0;tb=((f(y,V)|
->11: if(void 0===b)throw new SyntaxError(""key required"");return new Ic({hash:ud,key:b,saltLength:c}).sign(a).result}function Uc(a,b,c,d){if(void 0===a)throw new Synt
- 12: //# sourceMappingURL=asmcrypto.js.map
- 13: 
- 14: /*",,,,
-js-023,node-jsonwebtoken,test/jwt.malicious.tests.js,19,javascript,RSA,JS-KEYPAIR-RSA,"} = crypto.generateKeyPairSync('rsa', {modulusLength: 2048});"," 16: 
- 17:   const {
- 18:     publicKey: pubRsaKey
->19:   } = crypto.generateKeyPairSync('rsa', {modulusLength: 2048});
- 20: 
- 21:   it('should not allow HMAC verification with an RSA key in KeyObject format', function () {
- 22:     const maliciousToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJzYUtleUlkIn0.eyJmb28iOiJiYXIiLCJpYXQiOjE2NTk1MTA2MDh9.cOcHI1TXPbxTMlyVTfjArSWskrmezbr",,,,
-js-024,jose,test/jwks/remote.test.ts,559,javascript,RSA,JS-JWT-RS256,"await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput), {"," 556:   })
- 557: 
- 558:   mockAgent.intercept({ path: '/jwks' }).reply(200, '{')
->559:   await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput), {
- 560:     code: 'ERR_JOSE_GENERIC',
- 561:     message: 'Failed to parse the JSON Web Key Set HTTP response as JSON',
- 562:   })",,,,
-js-025,node-forge,tests/legacy/common.js,552,javascript,SHA,JS-FORGE-SHA256,var md = forge.md.sha256.create();," 549:       var expect =
- 550:          '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1';
- 551:       test.expect.html(expect);
->552:       var md = forge.md.sha256.create();
- 553:       md.start();
- 554:       md.update('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq');
- 555:       test.result.html(md.digest().toHex());",,,,
-js-026,elliptic,benchmarks/index.js,72,javascript,SHA,JS-HASH-SHA256,var m3 = crypto.createHash('sha256').update(str).digest();," 69: var s2 = k2.sec.sign(m2, 0);
- 70: assert(k2.pub.verify(m2, s2));
- 71: 
->72: var m3 = crypto.createHash('sha256').update(str).digest();
- 73: var k3 = new ECKey(crypto.randomBytes(32));
- 74: var s3 = ecdsa.sign(m3, k3.privateKey);
- 75: assert(ecdsa.verify(m3, s3, k3.publicKey));",,,,
-js-027,node-jsonwebtoken,test/rsa-public-key.tests.js,29,javascript,RSA,JS-KEYPAIR-RSA,"const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 1024 });"," 26:   });
- 27: 
- 28:   it('should work for RS algorithms when modulus length is less than 2048 when allowInsecureKeySizes is true', function (done) {
->29:     const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 1024 });
- 30: 
- 31:     jwt.sign({ foo: 'bar' }, privateKey, { algorithm: 'RS256', allowInsecureKeySizes: true}, done)
- 32:   });",,,,
-js-028,jose,test/jwks/remote.test.ts,553,javascript,RSA,JS-JWT-RS256,"await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput), {"," 550:   })
- 551: 
- 552:   mockAgent.intercept({ path: '/jwks' }).reply(404)
->553:   await t.throwsAsync(JWKS({ alg: 'RS256' }, {} as FlattenedJWSInput), {
- 554:     code: 'ERR_JOSE_GENERIC',
- 555:     message: 'Expected 200 OK from the JSON Web Key Set HTTP response',
- 556:   })",,,,
-js-029,node-forge,examples/tls.js,7,javascript,RSA,JS-FORGE-RSA,var keys = forge.pki.rsa.generateKeyPair(512);," 4: var createCert = function(cn, data) {
+js-001,jose,cookbook/jws.mjs,69,javascript,ECC,JS-JWT-EDDSA,"alg: 'EdDSA',"," 66:     },
+ 67:     signing: {
+ 68:       protected: {
+>69:         alg: 'EdDSA',
+ 70:       },
+ 71:     },
+ 72:     output: {",,,,
+js-002,node-forge,lib/pkcs12.js,449,javascript,SHA,JS-FORGE-SHA384,md = forge.md.sha384.create();," 446:       macKeyBytes = 32;
+ 447:       break;
+ 448:     case pki.oids.sha384:
+>449:       md = forge.md.sha384.create();
+ 450:       macKeyBytes = 48;
+ 451:       break;
+ 452:     case pki.oids.sha512:",,,,
+js-003,jose,tap/jwks.ts,21,javascript,RSA,JS-JWT-RS256,"jwks({ kid: 'foo', alg: 'RS256' }),"," 18: 
+ 19:     await t.rejects(jwks({ alg: 'RS256' }), 'multiple matching keys found in the JSON Web Key Set')
+ 20:     await t.rejects(
+>21:       jwks({ kid: 'foo', alg: 'RS256' }),
+ 22:       'no applicable key found in the JSON Web Key Set',
+ 23:     )
+ 24:     t.ok(await Promise.all([jwks({ alg, kid }), jwks({ alg, kid })]))",,,,
+js-004,node-forge,lib/prng.js,306,javascript,RNG,JS-RNG-MATH-RANDOM,var seed = Math.floor(Math.random() * 0x010000);," 303:       implemented with David G. Carta's optimization: with 32 bit math
+ 304:       and without division (Public Domain). */
+ 305:       var hi, lo, next;
+>306:       var seed = Math.floor(Math.random() * 0x010000);
+ 307:       while(b.length() < needed) {
+ 308:         lo = 16807 * (seed & 0xFFFF);
+ 309:         hi = 16807 * (seed >> 16);",,,,
+js-005,jose,tap/jwks.ts,118,javascript,RSA,JS-JWT-PS256,".setProtectedHeader({ alg: 'PS256', kid: jwk.kid })"," 115:       const [jwk] = keys
+ 116:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 117:       const jwt = await new lib.SignJWT()
+>118:         .setProtectedHeader({ alg: 'PS256', kid: jwk.kid })
+ 119:         .sign(key)
+ 120:       const { key: resolvedKey } = await lib.jwtVerify(jwt, JWKS)
+ 121:       t.ok(resolvedKey)",,,,
+js-006,node-forge,lib/x509.js,1794,javascript,SHA,JS-FORGE-SHA1,csr.md = md || forge.md.sha1.create();," 1791:    */
+ 1792:   csr.sign = function(key, md) {
+ 1793:     // TODO: get signature OID from private key
+>1794:     csr.md = md || forge.md.sha1.create();
+ 1795:     var algorithmOid = oids[csr.md.algorithm + 'WithRSAEncryption'];
+ 1796:     if(!algorithmOid) {
+ 1797:       var error = new Error('Could not compute certification request digest. ' +",,,,
+js-007,jose,test-d/api.ts,103,javascript,ECC,JS-JWT-ES256,"const _opts: jose.VerifyOptions = { algorithms: [anyString, 'ES256'] }"," 100:   const _jwkType: jose.JWKKeyType = anyString
+ 101:   const _toString: string = 'ES256' satisfies jose.JWSAlgorithm
+ 102:   const _list: jose.JWSAlgorithm[] = [anyString, 'ES256']
+>103:   const _opts: jose.VerifyOptions = { algorithms: [anyString, 'ES256'] }
+ 104:   const _jwk: jose.JWKParameters = { kty: anyString, alg: anyString, use: anyString }
+ 105:   const _jweHeader: jose.JWEHeaderParameters = {
+ 106:     alg: anyString,",,,,
+js-008,node-forge,lib/rsa.js,934,javascript,RSA,JS-KEYPAIR-RSA,"return _crypto.generateKeyPair('rsa', {"," 931:     if(callback) {
+ 932:       // try native async
+ 933:       if(_detectNodeCrypto('generateKeyPair')) {
+>934:         return _crypto.generateKeyPair('rsa', {
+ 935:           modulusLength: bits,
+ 936:           publicExponent: e,
+ 937:           publicKeyEncoding: {",,,,
+js-009,jose,tap/jwks.ts,140,javascript,RSA,JS-JWT-PS256,.setProtectedHeader({ alg: 'PS256' })," 137:       const [jwk] = keys
+ 138:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 139:       const jws = await new lib.FlattenedSign(new Uint8Array(1))
+>140:         .setProtectedHeader({ alg: 'PS256' })
+ 141:         .setUnprotectedHeader({ kid: jwk.kid })
+ 142:         .sign(key)
+ 143:       const { key: resolvedKey } = await lib.flattenedVerify(jws, JWKS)",,,,
+js-010,node-forge,lib/tls.js,3995,javascript,SHA,JS-FORGE-MD5,"md5: forge.md.md5.create(),"," 3992:         certificateRequest: null,
+ 3993:         clientCertificate: null,
+ 3994:         sp: {},
+>3995:         md5: forge.md.md5.create(),
+ 3996:         sha1: forge.md.sha1.create()
+ 3997:       };
+ 3998: ",,,,
+js-011,jose,test-d/api.ts,131,javascript,ECC,JS-JWT-ES256,"alg: 'ES256',"," 128:     jwk: { kty: 'EC', crv: 'P-256', x: 'x', y: 'y', kid: 'k', use: 'sig', x5c: ['c'] },
+ 129:   }
+ 130:   const _bad: jose.JWSHeaderParameters = {
+>131:     alg: 'ES256',
+ 132:     // @ts-expect-error a private key must not be embeddable
+ 133:     jwk: { kty: 'EC', crv: 'P-256', x: 'x', y: 'y', d: 'd' },
+ 134:   }",,,,
+js-012,node-forge,lib/x509.js,918,javascript,SHA,JS-FORGE-SHA1,var md = options.md || forge.md.sha1.create();," 915:  */
+ 916: pki.getPublicKeyFingerprint = function(key, options) {
+ 917:   options = options || {};
+>918:   var md = options.md || forge.md.sha1.create();
+ 919:   var type = options.type || 'RSAPublicKey';
+ 920: 
+ 921:   var bytes;",,,,
+js-013,jose,cookbook/jws.mjs,162,javascript,ECC,JS-JWT-ES512,"alg: 'ES512',"," 159:     },
+ 160:     signing: {
+ 161:       protected: {
+>162:         alg: 'ES512',
+ 163:         kid: 'bilbo.baggins@hobbiton.example',
+ 164:       },
+ 165:     },",,,,
+js-014,node-forge,examples/tls.js,7,javascript,RSA,JS-FORGE-RSA,var keys = forge.pki.rsa.generateKeyPair(512);," 4: var createCert = function(cn, data) {
  5:   console.log(
  6:     'Generating 512-bit key-pair and certificate for \""' + cn + '\"".');
 >7:   var keys = forge.pki.rsa.generateKeyPair(512);
  8:   console.log('key-pair created.');
  9: 
  10:   var cert = forge.pki.createCertificate();",,,,
-js-030,elliptic,benchmarks/index.js,114,javascript,RSA,JS-VERIFY-RSA,"crypto.createVerify('RSA-SHA256').update(str).verify(opk, os1);"," 111:     k2.pub.verify(m2, s2);
- 112:   },
- 113:   openssl: function() {
->114:     crypto.createVerify('RSA-SHA256').update(str).verify(opk, os1);
- 115:   },
- 116:   ecdsa: function() {
- 117:     ecdsa.verify(m3, s3, k3.publicKey);",,,,
+js-015,jose,tap/jwks.ts,138,javascript,RSA,JS-JWT-PS256,"const key = await lib.importJWK({ ...jwk, alg: 'PS256' })"," 135:     // Flattened JWS
+ 136:     {
+ 137:       const [jwk] = keys
+>138:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 139:       const jws = await new lib.FlattenedSign(new Uint8Array(1))
+ 140:         .setProtectedHeader({ alg: 'PS256' })
+ 141:         .setUnprotectedHeader({ kid: jwk.kid })",,,,
+js-016,node-forge,lib/prime.worker.js,139,javascript,RNG,JS-RNG-MATH-RANDOM,x[i] = Math.floor(Math.random() * 0xFF);," 136:     // x is an array to fill with bytes
+ 137:     nextBytes: function(x) {
+ 138:       for(var i = 0; i < x.length; ++i) {
+>139:         x[i] = Math.floor(Math.random() * 0xFF);
+ 140:       }
+ 141:     }
+ 142:   };",,,,
+js-017,jose,tap/jwks.ts,162,javascript,RSA,JS-JWT-RS256,"JWKS({ alg: 'RS256' }),"," 159:     }
+ 160:     {
+ 161:       await t.rejects(
+>162:         JWKS({ alg: 'RS256' }),
+ 163:         'multiple matching keys found in the JSON Web Key Set',
+ 164:       )
+ 165: ",,,,
+js-018,node-forge,lib/aesCipherSuites.js,57,javascript,AES,JS-FORGE-AES,"cipher: forge.cipher.createDecipher('AES-CBC', client ?"," 54:   // cipher setup
+ 55:   state.read.cipherState = {
+ 56:     init: false,
+>57:     cipher: forge.cipher.createDecipher('AES-CBC', client ?
+ 58:       sp.keys.server_write_key : sp.keys.client_write_key),
+ 59:     iv: client ? sp.keys.server_write_IV : sp.keys.client_write_IV
+ 60:   };",,,,
+js-019,jose,tap/jwks.ts,127,javascript,RSA,JS-JWT-PS256,"const key = await lib.importJWK({ ...jwk, alg: 'PS256' })"," 124:     // Compact JWS
+ 125:     {
+ 126:       const [jwk] = keys
+>127:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 128:       const jws = await new lib.CompactSign(new Uint8Array(1))
+ 129:         .setProtectedHeader({ alg: 'PS256', kid: jwk.kid })
+ 130:         .sign(key)",,,,
+js-020,node-forge,lib/x509.js,707,javascript,SHA,JS-FORGE-MD5,return forge.md.md5.create();," 704:     case 'sha1WithRSASignature':
+ 705:       return forge.md.sha1.create();
+ 706:     case 'md5WithRSAEncryption':
+>707:       return forge.md.md5.create();
+ 708:     case 'sha256WithRSAEncryption':
+ 709:       return forge.md.sha256.create();
+ 710:     case 'sha384WithRSAEncryption':",,,,
+js-021,jose,tap/jwks.ts,92,javascript,RSA,JS-JWT-RS256,"alg: 'RS256',"," 89:         {
+ 90:           e: 'AQAB',
+ 91:           n: '0PjQVV2ZAT27Y0h7hfAWWcnPetORCvR1_gHvEUxtlrlnhZia7utHl7BCJH9HP17YHMMBeeEkmUDflYoUL6MDl4DYHgVDq8jZfu1pxH1XqrpeswqOVoReknEe0F5kRt_mPtIoShI2Qv-pxGAw39
+>92:           alg: 'RS256',
+ 93:           kty: 'RSA',
+ 94:           use: 'enc',
+ 95:         },",,,,
+js-022,node-forge,lib/x509.js,705,javascript,SHA,JS-FORGE-SHA1,return forge.md.sha1.create();," 702:     case 'sha1WithRSAEncryption':
+ 703:     // deprecated alias
+ 704:     case 'sha1WithRSASignature':
+>705:       return forge.md.sha1.create();
+ 706:     case 'md5WithRSAEncryption':
+ 707:       return forge.md.md5.create();
+ 708:     case 'sha256WithRSAEncryption':",,,,
+js-023,jose,tap/jwks.ts,129,javascript,RSA,JS-JWT-PS256,".setProtectedHeader({ alg: 'PS256', kid: jwk.kid })"," 126:       const [jwk] = keys
+ 127:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 128:       const jws = await new lib.CompactSign(new Uint8Array(1))
+>129:         .setProtectedHeader({ alg: 'PS256', kid: jwk.kid })
+ 130:         .sign(key)
+ 131:       const { key: resolvedKey } = await lib.compactVerify(jws, JWKS)
+ 132:       t.ok(resolvedKey)",,,,
+js-024,node-forge,lib/pkcs12.js,457,javascript,SHA,JS-FORGE-MD5,md = forge.md.md5.create();," 454:       macKeyBytes = 64;
+ 455:       break;
+ 456:     case pki.oids.md5:
+>457:       md = forge.md.md5.create();
+ 458:       macKeyBytes = 16;
+ 459:       break;
+ 460:     }",,,,
+js-025,jose,tap/jwks.ts,150,javascript,RSA,JS-JWT-PS256,"const key = await lib.importJWK({ ...jwk, alg: 'PS256' })"," 147:     // General JWS
+ 148:     {
+ 149:       const [jwk] = keys
+>150:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 151:       const jws = await new lib.GeneralSign(new Uint8Array(1))
+ 152:         .addSignature(key)
+ 153:         .setProtectedHeader({ alg: 'PS256' })",,,,
+js-026,node-forge,lib/x509.js,711,javascript,SHA,JS-FORGE-SHA384,return forge.md.sha384.create();," 708:     case 'sha256WithRSAEncryption':
+ 709:       return forge.md.sha256.create();
+ 710:     case 'sha384WithRSAEncryption':
+>711:       return forge.md.sha384.create();
+ 712:     case 'sha512WithRSAEncryption':
+ 713:       return forge.md.sha512.create();
+ 714:     case 'RSASSA-PSS':",,,,
+js-027,jose,tap/jwks.ts,116,javascript,RSA,JS-JWT-PS256,"const key = await lib.importJWK({ ...jwk, alg: 'PS256' })"," 113:     // Signed JWT
+ 114:     {
+ 115:       const [jwk] = keys
+>116:       const key = await lib.importJWK({ ...jwk, alg: 'PS256' })
+ 117:       const jwt = await new lib.SignJWT()
+ 118:         .setProtectedHeader({ alg: 'PS256', kid: jwk.kid })
+ 119:         .sign(key)",,,,
+js-028,node-forge,lib/ssh.js,230,javascript,SHA,JS-FORGE-SHA1,var sha = forge.md.sha1.create();," 227:  * @return the sha1 hash of the provided arguments.
+ 228:  */
+ 229: function _sha1() {
+>230:   var sha = forge.md.sha1.create();
+ 231:   var num = arguments.length;
+ 232:   for (var i = 0; i < num; ++i) {
+ 233:     sha.update(arguments[i]);",,,,
+js-029,jose,tap/jwks.ts,99,javascript,RSA,JS-JWT-RS256,"alg: 'RS256',"," 96:         {
+ 97:           e: 'AQAB',
+ 98:           n: '0PjQVV2ZAT27Y0h7hfAWWcnPetORCvR1_gHvEUxtlrlnhZia7utHl7BCJH9HP17YHMMBeeEkmUDflYoUL6MDl4DYHgVDq8jZfu1pxH1XqrpeswqOVoReknEe0F5kRt_mPtIoShI2Qv-pxGAw39
+>99:           alg: 'RS256',
+ 100:           kty: 'RSA',
+ 101:           use: 'sig',
+ 102:           key_ops: [],",,,,
+js-030,node-forge,lib/pbe.js,649,javascript,SHA,JS-FORGE-SHA1,md = forge.md.sha1.create();," 646:     if(!('sha1' in forge.md)) {
+ 647:       throw new Error('""sha1"" hash algorithm unavailable.');
+ 648:     }
+>649:     md = forge.md.sha1.create();
+ 650:   }
+ 651: 
+ 652:   var u = md.digestLength;",,,,

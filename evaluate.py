@@ -24,6 +24,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -363,6 +364,27 @@ def _context(directory, rel, line):
     return "\n".join("%s%d: %s" % (">" if n == line else " ", n, lines[n - 1][:160]) for n in range(lo, hi + 1))
 
 
+# Test code, benchmarks and fixtures are not what a migration team has to fix first, and a crypto call in a test
+# is nearly always "real", which would inflate precision. They are still scanned and counted in docs/evaluation.md;
+# they are only left out of the precision SAMPLE that people label.
+SAMPLE_EXCLUDED_DIRS = {"test", "tests", "__tests__", "spec", "specs", "selftest", "testdata", "fixtures",
+                        "benchmark", "benchmarks", "bench", "testing"}
+_TEST_NAME = re.compile(r"(^test_.*\.py$|_test\.py$|^conftest\.py$|\.(test|spec)\.[cm]?[jt]sx?$)", re.IGNORECASE)
+_TEST_NAME_JAVA = re.compile(r"(Tests?\.java$|^Test[A-Z0-9_].*\.java$)")      # case-sensitive: Latest.java is not a test
+
+
+def is_sampleable(finding, language):
+    """True when a finding may go into the precision sample: its file has the language's extension and is not
+    test, benchmark or fixture code."""
+    path = str(finding.get("file") or "").replace("\\", "/")
+    name = path.rsplit("/", 1)[-1]
+    if os.path.splitext(name)[1].lower() not in EXTENSIONS[language]:
+        return False
+    if any(part.lower() in SAMPLE_EXCLUDED_DIRS for part in path.split("/")[:-1]):
+        return False
+    return not (_TEST_NAME.search(name) or _TEST_NAME_JAVA.search(name))
+
+
 def sample_findings(per_repo, n=SAMPLE_PER_LANGUAGE, seed=SAMPLE_SEED):
     """Pick n findings, spread over the repos so one noisy repo cannot fill the sample.
 
@@ -423,7 +445,7 @@ def cmd_sample(corpus, repos_dir=REPOS_DIR, eval_dir=EVAL_DIR, labels_dir=LABELS
                 print("  WARNING %s: no findings file (run `python evaluate.py run` first)" % entry["name"])
                 continue
             with open(path, encoding="utf-8") as f:
-                per_repo[entry["name"]] = json.load(f)["findings"]
+                per_repo[entry["name"]] = [fd for fd in json.load(f)["findings"] if is_sampleable(fd, lang)]
             dirs[entry["name"]] = repo_dir(entry, repos_dir)
         picked = sample_findings(per_repo)
         if len(picked) < SAMPLE_PER_LANGUAGE:

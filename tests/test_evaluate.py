@@ -262,3 +262,43 @@ class GitRetryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SampleableTest(unittest.TestCase):
+    """The precision sample leaves out test, benchmark and fixture code and files of another language."""
+
+    def check(self, path, lang, expected):
+        self.assertEqual(ev.is_sampleable({"file": path}, lang), expected, path)
+
+    def test_normal_source_files_are_kept(self):
+        self.check("jwt/algorithms.py", "python", True)
+        self.check("src/main/java/com/auth0/jwt/JWT.java", "java", True)
+        self.check("lib/jwa/rsa.js", "javascript", True)
+        self.check("src/index.ts", "javascript", True)
+
+    def test_test_code_is_dropped(self):
+        self.check("tests/test_api.py", "python", False)
+        self.check("lib/Crypto/SelfTest/Cipher/test_OFB.py", "python", False)
+        self.check("pkg/foo_test.py", "python", False)
+        self.check("src/test/java/org/x/RsaTest.java", "java", False)
+        self.check("pkix/src/test/java/AllTests.java", "java", False)
+        self.check("test/sign.js", "javascript", False)
+        self.check("lib/a.spec.ts", "javascript", False)
+
+    def test_benchmarks_and_fixtures_are_dropped(self):
+        self.check("benchmark/thirdparty/minerva_attack.py", "python", False)
+        self.check("tests/fixtures/sample.py", "python", False)
+
+    def test_wrong_language_file_is_dropped(self):
+        self.check("benchmark/minerva_attack.py", "javascript", False)
+        self.check("tools/gen.py", "java", False)
+
+    def test_windows_paths_work(self):
+        self.check("tests\\test_api.py", "python", False)
+        self.check("jwt\\algorithms.py", "python", True)
+
+    def test_a_word_inside_a_name_is_not_a_test_dir(self):
+        self.check("contest/rsa.py", "python", True)
+        self.check("src/latest/keys.py", "python", True)
+        self.check("src/main/java/Latest.java", "java", True)
+        self.check("src/main/java/TestVectors.java", "java", False)

@@ -94,7 +94,7 @@ Patches are made on text only and never applied to your repository. Templates ex
 
 `kyber-py` and `dilithium-py` are educational pure-Python implementations, chosen because they install anywhere and can be executed in a test. **For production use a vetted library: liboqs, OpenSSL 3.5+ or BouncyCastle.** Verification shows the template is internally consistent. It does not prove your application still works: run your own tests.
 
-Patch benchmark (`python src/patch_verify.py --json outputs/patch_benchmark.json`): `[RESULT: pass rate, N cases, target 90%]`.
+Patch benchmark (`python src/patch_verify.py --json outputs/patch_benchmark.json`): 42 of 42 cases passed, 0 skipped (100%, target 90%). 28 were executed (26 Python, 2 JavaScript) and 14 were syntax-verified only (9 Java, 5 JavaScript). The cases are the project's own before/after template snippets, not arbitrary code from other repositories.
 
 ## Exports
 
@@ -153,7 +153,7 @@ The app needs no secrets (only the optional AI second opinion does) and no submo
 
 ## Evaluation
 
-The proposal sets targets: 20+ repos in 3 languages, over 90% precision against ground truth, and over 90% patch functional correctness. They are measured with `evaluate.py` on a corpus pinned to commit SHAs (`data/corpus.json`). Precision comes from findings labelled by people who did not write the patterns, and recall from repos annotated by hand.
+The proposal sets targets: 20+ repos in 3 languages, over 90% precision against ground truth, and over 90% patch functional correctness. They are measured with `evaluate.py` on a corpus pinned to commit SHAs (`data/corpus.json`). Precision comes from findings labelled by people who did not write the patterns, and recall from repos annotated by hand. The precision sample leaves out test, benchmark and fixture code and files of another language (`is_sampleable` in `evaluate.py`); those findings are still scanned and counted in `docs/evaluation.md`.
 
 ```bash
 python evaluate.py check      # corpus rules
@@ -168,11 +168,11 @@ python evaluate.py score      # precision and recall from the filled sheets -> d
 
 | Measure | Result | Target |
 |:--|:--|:--|
-| Repos scanned (Python / Java / JS) | `[RESULT: n / n / n]` | 20+ in 3 languages |
+| Repos scanned (Python / Java / JS) | 8 / 6 / 6 (20 repos, 3,178,660 LOC, 3,499 findings) | 20+ in 3 languages |
 | Precision, all languages (95% interval) | `[RESULT: x% (lo-hi)]` | over 90% |
 | Precision per language (Python / Java / JS) | `[RESULT: x% / x% / x%]` | over 90% |
 | Recall on hand-annotated repos | `[RESULT: x%]` | not promised in the proposal |
-| Patch functional correctness (Python, executed) | `[RESULT: x% of N]` | over 90% |
+| Patch functional correctness (Python, executed) | 100% (26 of 26 executed Python cases) | over 90% |
 | AI second opinion: precision before and after | `[RESULT: x% to y%]` | report as measured |
 
 The scan table (repo, language, LOC, scan time, findings) is in [`docs/evaluation.md`](docs/evaluation.md) and the full write-up in [`docs/final_report.md`](docs/final_report.md). With about 30 labels per language the intervals are wide, and that is stated next to every number.

@@ -1,0 +1,211 @@
+id,repo,file,line,language,primitive,pattern_id,snippet,context,is_real_crypto,purpose_correct,labeler,notes
+java-001,bc-java,pkix/src/test/java/org/bouncycastle/cert/crmf/test/AllTests.java,432,java,RSA,JAVA-KPG-RSA,"KeyPairGenerator kGen = KeyPairGenerator.getInstance(""RSA"", BC);"," 429:     public void testBasicMessageWithArchiveControl()
+ 430:         throws Exception
+ 431:     {
+>432:         KeyPairGenerator kGen = KeyPairGenerator.getInstance(""RSA"", BC);
+ 433: 
+ 434:         kGen.initialize(512);
+ 435: ",,,,
+java-002,commons-codec,src/test/java/org/apache/commons/codec/binary/Base45Test.java,465,java,RNG,JAVA-RNG-RANDOM,final Random rng = new Random(42L);," 462:     @Test
+ 463:     void testEncodedOutputIsInAlphabet() {
+ 464:         final Base45 codec = new Base45();
+>465:         final Random rng = new Random(42L);
+ 466:         for (int len = 0; len <= 100; len++) {
+ 467:             final byte[] input = new byte[len];
+ 468:             rng.nextBytes(input);",,,,
+java-003,tink-java,examples/android/helloworld/app/src/main/java/com/helloworld/TinkApplication.java,76,java,RNG,JAVA-RNG-MATH-RANDOM,int waitTimeMillis = (int) (Math.random() * maxWaitTimeMillis);," 73:   }
+ 74: 
+ 75:   private static void sleepRandomAmount(int maxWaitTimeMillis) {
+>76:     int waitTimeMillis = (int) (Math.random() * maxWaitTimeMillis);
+ 77:     try {
+ 78:       Thread.sleep(waitTimeMillis);
+ 79:     } catch (InterruptedException ex) {",,,,
+java-004,bc-java,prov/src/test/java/org/bouncycastle/jce/provider/test/DHTest.java,1092,java,DH,JAVA-KEYAGREEMENT-DH,"KeyAgreement aKeyAgree = KeyAgreement.getInstance(""DH"", ""BC"");"," 1089:     {
+ 1090:         try
+ 1091:         {
+>1092:             KeyAgreement aKeyAgree = KeyAgreement.getInstance(""DH"", ""BC"");
+ 1093: 
+ 1094:             aKeyAgree.generateSecret(""DES"");
+ 1095:             fail(""no exception"");",,,,
+java-005,commons-codec,src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java,279,java,RNG,JAVA-RNG-THREADLOCAL,final int codePoint = ThreadLocalRandom.current().nextInt(codePoints);," 276:             int pos = 0;
+ 277:             final int size = ThreadLocalRandom.current().nextInt(minSize, maxSize);
+ 278:             for (int j = 0; j < size; j++) {
+>279:                 final int codePoint = ThreadLocalRandom.current().nextInt(codePoints);
+ 280:                 pos += Character.toChars(codePoint, chars, pos);
+ 281:             }
+ 282:             final String text = String.copyValueOf(chars, 0, pos);",,,,
+java-006,tink-java,src/test/java/com/google/crypto/tink/signature/internal/EcdsaVerifyJceTest.java,246,java,ECC,JAVA-KPG-EC,"KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");"," 243: 
+ 244:   @Theory
+ 245:   public void testSignVerify(@FromDataPoints(""testCases"") TestCase testCase) throws Exception {
+>246:     KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");
+ 247:     keyGen.initialize(testCase.paramSpec());
+ 248:     KeyPair keyPair = keyGen.generateKeyPair();
+ 249:     ECPublicKey pub = (ECPublicKey) keyPair.getPublic();",,,,
+java-007,bc-java,prov/src/test/jdk1.4/org/bouncycastle/jce/provider/test/DHTest.java,190,java,DH,JAVA-KPG-DH,"KeyPairGenerator bPairGen = KeyPairGenerator.getInstance(""DH"", ""BC"");"," 187:             aPairGen.initialize(spec);
+ 188:             KeyPair aPair = aPairGen.generateKeyPair();
+ 189: 
+>190:             KeyPairGenerator bPairGen = KeyPairGenerator.getInstance(""DH"", ""BC"");
+ 191:             bPairGen.initialize(spec);
+ 192:             KeyPair bPair = bPairGen.generateKeyPair();
+ 193: ",,,,
+java-008,commons-codec,src/test/java/org/apache/commons/codec/digest/PureJavaCrc32Test.java,368,java,RNG,JAVA-RNG-RANDOM,final Random random2 = new Random();," 365:         checkOnBytes(""hello world!"".getBytes(StandardCharsets.UTF_8), false);
+ 366: 
+ 367:         final Random random1 = new Random();
+>368:         final Random random2 = new Random();
+ 369:         for (int i = 0; i < 10000; i++) {
+ 370:             final byte[] randomBytes = new byte[random1.nextInt(2048)];
+ 371:             random2.nextBytes(randomBytes);",,,,
+java-009,tink-java,src/test/java/com/google/crypto/tink/subtle/RsaSsaPkcs1SignJceTest.java,145,java,RSA,JAVA-SIGNATURE-RSA,"Signature verifier = Signature.getInstance(""SHA512WithRSA"");"," 142:       byte[] sig = signer.sign(msg);
+ 143:       allSignatures.add(Hex.encode(sig));
+ 144:       // Verify with JCE's Signature.
+>145:       Signature verifier = Signature.getInstance(""SHA512WithRSA"");
+ 146:       verifier.initVerify(pub);
+ 147:       verifier.update(msg);
+ 148:       if (!verifier.verify(sig)) {",,,,
+java-010,bc-java,prov/src/test/jdk1.4/org/bouncycastle/jce/provider/test/EdECTest.java,377,java,ECC,JAVA-KPG-EDDSA,"kpGen = KeyPairGenerator.getInstance(""EdDSA"", ""BC"");"," 374: 
+ 375:         isTrue(""Ed25519"".equals(kp.getPublic().getAlgorithm()));
+ 376: 
+>377:         kpGen = KeyPairGenerator.getInstance(""EdDSA"", ""BC"");
+ 378: 
+ 379:         try
+ 380:         {",,,,
+java-011,commons-codec,src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java,646,java,RNG,JAVA-RNG-THREADLOCAL,final int codePoint = ThreadLocalRandom.current().nextInt(codePoints);," 643:             int pos = 0;
+ 644:             final int size = ThreadLocalRandom.current().nextInt(minSize, maxSize);
+ 645:             for (int j = 0; j < size; j++) {
+>646:                 final int codePoint = ThreadLocalRandom.current().nextInt(codePoints);
+ 647:                 pos += Character.toChars(codePoint, chars, pos);
+ 648:             }
+ 649:             final String text = String.copyValueOf(chars, 0, pos);",,,,
+java-012,tink-java,src/main/java/com/google/crypto/tink/integration/android/internal/FakeAndroidKeystoreProvider.java,175,java,AES,JAVA-SECRETKEYSPEC-AES,"SecretKey newKey = new SecretKeySpec(Random.randBytes(32), ""AES"");"," 172: 
+ 173:     @Override
+ 174:     public SecretKey engineGenerateKey() {
+>175:       SecretKey newKey = new SecretKeySpec(Random.randBytes(32), ""AES"");
+ 176:       keys.put(spec.getKeystoreAlias(), newKey);
+ 177:       return newKey;
+ 178:     }",,,,
+java-013,bc-java,pkix/src/main/java/org/bouncycastle/cert/crmf/jcajce/CRMFHelper.java,237,java,AES,JAVA-IV-STATIC,"cipher.init(Cipher.DECRYPT_MODE, sKey, new IvParameterSpec(new byte[8]));"," 234:                         || encAlg.equals(CMSAlgorithm.IDEA_CBC)
+ 235:                         || encAlg.equals(CMSAlgorithm.CAST5_CBC))
+ 236:                     {
+>237:                         cipher.init(Cipher.DECRYPT_MODE, sKey, new IvParameterSpec(new byte[8]));
+ 238:                     }
+ 239:                     else
+ 240:                     {",,,,
+java-014,commons-codec,src/test/java/org/apache/commons/codec/binary/Base58Test.java,216,java,RNG,JAVA-RNG-RANDOM,final Random random = new Random(58);," 213:         assertEquals(1, codec.getEncodedLength(new byte[] { 57 }));
+ 214:         assertEquals(2, codec.getEncodedLength(new byte[] { 58 }));
+ 215:         assertEquals(3, codec.getEncodedLength(new byte[] { 0, 58 }));
+>216:         final Random random = new Random(58);
+ 217:         for (int length = 1; length <= 256; length++) {
+ 218:             final byte[] input = new byte[length];
+ 219:             random.nextBytes(input);",,,,
+java-015,tink-java,src/main/java/com/google/crypto/tink/integration/android/AndroidKeystore.java,177,java,AES,JAVA-CIPHER-AES,"Cipher cipher = Cipher.getInstance(""AES/GCM/NoPadding"");"," 174:       // The first IV_SIZE_IN_BYTES bytes of ciphertext are the IV.
+ 175:       GCMParameterSpec params =
+ 176:           new GCMParameterSpec(8 * TAG_SIZE_IN_BYTES, ciphertext, 0, IV_SIZE_IN_BYTES);
+>177:       Cipher cipher = Cipher.getInstance(""AES/GCM/NoPadding"");
+ 178:       cipher.init(Cipher.DECRYPT_MODE, key, params);
+ 179:       cipher.updateAAD(associatedData);
+ 180:       return cipher.doFinal(ciphertext, IV_SIZE_IN_BYTES, ciphertext.length - IV_SIZE_IN_BYTES);",,,,
+java-016,bc-java,prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/compositekem/CompositeMLKEMEngine.java,350,java,RSA,JAVA-CIPHER-RSA,": Cipher.getInstance(""RSA/NONE/OAEPPadding"", tradProv);"," 347:             {
+ 348:                 Cipher rsaCipher = (tradProv == null)
+ 349:                     ? Cipher.getInstance(""RSA/NONE/OAEPPadding"")
+>350:                     : Cipher.getInstance(""RSA/NONE/OAEPPadding"", tradProv);
+ 351:                 rsaCipher.init(Cipher.DECRYPT_MODE, tradSK, oaepSpec);
+ 352:                 tradSS = rsaCipher.doFinal(tradCT);
+ 353: ",,,,
+java-017,commons-codec,src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java,644,java,RNG,JAVA-RNG-THREADLOCAL,"final int size = ThreadLocalRandom.current().nextInt(minSize, maxSize);"," 641:         final char[] chars = new char[(maxSize - minSize) * 2];
+ 642:         for (int i = 0; i < 1000; i++) {
+ 643:             int pos = 0;
+>644:             final int size = ThreadLocalRandom.current().nextInt(minSize, maxSize);
+ 645:             for (int j = 0; j < size; j++) {
+ 646:                 final int codePoint = ThreadLocalRandom.current().nextInt(codePoints);
+ 647:                 pos += Character.toChars(codePoint, chars, pos);",,,,
+java-018,tink-java,src/test/java/com/google/crypto/tink/aead/internal/InsecureNonceChaCha20Test.java,45,java,RNG,JAVA-RNG-RANDOM,byte[] expectedInput = Random.randBytes(new java.util.Random().nextInt(300));," 42:       byte[] key = Random.randBytes(32);
+ 43:       InsecureNonceChaCha20 cipher = createInstance(key);
+ 44:       for (int j = 0; j < 64; j++) {
+>45:         byte[] expectedInput = Random.randBytes(new java.util.Random().nextInt(300));
+ 46:         byte[] nonce = Random.randBytes(12);
+ 47:         byte[] output = cipher.encrypt(nonce, expectedInput);
+ 48:         byte[] actualInput = cipher.decrypt(nonce, output);",,,,
+java-019,bc-java,test/src/test/java/org/bouncycastle/test/est/TestKeyUsage.java,487,java,ECC,JAVA-KPG-ECDSA,"KeyPairGenerator kpg = KeyPairGenerator.getInstance(""ECDSA"", ""BC"");"," 484:         ESTTestUtils.ensureProvider();
+ 485: 
+ 486:         ECGenParameterSpec ecGenSpec = new ECGenParameterSpec(""prime256v1"");
+>487:         KeyPairGenerator kpg = KeyPairGenerator.getInstance(""ECDSA"", ""BC"");
+ 488:         kpg.initialize(ecGenSpec, new SecureRandom());
+ 489:         KeyPair originalKeyPair = kpg.generateKeyPair();
+ 490: ",,,,
+java-020,commons-codec,src/test/java/org/apache/commons/codec/binary/HexTest.java,425,java,RNG,JAVA-RNG-THREADLOCAL,ThreadLocalRandom.current().nextBytes(data);," 422:     void testEncodeDecodeHexCharArrayRandomToOutput() throws DecoderException {
+ 423:         for (int i = 5; i > 0; i--) {
+ 424:             final byte[] data = new byte[ThreadLocalRandom.current().nextInt(10000) + 1];
+>425:             ThreadLocalRandom.current().nextBytes(data);
+ 426: 
+ 427:             // lower-case
+ 428:             final char[] lowerEncodedChars = new char[data.length * 2];",,,,
+java-021,tink-java,src/test/java/com/google/crypto/tink/signature/KeyConversionTest.java,236,java,RSA,JAVA-SIGNATURE-RSA,"Signature signatureVerify = Signature.getInstance(""SHA256withRSA"");"," 233:                 new RSAPublicKeySpec(
+ 234:                     rsaSsaPkcs1PublicKey.getModulus(),
+ 235:                     rsaSsaPkcs1PublicKey.getParameters().getPublicExponent()));
+>236:     Signature signatureVerify = Signature.getInstance(""SHA256withRSA"");
+ 237:     signatureVerify.initVerify(publicKey);
+ 238:     signatureVerify.update(data);
+ 239:     assertThat(signatureVerify.verify(sig)).isTrue();",,,,
+java-022,bc-java,prov/src/test/java/org/bouncycastle/jce/provider/test/RSATest.java,846,java,RSA,JAVA-CIPHER-RSA,"Cipher c = Cipher.getInstance(""RSA/NONE/OAEPPadding"", ""BC"");"," 843:         byte[] input = new byte[]
+ 844:             {(byte)0x54, (byte)0x85, (byte)0x9b, (byte)0x34, (byte)0x2c, (byte)0x49, (byte)0xea, (byte)0x2a};
+ 845: 
+>846:         Cipher c = Cipher.getInstance(""RSA/NONE/OAEPPadding"", ""BC"");
+ 847: 
+ 848:         c.init(Cipher.ENCRYPT_MODE, pubKey, new OAEPParameterSpec(digest, ""MGF1"", new MGF1ParameterSpec(digest), PSource.PSpecified.DEFAULT), rand);
+ 849: ",,,,
+java-023,commons-codec,src/test/java/org/apache/commons/codec/digest/MurmurHash3Test.java,173,java,RNG,JAVA-RNG-THREADLOCAL,data[i] = ThreadLocalRandom.current().nextLong();," 170:         data[2] = Long.MAX_VALUE;
+ 171:         data[3] = -1L;
+ 172:         for (int i = 4; i < data.length; i++) {
+>173:             data[i] = ThreadLocalRandom.current().nextLong();
+ 174:         }
+ 175:         return data;
+ 176:     }",,,,
+java-024,tink-java,src/test/java/com/google/crypto/tink/subtle/SignatureThreadSafetyTest.java,224,java,ECC,JAVA-KPG-EC,"KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");"," 221:   @Test
+ 222:   public void testEcdsa() throws Exception {
+ 223:     ECParameterSpec ecParams = EllipticCurves.getNistP256Params();
+>224:     KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");
+ 225:     keyGen.initialize(ecParams);
+ 226:     KeyPair keyPair = keyGen.generateKeyPair();
+ 227:     ECPublicKey pub = (ECPublicKey) keyPair.getPublic();",,,,
+java-025,bc-java,test/src/test/java/org/bouncycastle/test/est/TestEnroll.java,1524,java,ECC,JAVA-KPG-ECDSA,"KeyPairGenerator kpg = KeyPairGenerator.getInstance(""ECDSA"", ""BC"");"," 1521:         try
+ 1522:         {
+ 1523:             ECGenParameterSpec ecGenSpec = new ECGenParameterSpec(""prime256v1"");
+>1524:             KeyPairGenerator kpg = KeyPairGenerator.getInstance(""ECDSA"", ""BC"");
+ 1525:             kpg.initialize(ecGenSpec, new SecureRandom());
+ 1526:             KeyPair enrollmentPair = kpg.generateKeyPair();
+ 1527: ",,,,
+java-026,commons-codec,src/test/java/org/apache/commons/codec/binary/Base45Test.java,851,java,RNG,JAVA-RNG-RANDOM,final Random rng = new Random(12345L);," 848:     @Test
+ 849:     void testRoundTripAllLengths() {
+ 850:         final Base45 codec = new Base45();
+>851:         final Random rng = new Random(12345L);
+ 852:         for (int len = 0; len <= 50; len++) {
+ 853:             final byte[] input = new byte[len];
+ 854:             rng.nextBytes(input);",,,,
+java-027,tink-java,src/main/java/com/google/crypto/tink/hybrid/subtle/RsaKem.java,57,java,RSA,JAVA-CIPHER-RSA,"Cipher rsaCipher = Cipher.getInstance(""RSA/ECB/NoPadding"");"," 54:    * <p>Throws {@link GeneralSecurityException} if the input is too large.
+ 55:    */
+ 56:   static byte[] rsaEncrypt(PublicKey publicKey, byte[] x) throws GeneralSecurityException {
+>57:     Cipher rsaCipher = Cipher.getInstance(""RSA/ECB/NoPadding"");
+ 58:     rsaCipher.init(Cipher.ENCRYPT_MODE, publicKey);
+ 59:     try {
+ 60:       return rsaCipher.doFinal(x);",,,,
+java-028,bc-java,prov/src/test/jdk1.3/org/bouncycastle/jce/provider/test/SigTest.java,79,java,RSA,JAVA-SIGNATURE-RSA,"Signature           sig = Signature.getInstance(""SHA1WithRSAEncryption"", ""BC"");"," 76:     public void performTest()
+ 77:         throws Exception
+ 78:     {   
+>79:         Signature           sig = Signature.getInstance(""SHA1WithRSAEncryption"", ""BC"");
+ 80:         KeyPairGenerator    fact;
+ 81:         KeyPair             keyPair;
+ 82:         byte[]              data = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 };",,,,
+java-029,commons-codec,src/test/java/org/apache/commons/codec/binary/BaseNStrictDecodingTest.java,103,java,RNG,JAVA-RNG-RANDOM,final Random random = new Random(87654);," 100:     @ParameterizedTest
+ 101:     @MethodSource(""codecs"")
+ 102:     void testCanonicalRoundTripAtEverySplit(final BaseNCodec codec) {
+>103:         final Random random = new Random(87654);
+ 104:         for (int length = 0; length <= 32; length++) {
+ 105:             final byte[] input = new byte[length];
+ 106:             random.nextBytes(input);",,,,
+java-030,tink-java,src/test/java/com/google/crypto/tink/signature/internal/EcdsaSignJceTest.java,80,java,ECC,JAVA-KPG-EC,"KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");"," 77:   @Test
+ 78:   public void testConstructorExceptions() throws Exception {
+ 79:     ECParameterSpec ecParams = EllipticCurves.getNistP256Params();
+>80:     KeyPairGenerator keyGen = KeyPairGenerator.getInstance(""EC"");
+ 81:     keyGen.initialize(ecParams);
+ 82:     KeyPair keyPair = keyGen.generateKeyPair();
+ 83:     ECPrivateKey priv = (ECPrivateKey) keyPair.getPrivate();",,,,

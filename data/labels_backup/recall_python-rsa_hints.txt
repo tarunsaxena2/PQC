@@ -1,0 +1,402 @@
+# Keyword hits (NOT the scanner's output). Read the code yourself; these only help you start.
+# 481 hit(s), first 400 shown
+create_timing_table.py:17: import rsa
+create_timing_table.py:30: rsa.newkeys(bitsize, accurate=accurate, poolsize=poolsize)
+doc/conf.py:1: # Python-RSA documentation build configuration file, created by
+doc/conf.py:14: import rsa
+doc/conf.py:46: project = 'Python-RSA'
+doc/conf.py:54: version = rsa.__version__
+doc/conf.py:56: release = rsa.__version__
+doc/conf.py:78: # If true, the current module name will be prepended to all description
+doc/conf.py:161: # If true, an OpenSearch description file will be output, and all pages will
+doc/conf.py:170: htmlhelp_basename = 'Python-RSAdoc'
+doc/conf.py:183: ('index', 'Python-RSA.tex', 'Python-RSA Documentation',
+doc/conf.py:214: # (source start file, name, description, authors, manual section).
+doc/conf.py:216: ('index', 'python-rsa', 'Python-RSA Documentation',
+rsa/__init__.py:14: """RSA module
+rsa/__init__.py:16: Module for calculating large primes, and RSA encryption, decryption, signing
+rsa/__init__.py:17: and verification. Includes generating public and private keys.
+rsa/__init__.py:24: from rsa.key import newkeys, PrivateKey, PublicKey
+rsa/__init__.py:25: from rsa.pkcs1 import (
+rsa/__init__.py:32: find_signature_hash,
+rsa/__init__.py:57: "find_signature_hash",
+rsa/asn1.py:30: class OpenSSLPubKey(univ.Sequence):
+rsa/asn1.py:44: RSAPublicKey ::= SEQUENCE {
+rsa/cli.py:25: import rsa
+rsa/cli.py:26: import rsa.key
+rsa/cli.py:27: import rsa.pkcs1
+rsa/cli.py:29: HASH_METHODS = sorted(rsa.pkcs1.HASH_METHODS.keys())
+rsa/cli.py:33: def keygen() -> None:
+rsa/cli.py:39: description='Generates a new RSA key pair of "keysize" bits.',
+rsa/cli.py:47: "pyrsa-priv2pub to create the public key file later.",
+rsa/cli.py:79: (pub_key, priv_key) = rsa.newkeys(keysize)
+rsa/cli.py:100: class CryptoOperation(metaclass=abc.ABCMeta):
+rsa/cli.py:105: description = ""
+rsa/cli.py:117: key_class = rsa.PublicKey  # type: typing.Type[rsa.key.AbstractKey]
+rsa/cli.py:126: self, indata: bytes, key: rsa.key.AbstractKey, cli_args: Indexable
+rsa/cli.py:156: parser = optparse.OptionParser(usage=self.usage, description=self.description)
+rsa/cli.py:178: def read_key(self, filename: str, keyform: str) -> rsa.key.AbstractKey:
+rsa/cli.py:210: class EncryptOperation(CryptoOperation):
+rsa/cli.py:214: description = (
+rsa/cli.py:222: self, indata: bytes, pub_key: rsa.key.AbstractKey, cli_args: Indexable = ()
+rsa/cli.py:225: assert isinstance(pub_key, rsa.key.PublicKey)
+rsa/cli.py:226: return rsa.encrypt(indata, pub_key)
+rsa/cli.py:229: class DecryptOperation(CryptoOperation):
+rsa/cli.py:233: description = (
+rsa/cli.py:240: key_class = rsa.PrivateKey
+rsa/cli.py:243: self, indata: bytes, priv_key: rsa.key.AbstractKey, cli_args: Indexable = ()
+rsa/cli.py:246: assert isinstance(priv_key, rsa.key.PrivateKey)
+rsa/cli.py:247: return rsa.decrypt(indata, priv_key)
+rsa/cli.py:250: class SignOperation(CryptoOperation):
+rsa/cli.py:255: description = (
+rsa/cli.py:256: "Signs a file, outputs the signature. Choose the hash "
+rsa/cli.py:260: operation_past = "signature"
+rsa/cli.py:262: key_class = rsa.PrivateKey
+rsa/cli.py:266: "Name of the file to write the signature to. Written "
+rsa/cli.py:271: self, indata: bytes, priv_key: rsa.key.AbstractKey, cli_args: Indexable
+rsa/cli.py:274: assert isinstance(priv_key, rsa.key.PrivateKey)
+rsa/cli.py:280: return rsa.sign(indata, priv_key, hash_method)
+rsa/cli.py:283: class VerifyOperation(CryptoOperation):
+rsa/cli.py:284: """Verify a signature."""
+rsa/cli.py:287: usage = "usage: %%prog [options] public_key signature_file"
+rsa/cli.py:288: description = (
+rsa/cli.py:289: "Verifies a signature, exits with status 0 upon success, "
+rsa/cli.py:295: key_class = rsa.PublicKey
+rsa/cli.py:300: self, indata: bytes, pub_key: rsa.key.AbstractKey, cli_args: Indexable
+rsa/cli.py:303: assert isinstance(pub_key, rsa.key.PublicKey)
+rsa/cli.py:305: signature_file = cli_args[1]
+rsa/cli.py:307: with open(signature_file, "rb") as sigfile:
+rsa/cli.py:308: signature = sigfile.read()
+rsa/cli.py:311: rsa.verify(indata, signature, pub_key)
+rsa/cli.py:312: except rsa.VerificationError as ex:
+rsa/cli.py:318: encrypt = EncryptOperation()
+rsa/cli.py:319: decrypt = DecryptOperation()
+rsa/core.py:17: This is the actual core RSA implementation, which is only defined
+rsa/key.py:15: """RSA key generation code.
+rsa/key.py:41: import rsa.prime
+rsa/key.py:42: import rsa.pem
+rsa/key.py:43: import rsa.common
+rsa/key.py:44: import rsa.randnum
+rsa/key.py:45: import rsa.core
+rsa/key.py:174: See https://en.wikipedia.org/wiki/Blinding_%28cryptography%29
+rsa/key.py:189: See https://en.wikipedia.org/wiki/Blinding_%28cryptography%29
+rsa/key.py:195: blind_r = rsa.randnum.randint(self.n - 1)
+rsa/key.py:196: if rsa.prime.are_relatively_prime(self.n, blind_r):
+rsa/key.py:205: of 'A Timing Attack against RSA with the Chinese Remainder Theorem'
+rsa/key.py:207: See https://tls.mbed.org/public/WSchindler-RSA_Timing_Attack.pdf
+rsa/key.py:216: self.blindfac_inverse = rsa.common.inverse(self.blindfac, self.n)
+rsa/key.py:226: """Represents a public RSA key.
+rsa/key.py:303: from rsa.asn1 import AsnPubKey
+rsa/key.py:316: from rsa.asn1 import AsnPubKey
+rsa/key.py:329: The contents of the file before the "-----BEGIN RSA PUBLIC KEY-----" and
+rsa/key.py:330: after the "-----END RSA PUBLIC KEY-----" lines is ignored.
+rsa/key.py:337: der = rsa.pem.load_pem(keyfile, "RSA PUBLIC KEY")
+rsa/key.py:348: return rsa.pem.save_pem(der, "RSA PUBLIC KEY")
+rsa/key.py:351: def load_pkcs1_openssl_pem(cls, keyfile: bytes) -> "PublicKey":
+rsa/key.py:352: """Loads a PKCS#1.5 PEM-encoded public key file from OpenSSL.
+rsa/key.py:355: rather than BEGIN RSA PUBLIC KEY.
+rsa/key.py:361: key, from OpenSSL.
+rsa/key.py:366: der = rsa.pem.load_pem(keyfile, "PUBLIC KEY")
+rsa/key.py:367: return cls.load_pkcs1_openssl_der(der)
+rsa/key.py:370: def load_pkcs1_openssl_der(cls, keyfile: bytes) -> "PublicKey":
+rsa/key.py:371: """Loads a PKCS#1 DER-encoded public key file from OpenSSL.
+rsa/key.py:374: key, from OpenSSL.
+rsa/key.py:378: from rsa.asn1 import OpenSSLPubKey
+rsa/key.py:382: (keyinfo, _) = decoder.decode(keyfile, asn1Spec=OpenSSLPubKey())
+rsa/key.py:385: raise TypeError("This is not a DER-encoded OpenSSL-compatible public key")
+rsa/key.py:391: """Represents a private RSA key.
+rsa/key.py:394: 'd', 'p', 'q' and other values. For example ,in the case of multiprime RSA,
+rsa/key.py:437: self.coef = rsa.common.inverse(q, p)
+rsa/key.py:549: decrypted = rsa.core.decrypt_int_fast(
+rsa/key.py:585: # RSAPrivateKey ::= SEQUENCE {
+rsa/key.py:673: The contents of the file before the "-----BEGIN RSA PRIVATE KEY-----" and
+rsa/key.py:674: after the "-----END RSA PRIVATE KEY-----" lines is ignored.
+rsa/key.py:682: der = rsa.pem.load_pem(keyfile, b"RSA PRIVATE KEY")
+rsa/key.py:693: return rsa.pem.save_pem(der, b"RSA PRIVATE KEY")
+rsa/key.py:698: getprime_func: typing.Callable[[int], int] = rsa.prime.getprime,
+rsa/key.py:706: :py:func:`rsa.prime.getprime`.
+rsa/key.py:708: :returns: list of primes in descending order.
+rsa/key.py:727: getprime_func: typing.Callable[[int], int] = rsa.prime.getprime,
+rsa/key.py:737: :py:func:`rsa.prime.getprime`.
+rsa/key.py:739: *Introduced in Python-RSA 3.1*
+rsa/key.py:745: >>> from rsa import common
+rsa/key.py:752: >>> from rsa import common
+rsa/key.py:786: found_size = rsa.common.bit_size(p * q)
+rsa/key.py:800: # We want p > q as described on
+rsa/key.py:801: # http://www.di-mgt.com.au/rsa_alg.html#crt
+rsa/key.py:827: d = rsa.common.inverse(exponent, phi_n)
+rsa/key.py:828: except rsa.common.NotRelativePrimeError as ex:
+rsa/key.py:829: raise rsa.common.NotRelativePrimeError(
+rsa/key.py:865: """Generate RSA keys of nbits bits. Returns (p, q, e, d) or (p, q, e, d, rs).
+rsa/key.py:871: :param getprime_func: either :py:func:`rsa.prime.getprime` or a function
+rsa/key.py:872: with similar signature.
+rsa/key.py:907: :py:class:`rsa.PublicKey` object. The private key is also known as the
+rsa/key.py:908: 'decryption key' and is a :py:class:`rsa.PrivateKey` object.
+rsa/key.py:923: :returns: a tuple (:py:class:`rsa.PublicKey`, :py:class:`rsa.PrivateKey`)
+rsa/key.py:925: The ``poolsize`` parameter was added in *Python-RSA 3.1* and requires
+rsa/key.py:941: from rsa import parallel
+rsa/key.py:947: getprime_func = rsa.prime.getprime
+rsa/parallel.py:17: Introduced in Python-RSA 3.1.
+rsa/parallel.py:28: import rsa.prime
+rsa/parallel.py:29: import rsa.randnum
+rsa/parallel.py:34: integer = rsa.randnum.read_random_odd_int(nbits)
+rsa/parallel.py:37: if rsa.prime.is_prime(integer):
+rsa/parallel.py:48: >>> rsa.prime.is_prime(p-1)
+rsa/parallel.py:50: >>> rsa.prime.is_prime(p)
+rsa/parallel.py:52: >>> rsa.prime.is_prime(p+1)
+rsa/parallel.py:55: >>> from rsa import common
+rsa/pem.py:87: :param pem_marker: the marker of the PEM content, such as 'RSA PRIVATE KEY'
+rsa/pem.py:88: when your file has '-----BEGIN RSA PRIVATE KEY-----' and
+rsa/pem.py:89: '-----END RSA PRIVATE KEY-----' markers.
+rsa/pem.py:114: :param pem_marker: the marker of the PEM content, such as 'RSA PRIVATE KEY'
+rsa/pem.py:115: when your file has '-----BEGIN RSA PRIVATE KEY-----' and
+rsa/pem.py:116: '-----END RSA PRIVATE KEY-----' markers.
+rsa/pkcs1.py:18: very clear example, read http://www.di-mgt.com.au/rsa_alg.html#pkcs1schemes
+rsa/pkcs1.py:21: these methods much more secure than the ones in the ``rsa`` module.
+rsa/pkcs1.py:33: from hmac import compare_digest
+rsa/pkcs1.py:42: # ASN.1 codes that describe the hash algorithm used.
+rsa/pkcs1.py:44: "MD5": b"\x30\x20\x30\x0c\x06\x08\x2a\x86\x48\x86\xf7\x0d\x02\x05\x05\x00\x04\x10",
+rsa/pkcs1.py:45: "SHA-1": b"\x30\x21\x30\x09\x06\x05\x2b\x0e\x03\x02\x1a\x05\x00\x04\x14",
+rsa/pkcs1.py:47: "SHA-256": b"\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20",
+rsa/pkcs1.py:56: "MD5": hashlib.md5,
+rsa/pkcs1.py:57: "SHA-1": hashlib.sha1,
+rsa/pkcs1.py:59: "SHA-256": hashlib.sha256,
+rsa/pkcs1.py:61: "SHA-512": hashlib.sha512,
+rsa/pkcs1.py:69: class CryptoError(Exception):
+rsa/pkcs1.py:73: class DecryptionError(CryptoError):
+rsa/pkcs1.py:77: class VerificationError(CryptoError):
+rsa/pkcs1.py:165: :param pub_key: the :py:class:`rsa.PublicKey` to encrypt with.
+rsa/pkcs1.py:169: >>> from rsa import key, common
+rsa/pkcs1.py:172: >>> crypto = encrypt(message, pub_key)
+rsa/pkcs1.py:174: The crypto text should be just as long as the public key 'n' component:
+rsa/pkcs1.py:176: >>> len(crypto) == common.byte_size(pub_key.n)
+rsa/pkcs1.py:191: def decrypt(crypto: bytes, priv_key: key.PrivateKey) -> bytes:
+rsa/pkcs1.py:198: :param crypto: the crypto text as returned by :py:func:`rsa.encrypt`
+rsa/pkcs1.py:199: :param priv_key: the :py:class:`rsa.PrivateKey` to decrypt with.
+rsa/pkcs1.py:205: >>> import rsa
+rsa/pkcs1.py:206: >>> (pub_key, priv_key) = rsa.newkeys(256)
+rsa/pkcs1.py:210: >>> crypto = encrypt(b'hello', pub_key)
+rsa/pkcs1.py:211: >>> decrypt(crypto, priv_key)
+rsa/pkcs1.py:216: >>> crypto = encrypt(b'\x00\x00\x00\x00\x01', pub_key)
+rsa/pkcs1.py:217: >>> decrypt(crypto, priv_key)
+rsa/pkcs1.py:221: :py:class:`rsa.pkcs1.DecryptionError`. If you want to be *sure*, use
+rsa/pkcs1.py:222: :py:func:`rsa.sign`.
+rsa/pkcs1.py:228: :py:class:`rsa.pkcs1.DecryptionError` exception. It shows where in the
+rsa/pkcs1.py:233: >>> crypto = encrypt(b'hello', pub_key)
+rsa/pkcs1.py:234: >>> crypto = crypto[0:5] + b'X' + crypto[6:] # change a byte
+rsa/pkcs1.py:235: >>> decrypt(crypto, priv_key)
+rsa/pkcs1.py:238: rsa.pkcs1.DecryptionError: Decryption failed
+rsa/pkcs1.py:243: encrypted = transform.bytes2int(crypto)
+rsa/pkcs1.py:247: # Detect leading zeroes in the crypto. These are not reflected in the
+rsa/pkcs1.py:250: if len(crypto) > blocksize:
+rsa/pkcs1.py:264: # `\x00\x02` marker that precedes it).
+rsa/pkcs1.py:277: Signs the hash with the given key. This is known as a "detached signature",
+rsa/pkcs1.py:281: :param priv_key: the :py:class:`rsa.PrivateKey` to sign with
+rsa/pkcs1.py:282: :param hash_method: the hash method used on the message. Use 'MD5', 'SHA-1',
+rsa/pkcs1.py:283: 'SHA-224', SHA-256', 'SHA-384' or 'SHA-512'.
+rsa/pkcs1.py:284: :return: a message signature block.
+rsa/pkcs1.py:311: as a "detached signature", because the message itself isn't altered.
+rsa/pkcs1.py:316: :param priv_key: the :py:class:`rsa.PrivateKey` to sign with
+rsa/pkcs1.py:317: :param hash_method: the hash method used on the message. Use 'MD5', 'SHA-1',
+rsa/pkcs1.py:318: 'SHA-224', SHA-256', 'SHA-384' or 'SHA-512'.
+rsa/pkcs1.py:319: :return: a message signature block.
+rsa/pkcs1.py:329: def verify(message: bytes, signature: bytes, pub_key: key.PublicKey) -> str:
+rsa/pkcs1.py:330: """Verifies that the signature matches the message.
+rsa/pkcs1.py:332: The hash method is detected automatically from the signature.
+rsa/pkcs1.py:337: :param signature: the signature block, as created with :py:func:`rsa.sign`.
+rsa/pkcs1.py:338: :param pub_key: the :py:class:`rsa.PublicKey` of the person signing the message.
+rsa/pkcs1.py:339: :raise VerificationError: when the signature doesn't match the message.
+rsa/pkcs1.py:345: if len(signature) != keylength:
+rsa/pkcs1.py:348: encrypted = transform.bytes2int(signature)
+rsa/pkcs1.py:367: def find_signature_hash(signature: bytes, pub_key: key.PublicKey) -> str:
+rsa/pkcs1.py:368: """Returns the hash name detected from the signature.
+rsa/pkcs1.py:370: If you also want to verify the message, use :py:func:`rsa.verify()` instead.
+rsa/pkcs1.py:373: :param signature: the signature block, as created with :py:func:`rsa.sign`.
+rsa/pkcs1.py:374: :param pub_key: the :py:class:`rsa.PublicKey` of the person signing the message.
+rsa/pkcs1.py:379: encrypted = transform.bytes2int(signature)
+rsa/pkcs1.py:414: :py:const:`rsa.pkcs1.HASH_METHODS`.
+rsa/pkcs1.py:457: "CryptoError",
+rsa/pkcs1_v2.py:21: from rsa import (
+rsa/pkcs1_v2.py:28: def mgf1(seed: bytes, length: int, hasher: str = "SHA-1") -> bytes:
+rsa/pkcs1_v2.py:33: desired output length as input, and outputs an octet string of the desired
+rsa/pkcs1_v2.py:34: length. The plaintext-awareness of RSAES-OAEP relies on the random nature of
+rsa/pkcs1_v2.py:62: "Desired length should be at most 2**32 times the hasher's output "
+rsa/prime.py:17: Implementation based on the book Algorithm Design by Michael T. Goodrich and
+rsa/prime.py:21: import rsa.common
+rsa/prime.py:22: import rsa.randnum
+rsa/prime.py:53: bitsize = rsa.common.bit_size(number)
+rsa/prime.py:97: a = rsa.randnum.randint(n - 3) + 1
+rsa/prime.py:155: >>> from rsa import common
+rsa/prime.py:163: integer = rsa.randnum.read_random_odd_int(nbits)
+rsa/randnum.py:22: from rsa import common, transform
+rsa/util.py:20: import rsa.key
+rsa/util.py:29: description="Reads a private key and outputs the "
+rsa/util.py:31: "the format described in PKCS#1 v1.5",
+rsa/util.py:37: dest="infilename",
+rsa/util.py:44: dest="outfilename",
+rsa/util.py:51: dest="inform",
+rsa/util.py:59: dest="outform",
+rsa/util.py:82: priv_key = rsa.key.PrivateKey.load_pkcs1(in_data, cli.inform)
+rsa/util.py:83: pub_key = rsa.key.PublicKey(priv_key.n, priv_key.e)
+tests/test_cli.py:14: import rsa
+tests/test_cli.py:15: import rsa.cli
+tests/test_cli.py:16: import rsa.util
+tests/test_cli.py:84: cls.pub_key, cls.priv_key = rsa.newkeys(512)
+tests/test_cli.py:115: class KeygenTest(AbstractCliTest):
+tests/test_cli.py:116: def test_keygen_no_args(self):
+tests/test_cli.py:118: self.assertExits(1, rsa.cli.keygen)
+tests/test_cli.py:120: def test_keygen_priv_stdout(self):
+tests/test_cli.py:123: rsa.cli.keygen()
+tests/test_cli.py:126: self.assertEqual(b"-----BEGIN RSA PRIVATE KEY-----", lines[0])
+tests/test_cli.py:127: self.assertEqual(b"-----END RSA PRIVATE KEY-----", lines[-1])
+tests/test_cli.py:133: def test_keygen_priv_out_pem(self):
+tests/test_cli.py:136: rsa.cli.keygen()
+tests/test_cli.py:146: rsa.PrivateKey.load_pkcs1(pemfile.read())
+tests/test_cli.py:149: def test_keygen_priv_out_der(self):
+tests/test_cli.py:152: rsa.cli.keygen()
+tests/test_cli.py:162: rsa.PrivateKey.load_pkcs1(derfile.read(), format="DER")
+tests/test_cli.py:165: def test_keygen_pub_out_pem(self):
+tests/test_cli.py:173: rsa.cli.keygen()
+tests/test_cli.py:184: rsa.PublicKey.load_pkcs1(pemfile.read())
+tests/test_cli.py:190: self.assertExits(1, rsa.cli.decrypt)
+tests/test_cli.py:194: self.assertExits(1, rsa.cli.encrypt)
+tests/test_cli.py:199: outfile.write(b"Hello cleartext RSA users!")
+tests/test_cli.py:203: rsa.cli.encrypt()
+tests/test_cli.py:207: rsa.cli.decrypt()
+tests/test_cli.py:211: self.assertEqual(b"Hello cleartext RSA users!", output)
+tests/test_cli.py:216: outfile.write(b"Hello cleartext RSA users!")
+tests/test_cli.py:220: rsa.cli.encrypt()
+tests/test_cli.py:229: self.assertRaises(rsa.DecryptionError, rsa.cli.decrypt)
+tests/test_cli.py:235: self.assertExits(1, rsa.cli.verify)
+tests/test_cli.py:239: self.assertExits(1, rsa.cli.sign)
+tests/test_cli.py:241: @cleanup_files("signature.txt", "cleartext.txt")
+tests/test_cli.py:244: outfile.write(b"Hello RSA users!")
+tests/test_cli.py:246: with cli_args("-i", "cleartext.txt", "--out=signature.txt", self.priv_fname, "SHA-256"):
+tests/test_cli.py:248: rsa.cli.sign()
+tests/test_cli.py:250: with cli_args("-i", "cleartext.txt", self.pub_fname, "signature.txt"):
+tests/test_cli.py:252: rsa.cli.verify()
+tests/test_cli.py:256: @cleanup_files("signature.txt", "cleartext.txt")
+tests/test_cli.py:259: outfile.write(b"Hello RSA users!")
+tests/test_cli.py:261: with cli_args("-i", "cleartext.txt", "--out=signature.txt", self.priv_fname, "SHA-256"):
+tests/test_cli.py:263: rsa.cli.sign()
+tests/test_cli.py:268: encfile.write(b"DSA")
+tests/test_cli.py:270: with cli_args("-i", "cleartext.txt", self.pub_fname, "signature.txt"):
+tests/test_cli.py:272: self.assertExits("Verification failed.", rsa.cli.verify)
+tests/test_cli.py:283: rsa.util.private_to_public()
+tests/test_cli.py:287: key = rsa.PublicKey.load_pkcs1(pemfile.read())
+tests/test_common.py:18: from rsa.common import byte_size, bit_size, inverse
+tests/test_integers.py:19: import rsa
+tests/test_integers.py:20: import rsa.core
+tests/test_integers.py:25: (self.pub, self.priv) = rsa.newkeys(64)
+tests/test_integers.py:31: encrypted = rsa.core.encrypt_int(message, self.pub.e, self.pub.n)
+tests/test_integers.py:34: decrypted = rsa.core.decrypt_int(encrypted, self.priv.d, self.pub.n)
+tests/test_integers.py:42: signed = rsa.core.encrypt_int(message, self.priv.d, self.pub.n)
+tests/test_integers.py:45: verified = rsa.core.decrypt_int(signed, self.pub.e, self.pub.n)
+tests/test_integers.py:56: rsa.core.encrypt_int(message, self.pub.e, self.pub.n)
+tests/test_integers.py:62: encrypted = rsa.core.encrypt_int(message, self.pub.e, self.pub.n)
+tests/test_integers.py:65: decrypted = rsa.core.decrypt_int(encrypted, self.priv.d, self.pub.n)
+tests/test_integers.py:75: rsa.core.encrypt_int(message, self.pub.e, self.pub.n)
+tests/test_key.py:2: Some tests for the rsa/key.py file.
+tests/test_key.py:7: import rsa.key
+tests/test_key.py:8: import rsa.core
+tests/test_key.py:19: pk = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_key.py:22: encrypted = rsa.core.encrypt_int(message, pk.e, pk.n)
+tests/test_key.py:25: decrypted = rsa.core.decrypt_int(blinded_1, pk.d, pk.n)
+tests/test_key.py:35: decrypted = rsa.core.decrypt_int(blinded_2, pk.d, pk.n)
+tests/test_key.py:40: class KeyGenTest(unittest.TestCase):
+tests/test_key.py:42: pub, priv = rsa.key.newkeys(16, exponent=3)
+tests/test_key.py:48: pub, priv = rsa.key.newkeys(16)
+tests/test_key.py:54: pk = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_key.py:72: (p, q, e, d) = rsa.key.gen_keys(
+tests/test_key.py:84: (p, q, e, d, rs) = rsa.key.gen_keys(
+tests/test_key.py:96: pub, priv = rsa.key.newkeys(16)
+tests/test_load_save_keys.py:24: import rsa.key
+tests/test_load_save_keys.py:37: -----BEGIN RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:43: -----END RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:52: -----BEGIN RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:56: -----END RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:65: -----BEGIN RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:71: -----END RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:80: -----BEGIN RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:84: -----END RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:95: key = rsa.key.PrivateKey.load_pkcs1(PRIVATE_DER, "DER")
+tests/test_load_save_keys.py:96: expected = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_load_save_keys.py:119: key = rsa.key.PrivateKey.load_pkcs1(PRIVATE_DER, "DER")
+tests/test_load_save_keys.py:136: key = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_load_save_keys.py:145: key = rsa.key.PublicKey.load_pkcs1(PUBLIC_DER, "DER")
+tests/test_load_save_keys.py:146: expected = rsa.key.PublicKey(3727264081, 65537)
+tests/test_load_save_keys.py:153: key = rsa.key.PublicKey(3727264081, 65537)
+tests/test_load_save_keys.py:166: key = rsa.key.PrivateKey.load_pkcs1(PRIVATE_PEM, "PEM")
+tests/test_load_save_keys.py:167: expected = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_load_save_keys.py:177: key = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_load_save_keys.py:186: key = rsa.key.PublicKey.load_pkcs1(PUBLIC_PEM, "PEM")
+tests/test_load_save_keys.py:187: expected = rsa.key.PublicKey(3727264081, 65537)
+tests/test_load_save_keys.py:194: key = rsa.key.PublicKey(3727264081, 65537)
+tests/test_load_save_keys.py:206: privkey = rsa.key.PrivateKey.load_pkcs1(keydata)
+tests/test_load_save_keys.py:223: -----BEGIN RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:229: -----END RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:238: -----BEGIN RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:242: -----END RSA PRIVATE KEY-----
+tests/test_load_save_keys.py:251: -----BEGIN RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:257: -----END RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:266: -----BEGIN RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:270: -----END RSA PUBLIC KEY-----
+tests/test_load_save_keys.py:281: key = rsa.key.PrivateKey.load_pkcs1(MP_PRIVATE_DER, "DER")
+tests/test_load_save_keys.py:282: expected = rsa.key.PrivateKey(4253220375837175409, 65537, 3349121513, 64123, 50957, [39317, 33107])
+tests/test_load_save_keys.py:294: key = rsa.key.PrivateKey(4253220375837175409, 65537, 3349121513, 64123, 50957, [39317, 33107])
+tests/test_load_save_keys.py:303: key = rsa.key.PublicKey.load_pkcs1(MP_PUBLIC_DER, "DER")
+tests/test_load_save_keys.py:304: expected = rsa.key.PublicKey(4253220375837175409, 65537)
+tests/test_load_save_keys.py:311: key = rsa.key.PublicKey(4253220375837175409, 65537)
+tests/test_load_save_keys.py:324: key = rsa.key.PrivateKey.load_pkcs1(MP_PRIVATE_PEM, "PEM")
+tests/test_load_save_keys.py:325: expected = rsa.key.PrivateKey(4253220375837175409, 65537, 3349121513, 64123, 50957, [39317, 33107])
+tests/test_load_save_keys.py:337: key = rsa.key.PrivateKey(4253220375837175409, 65537, 3349121513, 64123, 50957, [39317, 33107])
+tests/test_load_save_keys.py:346: key = rsa.key.PublicKey.load_pkcs1(MP_PUBLIC_PEM, "PEM")
+tests/test_load_save_keys.py:347: expected = rsa.key.PublicKey(4253220375837175409, 65537)
+tests/test_load_save_keys.py:354: key = rsa.key.PublicKey(4253220375837175409, 65537)
+tests/test_load_save_keys.py:365: pk = rsa.key.PrivateKey(3727264081, 65537, 3349121513, 65063, 57287)
+tests/test_load_save_keys.py:371: for attr in rsa.key.AbstractKey.__slots__:
+tests/test_load_save_keys.py:375: pk = rsa.key.PrivateKey(4253220375837175409, 65537, 3349121513, 64123, 50957, [39317, 33107])
+tests/test_load_save_keys.py:381: for attr in rsa.key.AbstractKey.__slots__:
+tests/test_load_save_keys.py:385: pk = rsa.key.PublicKey(3727264081, 65537)
+tests/test_load_save_keys.py:391: for attr in rsa.key.AbstractKey.__slots__:
+tests/test_mypy.py:7: test_modules = ["rsa", "tests"]
+tests/test_parallel.py:5: import rsa.prime
+tests/test_parallel.py:6: import rsa.parallel
+tests/test_parallel.py:7: import rsa.common
+tests/test_parallel.py:14: p = rsa.parallel.getprime(1024, 3)
+tests/test_parallel.py:16: self.assertFalse(rsa.prime.is_prime(p - 1))
+tests/test_parallel.py:17: self.assertTrue(rsa.prime.is_prime(p))
+tests/test_parallel.py:18: self.assertFalse(rsa.prime.is_prime(p + 1))
+tests/test_parallel.py:20: self.assertEqual(1024, rsa.common.bit_size(p))
+tests/test_pem.py:18: from rsa.pem import _markers
+tests/test_pem.py:19: import rsa.key
+tests/test_pem.py:30: -----BEGIN RSA PRIVATE KEY-----
+tests/test_pem.py:38: -----END RSA PRIVATE KEY-----
+tests/test_pem.py:49: _markers("RSA PRIVATE KEY"),
+tests/test_pem.py:50: (b"-----BEGIN RSA PRIVATE KEY-----", b"-----END RSA PRIVATE KEY-----"),
+tests/test_pem.py:58: key = rsa.key.PublicKey.load_pkcs1_openssl_pem(public_key_pem)
+tests/test_pem.py:62: key = rsa.key.PublicKey.load_pkcs1_openssl_pem(public_key_pem.encode("ascii"))
+tests/test_pem.py:66: key = rsa.key.PrivateKey.load_pkcs1(private_key_pem)
+tests/test_pem.py:70: key = rsa.key.PrivateKey.load_pkcs1(private_key_pem.encode("ascii"))
+tests/test_pem.py:79: key = rsa.key.PublicKey.load_pkcs1_openssl_pem(public_key_pem)
+tests/test_pem.py:84: key = rsa.key.PrivateKey.load_pkcs1(private_key_pem)
+tests/test_pem.py:93: key = rsa.key.PublicKey.load_pkcs1_openssl_pem(public_key_pem.encode("ascii"))
+tests/test_pem.py:98: key = rsa.key.PrivateKey.load_pkcs1(private_key_pem.encode("ascii"))
+tests/test_pkcs1.py:21: import rsa
+tests/test_pkcs1.py:22: from rsa import pkcs1
+tests/test_pkcs1.py:27: (self.pub, self.priv) = rsa.newkeys(256)
+tests/test_pkcs1.py:56: cryptos.
+tests/test_pkcs1.py:68: (self.pub, self.priv) = rsa.newkeys(256, nprimes=3)
+tests/test_pkcs1.py:85: # Key, cyphertext, and plaintext taken from https://github.com/sybrenstuvel/python-rsa/issues/146
+tests/test_pkcs1.py:86: self.private_key = rsa.PrivateKey.load_pkcs1(
+tests/test_pkcs1.py:87: "-----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEAs1EKK81M5kTFtZSuUFnhKy8FS2WNXaWVmi/fGHG4CLw98+Yo\n0nkuUarVwSS0O9pFPcpc3kvPKOe9Tv+6DLS3Qru2
+tests/test_pkcs1.py:96: message = rsa.decrypt(self.cyphertext, self.private_key)
+tests/test_pkcs1.py:101: with self.assertRaises(rsa.DecryptionError):
+tests/test_pkcs1.py:102: rsa.decrypt(cyphertext, self.private_key)
+tests/test_pkcs1.py:106: with self.assertRaises(rsa.DecryptionError):
+tests/test_pkcs1.py:107: rsa.decrypt(cyphertext, self.private_key)
+tests/test_pkcs1.py:110: class SignatureTest(unittest.TestCase):
+tests/test_pkcs1.py:112: (self.pub, self.priv) = rsa.newkeys(512)
+tests/test_pkcs1.py:118: signature = pkcs1.sign(message, self.priv, "SHA-256")
+tests/test_pkcs1.py:119: self.assertEqual("SHA-256", pkcs1.verify(message, signature, self.pub))
+tests/test_pkcs1.py:125: signature = pkcs1.sign(message, self.priv, "SHA3-256")

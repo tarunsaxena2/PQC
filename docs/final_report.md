@@ -14,9 +14,9 @@ The earlier stages of the work (regex detector on two student projects, quantum 
 
 Headline results:
 
-- Scanner on a pinned corpus of `[RESULT: n]` repositories (`[RESULT: n]` Python, `[RESULT: n]` Java, `[RESULT: n]` JavaScript), see section 10.
+- Scanner on a pinned corpus of 20 repositories (8 Python, 6 Java, 6 JavaScript; 3,178,660 lines of code, 3,499 findings), see section 10.
 - Precision `[RESULT: x% (95% interval lo-hi)]` and recall `[RESULT: x%]` measured from labels made by people who did not write the detection patterns.
-- Patch functional correctness `[RESULT: x% of N snippets]` against a target of 90%.
+- Patch functional correctness 100% of 42 snippets (28 executed, 14 syntax-verified only) against a target of 90%.
 - Test suite: 1521 tests passed and 2 skipped on the author's machine (Python 3.14, Windows). A CI workflow runs the tests on `ubuntu-latest`.
 
 ## 2. Problem and scope
@@ -95,7 +95,7 @@ A patch is a record with the before and after text, the dependencies to add, not
 
 **Library choice versus the proposal.** The proposal named liboqs/OQS for the generated code. The Python templates use `kyber-py` and `dilithium-py` instead, and Java uses BouncyCastle, because they install with `pip` or Maven, run on any platform and can be executed in an automated test. `kyber-py` and `dilithium-py` are educational pure-Python implementations. Production code should use liboqs, OpenSSL 3.5 or newer, or BouncyCastle, and every patch note says so.
 
-**Benchmark.** `python src/patch_verify.py` runs the equivalence harness over a benchmark of before/after snippets and prints the pass rate against the 90% target. Result: `[RESULT: passed / ran, pass rate, skipped, which cases failed]`.
+**Benchmark.** `python src/patch_verify.py` runs the equivalence harness over a benchmark of before/after snippets and prints the pass rate against the 90% target. Result: 42 passed of 42 ran, pass rate 100%, 0 skipped, no failing cases.
 
 ## 8. CBOM and exports
 
@@ -159,7 +159,7 @@ Reading it: `[RESULT: which kinds of usage were missed; relate them to the run-t
 
 ### 10.4 Patch correctness
 
-`[RESULT: pass rate from outputs/patch_benchmark.json, number of cases, any failures and why]`
+From `outputs/patch_benchmark.json`: 42 cases, 42 passed, 0 failed, 0 skipped. By language and level: Python 26 executed; JavaScript 2 executed and 5 syntax-verified; Java 9 syntax-verified. The 100% rate on executed cases covers Python (26 of 26) and 2 JavaScript cases. The 14 syntax-verified cases show the patched code parses, not that it runs. The cases are the project's own template snippets, so the rate shows the templates are internally consistent, not that arbitrary real-world code migrates correctly.
 
 ### 10.5 AI second opinion
 
@@ -174,9 +174,9 @@ Reading it: `[RESULT: which kinds of usage were missed; relate them to the run-t
 | Composite risk model | Yes | Weights are judgement, documented in section 5 |
 | PQC code generation (ML-KEM, ML-DSA, SLH-DSA) | ML-KEM-768 and ML-DSA-65 patches; SLH-DSA at recommendation level | Libraries differ from the proposal's liboqs, see section 7 |
 | CBOM and web dashboard | Yes, with CycloneDX 1.6 export | |
-| 20+ repos, 3 languages | `[RESULT: n repos]` | |
+| 20+ repos, 3 languages | 20 repos (8 Python, 6 Java, 6 JavaScript) | Four repos report zero findings: java-jwt, jjwt, shiro, crypto-js (see Limits) |
 | Over 90% precision | `[RESULT]` | |
-| Over 90% patch correctness | `[RESULT]` | Python patches are executed; Java and JavaScript are syntax-verified |
+| Over 90% patch correctness | 100% (42 of 42; 26 of 26 Python executed) | Python patches are executed; Java and JavaScript are syntax-verified |
 | PDF and CSV export | Yes | |
 | Timeline | `[CONFIRM: state the real duration; the code and plan reflect a six-week sprint, not four]` | |
 
