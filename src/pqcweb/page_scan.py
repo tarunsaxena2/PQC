@@ -16,6 +16,9 @@ from ingest import IngestError, SNIPPET_FILES, MAX_SNIPPET_BYTES  # noqa: E402
 common.header("Scan", "Find quantum-vulnerable cryptography in Python, Java and JavaScript / TypeScript code. "
                       "Uploaded code is only read as text, never run.")
 
+st.caption("Limits: download or zip up to 50 MB, up to 20,000 files, up to 200 MB unzipped, files over 1 MB are skipped, "
+           "and one scan stops after 60 seconds (you then get the partial results). Public GitHub repositories only.")
+
 tab_github, tab_zip, tab_snippet, tab_folder, tab_demo = st.tabs(
     ["GitHub URL", "Upload zip", "Paste snippet", "Local folder", "Try demo repo"])
 

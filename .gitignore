@@ -22,3 +22,7 @@ outputs/mapped_findings.json
 output/
 lib/*.jar
 node_modules/
+
+# Day 29 evaluation (cloned repos and per-repo findings are re-made by evaluate.py)
+data/corpus/
+outputs/eval/

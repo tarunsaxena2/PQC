@@ -282,6 +282,7 @@ class ScanOptions:
     max_file_bytes: int = MAX_FILE_BYTES
     skip_dirs: set = field(default_factory=lambda: set(SKIP_DIRS))
     skip_minified: bool = True
+    time_limit_seconds: float = 60.0     # Day 28: stop a long scan and return what was found (None = no limit)
 
 
 @dataclass
@@ -294,6 +295,7 @@ class ScanResult:
     seconds: float = 0.0
     patches: list = field(default_factory=list)    # patch_core.Patch per finding (scan_service.build_patches)
     sources: dict = field(default_factory=dict)    # {relative path: original text} of the files those patches change
+    timed_out: bool = False                        # True when ScanOptions.time_limit_seconds stopped the scan early
 
 
 def _looks_minified(path):
@@ -338,7 +340,14 @@ def scan(path, options=None):
             from src import java_detector as _jd
         java_token = _jd.use_index(_jd.build_index(java_files))
     scanned = []                           # files that were really scanned (not skipped)
-    for fpath, base in todo:
+    for done, (fpath, base) in enumerate(todo):
+        if opts.time_limit_seconds and time.time() - start > opts.time_limit_seconds:
+            res.timed_out = True
+            res.files_skipped += len(todo) - done
+            res.errors.append("Scan stopped after %g seconds: %d of %d files were not scanned, so the results are "
+                              "partial. Scan a smaller folder or a single module." % (
+                                  opts.time_limit_seconds, len(todo) - done, len(todo)))
+            break
         try:
             too_big = os.path.getsize(fpath) > opts.max_file_bytes
         except OSError as e:

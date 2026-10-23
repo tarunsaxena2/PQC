@@ -1,0 +1,206 @@
+{
+  "_comment": "CANDIDATE list written offline: repo names/URLs come from memory and every sha is null on purpose. Run `python evaluate.py pin` (git + internet) to pin real commit SHAs, then `fetch`, `run`, `check`. Swap any repo that is missing, too big/small, or that is only a crypto library: at least a few should be ordinary applications that USE crypto, otherwise the corpus over-represents implementers and under-represents the code the tool is meant for. The people who label the sheets must not be the people who wrote the patterns.",
+  "version": 1,
+  "repos": [
+    {
+      "name": "pyjwt",
+      "language": "python",
+      "url": "https://github.com/jpadilla/pyjwt",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": true,
+      "recall_annotate": true,
+      "note": "JWT library"
+    },
+    {
+      "name": "python-rsa",
+      "language": "python",
+      "url": "https://github.com/sybrenstuvel/python-rsa",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": true,
+      "note": "pure-Python RSA"
+    },
+    {
+      "name": "python-ecdsa",
+      "language": "python",
+      "url": "https://github.com/tlsfuzzer/python-ecdsa",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "pynacl",
+      "language": "python",
+      "url": "https://github.com/pyca/pynacl",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "paramiko",
+      "language": "python",
+      "url": "https://github.com/paramiko/paramiko",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "SSH client, uses crypto rather than implementing it"
+    },
+    {
+      "name": "certbot",
+      "language": "python",
+      "url": "https://github.com/certbot/certbot",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "ACME client, application-style use of RSA/ECDSA"
+    },
+    {
+      "name": "pycryptodome",
+      "language": "python",
+      "url": "https://github.com/Legrandin/pycryptodome",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "cpython",
+      "language": "python",
+      "url": "https://github.com/python/cpython",
+      "sha": null,
+      "size_class": "large",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "the >500k LOC repo (Lib/ alone is far above 500k Python lines)"
+    },
+    {
+      "name": "java-jwt",
+      "language": "java",
+      "url": "https://github.com/auth0/java-jwt",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": true,
+      "recall_annotate": true,
+      "note": ""
+    },
+    {
+      "name": "jjwt",
+      "language": "java",
+      "url": "https://github.com/jwtk/jjwt",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "commons-codec",
+      "language": "java",
+      "url": "https://github.com/apache/commons-codec",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": true,
+      "note": ""
+    },
+    {
+      "name": "nimbus-jose-jwt",
+      "language": "java",
+      "url": "https://github.com/connect2id/nimbus-jose-jwt",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "tink-java",
+      "language": "java",
+      "url": "https://github.com/tink-crypto/tink-java",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "bc-java",
+      "language": "java",
+      "url": "https://github.com/bcgit/bc-java",
+      "sha": null,
+      "size_class": "large",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "Bouncy Castle: implements crypto, expect many findings"
+    },
+    {
+      "name": "node-jsonwebtoken",
+      "language": "javascript",
+      "url": "https://github.com/auth0/node-jsonwebtoken",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": true,
+      "recall_annotate": true,
+      "note": ""
+    },
+    {
+      "name": "elliptic",
+      "language": "javascript",
+      "url": "https://github.com/indutny/elliptic",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": true,
+      "note": ""
+    },
+    {
+      "name": "node-forge",
+      "language": "javascript",
+      "url": "https://github.com/digitalbazaar/forge",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    },
+    {
+      "name": "jose",
+      "language": "javascript",
+      "url": "https://github.com/panva/jose",
+      "sha": null,
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "TypeScript"
+    },
+    {
+      "name": "noble-curves",
+      "language": "javascript",
+      "url": "https://github.com/paulmillr/noble-curves",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "TypeScript"
+    },
+    {
+      "name": "crypto-js",
+      "language": "javascript",
+      "url": "https://github.com/brix/crypto-js",
+      "sha": null,
+      "size_class": "small",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": ""
+    }
+  ]
+}

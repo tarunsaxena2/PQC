@@ -41,7 +41,10 @@ def build_patches(res, root, budget=None):
     it from res.sources when a patch is verified. A failure here never fails the scan.
     """
     try:
-        import patcher
+        try:
+            import patcher
+        except ImportError:                           # imported as src.scan_service (tests, other tools)
+            from src import patcher
         budget = PATCH_BUDGET_SECONDS if budget is None else budget
         root = os.path.abspath(root if os.path.isdir(root) else (os.path.dirname(root) or "."))
         started, patches, findings = time.monotonic(), [], res.findings
@@ -205,4 +208,5 @@ def summarize(result):
         "by_language": dict(Counter(x["language"] for x in f)),
         "unknown_size": sum(1 for x in f if x.get("key_size") is None),
         "errors": list(result.errors),
+        "timed_out": bool(getattr(result, "timed_out", False)),
     }

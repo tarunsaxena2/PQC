@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "pyjwt",
+    "url": "https://github.com/jpadilla/pyjwt",
+    "status": "ok",
+    "label": "jpadilla/pyjwt",
+    "findings": 110,
+    "seconds": 15.77
+  },
+  {
+    "repo": "java-jwt",
+    "url": "https://github.com/auth0/java-jwt",
+    "status": "ok",
+    "label": "auth0/java-jwt",
+    "findings": 0,
+    "seconds": 4.53
+  },
+  {
+    "repo": "node-jsonwebtoken",
+    "url": "https://github.com/auth0/node-jsonwebtoken",
+    "status": "ok",
+    "label": "auth0/node-jsonwebtoken",
+    "findings": 34,
+    "seconds": 1.74
+  }
+]

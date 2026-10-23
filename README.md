@@ -189,7 +189,7 @@ cd PQC-Migration-System
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # Linux / macOS
-pip install -r requirements.txt
+pip install -r requirements-dev.txt     # app + test tools; the website itself needs only requirements.txt
 
 # 3. Run the whole pipeline: scan -> map -> estimate -> report -> tests
 python run_pipeline.py
@@ -277,6 +277,24 @@ Run it locally the same way with `streamlit run streamlit_app.py`.
 </details>
 
 ---
+
+## 📏 Evaluation corpus (Day 29)
+
+`data/corpus.json` lists 20 repos (8 Python, 6 Java, 6 JavaScript, one above 500k LOC). Run these in order:
+
+```bash
+python evaluate.py check     # corpus rules
+python evaluate.py pin       # fill commit SHAs (git + internet), commit the updated corpus.json
+python evaluate.py fetch     # shallow clones into data/corpus/ (git-ignored)
+python evaluate.py run       # scan all -> docs/evaluation.md, outputs/evaluation.json
+python evaluate.py web       # the web_flow repos again through the website's GitHub URL flow
+python evaluate.py sample    # labelling sheets -> data/labels/ (give them to the two other members)
+python evaluate.py score     # Day 30: precision and recall from the filled sheets -> docs/metrics.md
+```
+
+Precision is measured on 30 findings per language labelled by people who did not write the patterns; recall on
+2 hand-annotated repos per language. The sheets and `data/labels/LABELLING_GUIDE.md` explain the rules. Numbers are
+reported with 95% intervals and exactly as measured.
 
 ## 🧱 Project Structure
 

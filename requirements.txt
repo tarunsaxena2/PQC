@@ -1,19 +1,21 @@
-# Stage 1-3 (scanner, mapper, estimator) use Python standard library only.
-# Stage 4 (Shor's demo) needs Qiskit and its local simulator.
-qiskit>=1.0
-qiskit-aer>=0.14
+# App requirements (what Streamlit Community Cloud installs). Test-only tools live in requirements-dev.txt.
+# Each package has a lower AND an upper bound so a new major release cannot break the live site silently.
+# For exact pins: on a clean Linux venv run `pip install -r requirements.txt && pip freeze > requirements.lock`.
 
-# Dashboard
-streamlit>=1.50
-pandas>=2.0
-plotly>=5.20
-pytest>=8.0
-kyber-py>=1.0
-cryptography>=42
-dilithium-py>=1.0
-pycryptodome>=3.20
+# Website
+streamlit>=1.50,<2
+pandas>=2.0,<4
+plotly>=5.20,<7
 
-# Exports (Day 26): PDF report; the tests read the PDF back and validate CycloneDX against the official schema
-reportlab>=4.0
-pypdf>=5.0
-jsonschema>=4.20
+# Stage 4: Shor's demo (the page lazy-imports this and falls back to data/demo_results.json)
+qiskit>=1.0,<3
+qiskit-aer>=0.14,<1
+
+# Patch generation and the equivalence checks that run the "before" and "after" code
+kyber-py>=1.0,<2
+dilithium-py>=1.0,<2
+pycryptodome>=3.20,<4
+cryptography>=42,<48
+
+# PDF report export
+reportlab>=4.0,<5
