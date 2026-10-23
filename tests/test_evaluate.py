@@ -60,6 +60,19 @@ class CorpusRulesTest(unittest.TestCase):
         self.assertFalse(any("500000" in p for p in ev.check_corpus(corpus, names)))
 
 
+class ClassifyTest(unittest.TestCase):
+    def test_size_class_from_loc(self):
+        self.assertEqual([ev.size_class_of(n) for n in (0, 9_999, 10_000, 499_999, 500_000)],
+                         ["small", "small", "medium", "medium", "large"])
+
+    def test_classify_updates_only_changed_repos(self):
+        corpus = {"repos": [{"name": "a", "size_class": "small"}, {"name": "b", "size_class": "small"},
+                            {"name": "c", "size_class": "medium"}]}
+        changed = ev.classify(corpus, {"a": 50_000, "b": 500, "z": 1})
+        self.assertEqual(changed, [("a", "small", "medium")])
+        self.assertEqual([r["size_class"] for r in corpus["repos"]], ["medium", "small", "medium"])
+
+
 class MeasureTest(unittest.TestCase):
     def test_loc_ignores_blank_lines_and_skip_dirs(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -201,6 +214,50 @@ class WebFlowTest(unittest.TestCase):
             self.assertEqual([r["status"] for r in out], ["ok", "error"])
             self.assertTrue(out[0]["same_as_local"])
             self.assertIn("too large", out[1]["error"])
+
+
+class GitRetryTest(unittest.TestCase):
+    def setUp(self):
+        import subprocess as sp
+        self.sp, self.calls = sp, []
+        self._run, self._sleep = ev.subprocess.run, ev.time.sleep
+        ev.time.sleep = lambda s: None
+
+    def tearDown(self):
+        ev.subprocess.run, ev.time.sleep = self._run, self._sleep
+
+    def fake(self, outcomes):
+        def run(cmd, **kw):
+            self.calls.append(cmd)
+            o = outcomes[min(len(self.calls) - 1, len(outcomes) - 1)]
+            if o == "timeout":
+                raise self.sp.TimeoutExpired(cmd, 1)
+            return self.sp.CompletedProcess(cmd, o[0], o[1], o[2])
+        ev.subprocess.run = run
+
+    def test_tls_drop_is_retried_until_it_works(self):
+        self.fake([(128, "", "TLS connect error"), "timeout", (0, "abc123\tHEAD\n", "")])
+        res = ev._git("ls-remote", "u", retries=3)
+        self.assertEqual((res.returncode, len(self.calls)), (0, 3))
+
+    def test_repository_not_found_is_not_retried(self):
+        self.fake([(128, "", "fatal: repository 'x' not found")])
+        res = ev._git("ls-remote", "u", retries=3)
+        self.assertEqual((res.returncode, len(self.calls)), (128, 1))
+
+    def test_timeout_never_raises(self):
+        self.fake(["timeout"])
+        res = ev._git("fetch", retries=2)
+        self.assertEqual((res.returncode, len(self.calls)), (124, 2))
+        self.assertIn("timed out", res.stderr)
+
+    def test_pin_keeps_going_after_a_failure(self):
+        self.fake([(128, "", "TLS connect error"), (128, "", "TLS connect error"), (128, "", "TLS connect error"),
+                   (0, "f" * 40 + "\tHEAD\n", "")])
+        corpus = {"repos": [{"name": "a", "url": "u1"}, {"name": "b", "url": "u2"}]}
+        self.assertEqual(ev.pin(corpus), 1)
+        self.assertIsNone(corpus["repos"][0].get("sha"))
+        self.assertEqual(corpus["repos"][1]["sha"], "f" * 40)
 
 
 if __name__ == "__main__":

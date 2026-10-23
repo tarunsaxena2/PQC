@@ -1,389 +1,235 @@
-<div align="center">
+# PQC Migration Advisor
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:6A11CB,50:2575FC,100:00C9A7&height=220&section=header&text=PQC%20Migration%20Advisor&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Quantum-Vulnerability%20Testing%20Pipeline&descAlignY=58&descSize=20" alt="PQC Migration Advisor banner" width="100%"/>
+Find the cryptography in a codebase that a quantum computer will break, rank it by risk, and get a post-quantum replacement with a patch you can review.
 
-### 🔐 Find the crypto that quantum computers will break, and know what to replace it with
+*Final-year B.Tech CSE project, Hindustan College of Science and Technology, Mathura (AKTU).*
 
-<br>
+![Tests](https://img.shields.io/badge/tests-1521_passed-22C55E)
+![Languages](https://img.shields.io/badge/scans-Python_%7C_Java_%7C_JavaScript%2FTypeScript-2196F3)
+![App](https://img.shields.io/badge/app-Streamlit-FF4B4B)
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Qiskit](https://img.shields.io/badge/Qiskit-Shor's_Demo-6929C4?style=for-the-badge&logo=ibm&logoColor=white)
-![Target](https://img.shields.io/badge/Migrate_To-ML--KEM--768-00C853?style=for-the-badge&logo=letsencrypt&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-994_passing-22C55E?style=for-the-badge&logo=pytest&logoColor=white)
-![Scanner](https://img.shields.io/badge/Scanner-v0.4.0-2196F3?style=for-the-badge)
-![Patterns](https://img.shields.io/badge/Patterns-48-9C27B0?style=for-the-badge)
-![Dashboard](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/B.Tech-Final_Year-E91E63?style=for-the-badge)
-
-<br>
-
-🎓 *Final-year B.Tech CSE project · Hindustan College of Science and Technology, Mathura (AKTU)*
-
-[Overview](#-overview) •
-[Threat](#%EF%B8%8F-the-quantum-threat-at-a-glance) •
-[Pipeline](#-pipeline) •
-[Results](#-results-on-two-real-projects) •
-[Quick Start](#-quick-start) •
-[Honesty](#-what-this-does-and-does-not-show) •
-[Team](#-team)
-
-</div>
+**Live app:** `[RESULT: public URL after the final deploy]`
 
 ---
 
-## 🌟 Overview
+## What it does
 
-Today's public-key cryptography (**RSA, ECC, DSA, Diffie-Hellman**) is safe only because classical computers cannot factor large numbers or solve discrete logarithms fast enough. **Shor's algorithm** on a large quantum computer removes that protection. Symmetric primitives (**AES, SHA**) are hit far less: **Grover's algorithm** only roughly halves their effective strength.
+Public-key cryptography (RSA, ECC, DSA, Diffie-Hellman) is broken by Shor's algorithm on a large quantum computer. Data encrypted today can be recorded now and decrypted later ("harvest now, decrypt later"). Symmetric ciphers and hashes are only weakened by Grover's algorithm. You cannot migrate what you cannot find, so this tool does five things:
 
-> 💡 You cannot migrate what you cannot find. This project is a **four-stage pipeline** that scans code, maps every finding to the quantum algorithm that threatens it, estimates the qubit cost, and produces a **Cryptographic Bill of Materials (CBOM)** with a post-quantum replacement for each component.
+| Step | Question it answers | Main modules |
+|:--|:--|:--|
+| **Detect** | Where does this code use cryptography, for what purpose, with what key size? | `scanner.py`, `ast_detector.py`, `java_detector.py`, `js_detector.py`, `const_resolver.py`, `purpose.py`, `flags.py`, `callgraph.py` |
+| **Map** | Which quantum algorithm threatens each finding? | `quantum_mapper.py` |
+| **Score** | Which findings should be fixed first? | `risk.py` |
+| **Recommend and patch** | What replaces it, and what does the changed code look like? | `recommend.py`, `patcher.py`, `patch_templates_*.py`, `patch_verify.py` |
+| **Report** | Can I hand this to a manager or a compliance tool? | `cbom.py`, `exports.py` |
 
-| | Stage | Question it answers |
-|:-:|:---|:---|
-| 🔍 | **Detect** | Where does this codebase use quantum-vulnerable cryptography? |
-| ⚛️ | **Map** | Which quantum algorithm breaks each primitive, Shor's or Grover's? |
-| 📊 | **Estimate** | How many qubits would an attack need? Is there a classical weakness too? |
-| 🛡️ | **Migrate** | Which post-quantum algorithm should replace it? (target: **ML-KEM-768**) |
+Everything runs in a Streamlit website (`streamlit_app.py`): scan a GitHub URL, a zip, a pasted snippet or the bundled demo repo.
 
-The pipeline is validated on **two real student projects** that use textbook RSA with no padding, and it ends with a working **Shor's algorithm demo** (N = 15 and N = 21) on the Qiskit simulator.
-
----
-
-## ⚛️ The Quantum Threat at a Glance
-
-| Primitive | Broken by | Impact | Severity |
-|:---|:---:|:---|:---:|
-| **RSA** | Shor's | Completely broken | 🔴 Critical |
-| **ECC** (ECDSA, ECDH, EdDSA) | Shor's | Completely broken | 🔴 Critical |
-| **DSA / Diffie-Hellman** | Shor's | Completely broken | 🔴 Critical |
-| **AES** | Grover's | Effective key strength roughly halved | 🟡 Moderate |
-| **SHA-2 / SHA-3** | Grover's | Effective strength roughly halved | 🟡 Moderate |
-| **SHA-1 / MD5** | Classical attacks | Already broken today | ⚫ Legacy |
-
-> 🧠 **Rule of thumb:** AES-128 drops to about 64-bit effective strength, so use AES-256. Public-key cryptography cannot be patched with a bigger key. It must be **replaced** by post-quantum algorithms.
-
----
-
-## 🧭 Pipeline
+## Pipeline
 
 ```mermaid
 flowchart LR
-    A["🔍 Stage 1<br/>Detection<br/>scanner.py"] --> B["⚛️ Stage 2<br/>Quantum Mapping<br/>quantum_mapper.py"]
-    B --> C["📊 Stage 3<br/>Risk & Qubit Cost<br/>qubit_estimator.py"]
-    C --> D["🧾 CBOM<br/>JSON + Markdown"]
-    D --> E["📈 Dashboard<br/>final_dashboard.md"]
-    C --> F["🎬 Stage 4<br/>Shor's Demo<br/>Qiskit"]
-
-    style A fill:#2196F3,stroke:#0D47A1,color:#fff
-    style B fill:#9C27B0,stroke:#4A148C,color:#fff
-    style C fill:#FF9800,stroke:#E65100,color:#fff
-    style D fill:#00BFA5,stroke:#00695C,color:#fff
-    style E fill:#E91E63,stroke:#880E4F,color:#fff
-    style F fill:#4CAF50,stroke:#1B5E20,color:#fff
+    A[Source code<br/>GitHub URL / zip / snippet] --> B[Detect<br/>Python AST + regex<br/>Java JCA, JS crypto]
+    B --> C[Map<br/>Shor / Grover / classical]
+    C --> D[Risk score 0-100<br/>+ Mosca urgency]
+    D --> E[Recommendation<br/>purpose-aware]
+    E --> F[Patch + verify]
+    D --> G[CBOM + exports<br/>CSV, JSON, CycloneDX, PDF]
+    F --> H[Streamlit app]
+    G --> H
 ```
 
-| # | Stage | What it does | Key files |
-|:-:|:---|:---|:---|
-| 1️⃣ | 🔍 **Detection** | Scans source code for crypto usage and extracts key sizes | `src/scanner.py`, `src/extra_patterns.py`, `src/key_size.py`, `src/run_all.py` |
-| 1️⃣ | 🕵️ **Edge cases** | Flags missing padding, indirect usage and weak keys | `src/edge_cases.py`, `src/key_strength_check.py` |
-| 2️⃣ | ⚛️ **Quantum mapping** | Routes each primitive to Shor's or Grover's | `src/quantum_mapper.py` |
-| 3️⃣ | 📊 **Risk & qubit cost** | Shor qubits `q ≈ 2n + 3`, Grover halving, risk report | `notebook/qubit_estimator.py`, `generate_risk_report.py` |
-| 3️⃣ | 🧾 **CBOM** | One entry per component, validated against a JSON schema | `src/cbom.py`, `schemas/cbom.schema.json` |
-| 4️⃣ | 🎬 **Demo** | Shor's order-finding circuit on the Aer simulator | `notebook/shors_demo.py` |
+## Detection
 
----
+| Language | How | Key sizes |
+|:--|:--|:--|
+| Python | AST (import aliases, call arguments) with regex fallback when parsing fails | literals, resolved constants, defaults, simple arithmetic |
+| Java | JCA calls: `KeyPairGenerator`, `Cipher` transformations, `Signature`, `KeyAgreement`, `MessageDigest`, `KeyGenerator` | `initialize(n)`, named curves, `static final` constants, also across files |
+| JavaScript / TypeScript | Node `crypto`, WebCrypto, jsonwebtoken, node-forge | `modulusLength`, named curves, `const` values |
 
-## 🔍 Stage 1: Detection Engine
+Each finding carries `key_size` and `key_size_source` (`literal`, `resolved_constant`, `inferred`, `unknown`). A size that cannot be resolved is shown as unknown, never guessed. Findings also get a `usage_purpose` (encrypt, decrypt, sign, verify, key-agreement, hash, keygen), flags (no padding, PKCS#1 v1.5, ECB, hardcoded key or IV, weak RNG, SHA-1/MD5, small key) and a list of callers when the crypto sits in a wrapper.
 
-A static scanner that reads code line by line and matches **48 signature patterns** across six primitive families.
+## Risk score
 
-<details>
-<summary><b>👉 What it detects</b></summary>
+Every finding gets a score from 0 to 100 (`src/risk.py`). All terms are between 0 and 1:
 
-<br>
-
-| Family | Examples |
-|:---|:---|
-| 🔑 **RSA** | Library keygen (PyCryptodome, `cryptography`, python-rsa, Java, `openssl genrsa`) and **hand-rolled textbook RSA** (`phi = (p-1)*(q-1)`, `pow(m, e, n)`, `mod_inverse`, `65537`) |
-| 🌀 **ECC** | `ec.generate_private_key`, ECDSA, ECDH, X25519, Ed25519, named curves (SECP256R1, P-256) |
-| ✍️ **DSA / DH** | `dsa.generate_private_key`, `dh.generate_parameters`, Java `KeyPairGenerator` |
-| 🔒 **AES** | `AES.new`, AESGCM, Fernet, Java `Cipher`, ECB mode (flagged as classically weak) |
-| #️⃣ **SHA** | `hashlib.sha256`, SHA-3, PyCryptodome, Java `MessageDigest`, plus SHA-1 / MD5 flagged as already broken |
-
-</details>
-
-<details>
-<summary><b>👉 Smart key-size extraction</b></summary>
-
-<br>
-
-- Resolves values held in variables, constants and function defaults (`getPrime(half)` → `half = key_size // 2` → `key_size = 1024`).
-- Separates **per-prime size** from **modulus size** (modulus = 2 × prime size).
-- Reads wrapper calls such as `generate_keypair(bits=128)`.
-- Stays inside the current call, so it never borrows a number from a neighbouring function.
-
-</details>
-
-<details>
-<summary><b>👉 Finding format</b></summary>
-
-<br>
-
-```json
-{
-  "project": "Final-Year-project-part1",
-  "file": "app.py",
-  "line": 239,
-  "primitive": "RSA",
-  "pattern_id": "RSA-WRAPPER-CALL",
-  "confidence": "medium",
-  "key_size": 128,
-  "modulus_bits": 256,
-  "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
-  "snippet": "pub, priv = generate_keypair(bits=128)"
-}
+```
+raw   = 0.40*Q + 0.25*C + 0.15*H + 0.10*E + 0.10*S*max(Q, C)
+score = 100 * raw
 ```
 
-</details>
+| Term | Meaning |
+|:--|:--|
+| **Q** quantum | Algorithm exposure (Shor = 1.0, Grover on AES-128 = 0.4, AES-256 = 0.15) times a log-scaled qubit-cost factor, times 0.85 for signatures |
+| **C** classical weakness | Flags such as no padding, ECB, small key, weak hash, combined as `1 - prod(1 - w)`. Classically broken findings are floored at 70, and keys small enough to break today at 80 |
+| **H** harvest-now-decrypt-later | Mosca: `margin = shelf_life + migration_time - years_to_CRQC`, `H = clamp(0.5 + margin/20)`. Applies to public-key confidentiality only; signatures get 0 |
+| **E** exposure | Path heuristic and number of callers, blended with the exposure you state |
+| **S** sensitivity | Chosen by you in the sidebar |
 
----
+Bands: 80+ Critical, 60+ High, 35+ Medium, below that Low. The assumptions you can change (sensitivity, shelf life, migration time, years until a quantum computer, exposure) are in the website sidebar. "Years until a quantum computer" is an assumption, not a forecast. Raising sensitivity never lowers a score (tested).
 
-## 📈 Results on Two Real Projects
+## Recommendations
 
-The pipeline was run on `Final-Year-project-part1` and `Secure-Video-Steganography`.
+The replacement depends on what the code does with the primitive:
 
-| Metric | Value |
-|:---|:---:|
-| 🔎 Total findings | **31** |
-| 🔑 RSA findings (Shor's) | **30** |
-| #️⃣ SHA findings (Grover's) | **1** |
-| 🧾 CBOM entries | **6** |
-| ⚠️ Entries with a classical key-strength problem | **2** |
-| ❓ Entries with unknown key size | **2** |
-| 🧪 Automated tests | **994** passing |
+| Use | Recommendation |
+|:--|:--|
+| Key exchange or encryption (RSA, ECDH, DH) | ML-KEM-768 (FIPS 203), with AES-256-GCM for the data |
+| Signatures (RSA, ECDSA, DSA) | ML-DSA-65 (FIPS 204). For long-lived or firmware signatures, SLH-DSA (FIPS 205) is offered as an option at recommendation level |
+| AES-128 | AES-256 |
+| SHA-1, MD5 | SHA-256 or SHA3-256 |
 
-**Risk summary** (logical-qubit estimates, no error-correction overhead):
+A signature is never given ML-KEM. When the purpose cannot be determined the finding is treated as confidentiality, the conservative choice for harvest-now-decrypt-later.
 
-| CBOM entry | Modulus size | Logical qubits (2n + 3) | Classical risk | Padding | Recommended |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| CBOM-002 | 8-bit | 19 | 🔴 Practically breakable | None (textbook RSA) | ML-KEM-768 |
-| CBOM-003 | 256-bit | 515 | 🔴 Practically breakable | None (textbook RSA) | ML-KEM-768 |
-| CBOM-005 | 2048-bit | 4099 | 🟢 Meets minimum | None (textbook RSA) | ML-KEM-768 |
-| CBOM-001, CBOM-004 | unknown | - | unknown | None (textbook RSA) | ML-KEM-768 |
+## Patches
 
-> The 8-bit, 256-bit and 2048-bit sizes come from confirmed manual review (`data/manual_facts.json`, see `docs/size_decisions.md`). Findings without a visible key size are listed as unknown instead of guessed.
+Patches are made on text only and never applied to your repository. Templates exist for Python, Java and JavaScript.
 
-> 📄 Full details: [`docs/final_dashboard.md`](docs/final_dashboard.md) · [`docs/cbom.md`](docs/cbom.md) · [`docs/risk_report.md`](docs/risk_report.md) · [`docs/final_report.md`](docs/final_report.md)
+| Language | Library used in the patch | Verification |
+|:--|:--|:--|
+| Python | `kyber-py`, `dilithium-py`, PyCryptodome / `cryptography` | **Executed**: the round trip runs in a subprocess (encrypt then decrypt matches, a signature verifies and a changed message does not, both KEM sides derive the same secret) |
+| Java | BouncyCastle PQC | **Syntax-verified** with `javac`; executed only if a JDK with BouncyCastle is installed |
+| JavaScript | `@noble/post-quantum` | **Syntax-verified** with `node --check`; executed only if the package is installed |
 
----
+`kyber-py` and `dilithium-py` are educational pure-Python implementations, chosen because they install anywhere and can be executed in a test. **For production use a vetted library: liboqs, OpenSSL 3.5+ or BouncyCastle.** Verification shows the template is internally consistent. It does not prove your application still works: run your own tests.
 
-## 🚀 Quick Start
+Patch benchmark (`python src/patch_verify.py --json outputs/patch_benchmark.json`): `[RESULT: pass rate, N cases, target 90%]`.
 
-**Requirements:** Python 3.10+. Stages 1 to 3 use only the standard library. The Shor's demo needs Qiskit and the Aer simulator.
+## Exports
+
+CSV (ranked findings and CBOM), JSON (CBOM, validated against `schemas/cbom.schema.json`), CycloneDX 1.6 CBOM, and a PDF manager report with a summary, the top ten risks and a phased roadmap.
+
+## Website and safety
+
+Pages: Scan, Findings, CBOM, Risk Roadmap, Migration Patches, Shor's Demo and Qubit Calculator, About and Limits.
+
+- Uploaded code is only read as text and never executed.
+- Zips are checked for zip-slip, absolute paths, symlinks and zip bombs. Limits: 50 MB download, 20,000 files, 200 MB unzipped, files over 1 MB skipped.
+- One scan stops after 60 seconds and returns partial results with a clear message.
+- GitHub repositories must be public `github.com` URLs.
+- **Optional AI second opinion (off by default):** for medium and low confidence findings, a Claude model is asked whether the line is really cryptography. It is zero-shot prompting, not a fine-tuned model. The flagged line and its context are sent to the Claude API after secrets are cut out, so use it only for code you may share. The answer is advisory and never changes a finding, score or patch. Needs `ANTHROPIC_API_KEY` in Streamlit secrets or the environment.
+
+## Quick start
+
+Requires Python 3.10+ (Python 3.12 is recommended for deployment). Node.js and a JDK are optional and only used to check JavaScript and Java patches.
 
 ```bash
-# 1. Clone with the two target repositories (git submodules)
 git clone --recurse-submodules https://github.com/VaibhavGautam01/PQC-Migration-System.git
 cd PQC-Migration-System
-
-# 2. Create an environment and install dependencies
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux / macOS
-pip install -r requirements-dev.txt     # app + test tools; the website itself needs only requirements.txt
+venv\Scripts\activate            # Windows
+# source venv/bin/activate       # Linux / macOS
+pip install -r requirements-dev.txt     # app + test tools; the website alone needs requirements.txt
 
-# 3. Run the whole pipeline: scan -> map -> estimate -> report -> tests
-python run_pipeline.py
+streamlit run streamlit_app.py          # the website
+python -m pytest -q                     # all tests
+python run_pipeline.py                  # the original two-project pipeline (needs the submodules)
 ```
 
-If the target folders are empty, run `git submodule update --init`.
-
-<details>
-<summary><b>👉 Run each stage on its own</b></summary>
-
-<br>
+Scan from the command line:
 
 ```bash
-# Map findings to quantum algorithms and write the mapping report
-python src/quantum_mapper.py outputs/findings.json outputs/mapped_findings.json docs/mapping_report.md --overrides data/manual_facts.json
-
-# Build the CBOM (JSON + Markdown) and check that the outputs agree
-python src/cbom.py outputs/findings.json --facts data/manual_facts.json --json docs/cbom.json --md docs/cbom.md --check
-
-# Build the final dashboard
-python src/build_dashboard.py outputs/findings.json --facts data/manual_facts.json --demo data/demo_results.json --out docs/final_dashboard.md
-
-# Run all tests
-python run_tests.py
-python -m pytest -q
+python src/scanner.py path/to/repo --out findings.json
 ```
 
-</details>
-
-<details>
-<summary><b>👉 Shor's algorithm demo</b></summary>
-
-<br>
+Shor's demo (simulator, toy sizes):
 
 ```bash
 python notebook/shors_demo.py --case 15      # 15 = 3 x 5
 python notebook/shors_demo.py --case 21      # 21 = 3 x 7
-python notebook/shors_demo.py --pause        # step by step, for live presentation
 ```
 
-Shor's algorithm is probabilistic. Not every shot finds the factors, and that is normal.
-
-</details>
-
 <details>
-<summary><b>👉 Interactive dashboard</b></summary>
-
-<br>
-
-```bash
- streamlit run src/live_dashboard.py
-```
-
-</details>
-
-<details>
-<summary><b>👉 Website (scan any repo)</b></summary>
-
-<br>
-
-Upload a zip, point at a local folder, or click "Try demo files". Uploaded code is only read, never run.
-Zips are checked for zip-slip, symlinks, zip bombs and size limits (50 MB zip, 20k files, 200 MB unzipped).
-
-Pages: Scan, Findings, CBOM, Risk Roadmap, Migration Patches, Shor's Demo & Qubit Calculator, About & Limits.
-
-```bash
- streamlit run streamlit_app.py
-```
-
-</details>
-
-<details>
-<summary><b>👉 Deploy on Streamlit Community Cloud</b></summary>
-
-<br>
+<summary>Deploy on Streamlit Community Cloud</summary>
 
 1. Push the repo to GitHub.
-2. Open <https://share.streamlit.io> → **New app** → pick the repo, branch `main`, main file **`streamlit_app.py`**.
-3. Under *Advanced settings* choose **Python 3.12**.
-4. Deploy. The first build installs `requirements.txt` (Qiskit makes it a few minutes). Free apps go to sleep when idle, so the first visit afterwards is a cold start.
+2. Open <https://share.streamlit.io>, choose **New app**, the repo, branch `main`, main file `streamlit_app.py`.
+3. Under *Advanced settings* choose Python 3.12.
+4. Deploy. The first build installs `requirements.txt` (Qiskit makes it take a few minutes). Free apps sleep when idle, so the first visit afterwards is a cold start. The Shor's page falls back to `data/demo_results.json` if Qiskit is unavailable.
 
-The app needs no secrets and no submodules: the "Try demo repo" button scans the bundled `demo/sample_repo`.
-Run it locally the same way with `streamlit run streamlit_app.py`.
-
+The app needs no secrets (only the optional AI second opinion does) and no submodules: "Try demo repo" scans the bundled `demo/sample_repo`.
 </details>
 
----
+## Evaluation
 
-## 📏 Evaluation corpus (Day 29)
-
-`data/corpus.json` lists 20 repos (8 Python, 6 Java, 6 JavaScript, one above 500k LOC). Run these in order:
+The proposal sets targets: 20+ repos in 3 languages, over 90% precision against ground truth, and over 90% patch functional correctness. They are measured with `evaluate.py` on a corpus pinned to commit SHAs (`data/corpus.json`). Precision comes from findings labelled by people who did not write the patterns, and recall from repos annotated by hand.
 
 ```bash
-python evaluate.py check     # corpus rules
-python evaluate.py pin       # fill commit SHAs (git + internet), commit the updated corpus.json
-python evaluate.py fetch     # shallow clones into data/corpus/ (git-ignored)
-python evaluate.py run       # scan all -> docs/evaluation.md, outputs/evaluation.json
-python evaluate.py web       # the web_flow repos again through the website's GitHub URL flow
-python evaluate.py sample    # labelling sheets -> data/labels/ (give them to the two other members)
-python evaluate.py score     # Day 30: precision and recall from the filled sheets -> docs/metrics.md
+python evaluate.py check      # corpus rules
+python evaluate.py pin        # fill commit SHAs (git + internet), then commit corpus.json
+python evaluate.py fetch      # shallow clones into data/corpus/ (git-ignored)
+python evaluate.py run        # scan everything -> docs/evaluation.md
+python evaluate.py classify   # size_class from measured LOC
+python evaluate.py web        # the web_flow repos through the website's GitHub flow
+python evaluate.py sample     # labelling sheets -> data/labels/
+python evaluate.py score      # precision and recall from the filled sheets -> docs/metrics.md
 ```
 
-Precision is measured on 30 findings per language labelled by people who did not write the patterns; recall on
-2 hand-annotated repos per language. The sheets and `data/labels/LABELLING_GUIDE.md` explain the rules. Numbers are
-reported with 95% intervals and exactly as measured.
+| Measure | Result | Target |
+|:--|:--|:--|
+| Repos scanned (Python / Java / JS) | `[RESULT: n / n / n]` | 20+ in 3 languages |
+| Precision, all languages (95% interval) | `[RESULT: x% (lo-hi)]` | over 90% |
+| Precision per language (Python / Java / JS) | `[RESULT: x% / x% / x%]` | over 90% |
+| Recall on hand-annotated repos | `[RESULT: x%]` | not promised in the proposal |
+| Patch functional correctness (Python, executed) | `[RESULT: x% of N]` | over 90% |
+| AI second opinion: precision before and after | `[RESULT: x% to y%]` | report as measured |
 
-## 🧱 Project Structure
+The scan table (repo, language, LOC, scan time, findings) is in [`docs/evaluation.md`](docs/evaluation.md) and the full write-up in [`docs/final_report.md`](docs/final_report.md). With about 30 labels per language the intervals are wide, and that is stated next to every number.
+
+## Limits
+
+- Detection is pattern and syntax based. Obfuscated, generated or dynamically loaded cryptography is missed. **An algorithm chosen at run time (a variable passed to `getInstance`, or a name stored in a constructor or enum) is not guessed**, so JWT-style libraries that select the algorithm dynamically can produce few or no findings. Libraries that implement their own cipher without calling a crypto API are not detected either.
+- A key size that cannot be resolved from the code is reported as unknown.
+- Shor's demo runs on a simulator at toy sizes (N = 15, 21). It does not break real keys.
+- Qubit counts are logical qubits (2n + 3). Physical qubits after error correction are far higher.
+- ECC and DH/DSA qubit formulas are estimates (see `src/risk.py`); verify them before quoting.
+- Java and JavaScript patches are syntax-verified, not executed, unless the optional tools are installed.
+- The patch libraries for Python are educational, not production grade.
+- Scans larger than about 150,000 lines of code can hit the 60-second limit and return partial results.
+- The risk score ranks findings under assumptions you can change. It is a prioritisation aid, not a measurement of exploitability.
+
+## Project layout
 
 ```text
-PQC-Migration-System/
-├── src/
-│   ├── scanner.py              # Stage 1: core scanner and CLI
-│   ├── extra_patterns.py       # ECC, DSA, DH, AES, SHA patterns
-│   ├── key_size.py             # key-size and modulus extraction
-│   ├── edge_cases.py           # padding and indirect-usage checks
-│   ├── key_strength_check.py   # classical weak-key check (< 2048-bit)
-│   ├── quantum_mapper.py       # Stage 2: primitive -> Shor / Grover
-│   ├── cbom.py                 # CBOM builder, validator, Markdown renderer
-│   ├── build_dashboard.py      # final dashboard generator
-│   ├── live_dashboard.py       # Streamlit dashboard (live)
-│   └── run_all.py              # merges both scans into findings.json
-├── notebook/
-│   ├── qubit_estimator.py      # Stage 3: Shor q = 2n + 3, Grover halving
-│   └── shors_demo.py           # Stage 4: Shor's demo (N = 15, 21)
-├── schemas/cbom.schema.json    # JSON Schema for the CBOM
-├── tests/                      # unit tests and scanner fixtures
-├── data/                       # manual facts, demo results template, targets
-├── docs/                       # reports, CBOM, dashboard, weekly summaries
-├── outputs/findings.json       # Stage 1 output, input for Stages 2 and 3
-├── generate_risk_report.py     # builds docs/risk_report.md
-├── run_pipeline.py             # whole pipeline in one command
-├── run_tests.py                # all tests in one command
-└── requirements.txt
+streamlit_app.py            website entry point
+evaluate.py                 corpus evaluation and independent metrics
+src/
+  scanner.py                scan(), detector registry, CLI
+  ast_detector.py           Python AST detector       const_resolver.py   constant propagation
+  java_detector.py          Java detector             js_detector.py      JavaScript / TypeScript detector
+  key_size.py               key size extraction       purpose.py          usage_purpose tagging
+  flags.py                  edge-case flags           callgraph.py        wrapper callers
+  quantum_mapper.py         Shor / Grover mapping     recommend.py        purpose-aware recommendation
+  risk.py                   composite risk score      cbom.py             CBOM + schema validation
+  patcher.py, patch_*.py    patch generation, templates, verification, benchmark
+  ingest.py                 safe zip / GitHub ingestion
+  scan_service.py           scan orchestration        exports.py          CSV, CycloneDX, PDF
+  llm_triage.py             optional AI second opinion
+  pqcweb/                   Streamlit pages
+notebook/                   Shor's demo, qubit estimator, migration demo
+schemas/                    CBOM JSON schema
+tests/                      unit, fixture, acceptance tests (tests/lang_fixtures/)
+data/                       corpus.json, labelling sheets, demo results
+demo/sample_repo/           bundled Python + Java + JavaScript demo
+docs/                       reports
 ```
 
----
-
-## 🧭 What This Does and Does Not Show
-
-Being clear about limits is part of the work.
-
-| ✅ Shows | ⚠️ Does not show |
-|:---|:---|
-| A repeatable way to find quantum-vulnerable crypto in code and rank it | That RSA-1024 or RSA-2048 can be broken today |
-| Shor's algorithm working on a **simulator at toy sizes** (N = 15, 21) | Real quantum hardware results |
-| Logical-qubit estimates from the 2n + 3 circuit | Physical-qubit counts. These are far larger once error correction is included. |
-| Padding and small-key problems reported **separately** from the quantum score | That textbook RSA is dangerous because of Shor's. It is dangerous because it is deterministic. |
-| Grover's as a quadratic speed-up | A full break of AES or SHA |
-
-- The scanner is **pattern-based** (rule-based). It can miss crypto that is loaded dynamically or obfuscated.
-- Key sizes the scanner cannot see come from manual review (`data/manual_facts.json`). Unverified sizes are labelled as such.
-- Only two target projects were analysed, so results illustrate the method and do not support statistical claims.
-- Recommendations are at algorithm level. No migration was performed on the target code.
-
----
-
-## 🛣️ Future Work
-
-- [ ] Prototype a hybrid migration (ML-KEM-768 key establishment with AES-256-GCM) on one target project
-- [ ] Support more languages and libraries, and run the scanner in CI
-- [ ] Export the CBOM in a standard format such as CycloneDX
-- [ ] Replace logical-qubit estimates with full resource estimates including error correction
-
----
-
-## 👥 Team
-
-<div align="center">
+## Team
 
 | Member | Role |
-|:---|:---|
-| 🧑‍💻 **Tarun Saxena** | Detection Engine Lead and Repository Owner |
-| 🕵️ **Vaibhav Gautam** | Edge-Case and Vulnerability Detection |
-| 🧾 **Uday Pratap Singh** | Migration Advisor and Reporting |
-| ⚛️ **Yatharth Raghuvanshi** | Risk Scoring and ML (qubit estimates, Shor's demo) |
+|:--|:--|
+| Tarun Saxena | Detection engine lead, repository owner |
+| Vaibhav Gautam | Edge-case and vulnerability detection |
+| Uday Pratap Singh | Migration advisor and reporting |
+| Yatharth Raghuvanshi | Risk scoring and ML (qubit estimates, Shor's demo) |
 
-</div>
-
----
-
-## 📚 References
+## References
 
 - Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. *SIAM J. Comput.* 26(5).
 - Grover, L. K. (1996). A fast quantum mechanical algorithm for database search. *STOC*.
 - Beauregard, S. (2003). Circuit for Shor's algorithm using 2n+3 qubits. *Quantum Information & Computation* 3(2).
 - Gidney, C. and Ekera, M. (2021). How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits. *Quantum* 5, 433.
-- NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA), 2024.
-
-<div align="center">
-
-<br>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00C9A7,50:2575FC,100:6A11CB&height=120&section=footer" alt="footer" width="100%"/>
-
-**⭐ If this project helped you, consider starring the repo.**
-
-</div>
+- Mosca, M. (2018). Cybersecurity in an era with quantum computers: will we be ready? *IEEE Security & Privacy* 16(5).
+- NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), 2024.
+- CycloneDX 1.6 specification (Cryptography Bill of Materials).

@@ -1,173 +1,215 @@
-# Final Report: Stage 1 (Detection) and Stage 2 (Quantum Mapping)
+# Final Report: PQC Migration Advisor
 
-**Project:** AI-Powered PQC Migration Advisor, Quantum-Vulnerability Testing Pipeline
+**Project:** AI-Powered PQC Migration Advisor
 **Institution:** Hindustan College of Science and Technology, Mathura (AKTU)
 **Team:** Tarun Saxena, Vaibhav Gautam, Uday Pratap Singh, Yatharth Raghuvanshi
 
-This report covers Stages 1 and 2 of the pipeline. Stage 3 (risk scoring, qubit cost) is summarised in section 5 and detailed in `risk_report.md`.
+> Status of this draft: every number in sections 1 to 9 describes what was built. Sections marked `[RESULT: ...]` are filled from `docs/metrics.md`, `docs/evaluation.md` and `outputs/patch_benchmark.json` after the labelled sheets come back. Nothing marked `[RESULT]` has been measured yet. Search the file for `[RESULT` before submitting: there must be none left.
 
-## 1. Overview
+## 1. Summary
 
-Public-key cryptography (RSA, ECC, DSA, Diffie-Hellman) is broken by Shor's algorithm on a large quantum computer. Symmetric primitives (AES, SHA) are only weakened by Grover's algorithm. The pipeline finds such cryptography in source code, maps each finding to the quantum algorithm that threatens it, estimates the qubit cost, and recommends a post-quantum replacement (ML-KEM).
+The project is a pipeline and website that scans source code in Python, Java and JavaScript/TypeScript for cryptography that a quantum computer breaks or weakens, ranks each finding by a composite risk score, recommends a post-quantum replacement that matches what the code does with the primitive, generates a patch, and exports the result as a Cryptography Bill of Materials (CBOM) and a manager report.
 
-| Stage | Purpose | Main files |
-|---|---|---|
-| 1. Detection | Find crypto in source code and read its key size | `scanner.py`, `extra_patterns.py`, `key_size.py`, `run_all.py`, `edge_cases.py` |
-| 2. Quantum mapping | Map each primitive to Shor or Grover | `quantum_mapper.py` |
-| 3. Risk and qubit cost | Qubit estimate, padding flags, risk report | `risk_report.md` and the estimator in `notebook/` |
+The earlier stages of the work (regex detector on two student projects, quantum mapping, qubit estimates, the first CBOM and the Shor's demo) are described in `docs/stage1_2_report.md` and are the base this report builds on. This report covers the finished system.
 
-## 2. Stage 1: Detection engine
+Headline results:
 
-### 2.1 Scanner
+- Scanner on a pinned corpus of `[RESULT: n]` repositories (`[RESULT: n]` Python, `[RESULT: n]` Java, `[RESULT: n]` JavaScript), see section 10.
+- Precision `[RESULT: x% (95% interval lo-hi)]` and recall `[RESULT: x%]` measured from labels made by people who did not write the detection patterns.
+- Patch functional correctness `[RESULT: x% of N snippets]` against a target of 90%.
+- Test suite: 1521 tests passed and 2 skipped on the author's machine (Python 3.14, Windows). A CI workflow runs the tests on `ubuntu-latest`.
 
-A static, regex-based scanner walks a codebase line by line and records every match.
+## 2. Problem and scope
 
-- **47 detection patterns** across six families: RSA, ECC, DSA, DH, AES, SHA.
-- RSA covers library key generation (PyCryptodome, `cryptography`, python-rsa, Java, `openssl genrsa`) and **hand-written textbook RSA**: `phi = (p-1)*(q-1)`, `pow(m, e, n)`, modular-inverse helpers, `65537`, and prime selection with `randprime`, `nextprime` or `isprime`.
-- Each pattern has a confidence level (high, medium, low). Generic helpers such as `isprime()` are low confidence because they can also appear in non-crypto code.
-- Patterns live in `scanner.py` (RSA) and `extra_patterns.py` (ECC, DSA, DH, AES, SHA, keypair wrapper calls).
+Shor's algorithm on a large quantum computer breaks RSA, ECC, DSA and Diffie-Hellman. Data captured today can be decrypted later (harvest now, decrypt later, HNDL). Grover's algorithm gives only a quadratic speed-up against AES and hashes. Organisations first need an inventory of where such cryptography is used, then a priority order, then a replacement plan.
 
-### 2.2 Key-size extraction (`key_size.py`)
+In scope: static detection in three languages, risk ranking, purpose-aware recommendation, patch generation with verification, CBOM and report export, a public website. Out of scope: running or testing the scanned application, key and certificate management, protocol-level migration (TLS, SSH), hardware.
 
-The key size decides the qubit cost, so it is extracted carefully:
+## 3. Architecture
 
-- Reads literals (`RSA.generate(2048)`), keyword arguments (`key_size=4096`) and **variables resolved inside the same file** (`getPrime(half)` resolves through `half = key_size // 2` to a default value).
-- Separates the **per-prime size** from the **modulus size** (modulus = 2 x prime size).
-- Reads only the current call, so it never borrows a number from a neighbouring function (an early bug: `randprime(low, high)` once picked up `bits=256` from the next function).
-- Rejects numbers that cannot be key sizes, such as the exponent 65537.
+```mermaid
+flowchart LR
+    A[GitHub URL / zip / snippet] --> B[ingest.py<br/>safe extract]
+    B --> C[scanner.py<br/>detector registry]
+    C --> D[quantum_mapper.py]
+    D --> E[risk.py]
+    E --> F[recommend.py]
+    F --> G[patcher.py<br/>patch_verify.py]
+    E --> H[cbom.py / exports.py]
+    G --> I[Streamlit pages]
+    H --> I
+```
 
-### 2.3 Combined output: `findings.json` (schema 1.1)
+`scan(path, options)` returns a `ScanResult` with `findings`, `files_scanned`, `files_skipped`, `errors`, `seconds` and `timed_out`. Detectors are registered per file extension. Every finding has the same fields: project, file, line, language, primitive, pattern_id, usage_purpose, confidence, key_size, key_size_source, snippet and flags.
 
-`run_all.py` scans both target projects and writes one file. Each finding records: project, file, line, primitive, pattern_id, confidence, key_size, modulus_bits, size_basis, snippet, **is_default**. Each project also stores the **git commit hash** of the scanned code, so the scan is reproducible.
+## 4. Detection
 
-`is_default` is true when a key size comes only from a function default value (for example `def generate_keypair(bits=256)`), not from a size that is really used.
+**Python.** An AST detector resolves import aliases (`from Crypto.PublicKey import RSA as R`) and reads call arguments, positional and keyword. If a file does not parse (Python 2, syntax error) the regex detector is used instead. Constant propagation turns `bits = 2048; RSA.generate(bits)` into a known size, and hand-rolled RSA (`getPrime(bits)`) is recognised.
 
-### 2.4 Validation
+**Java.** JCA calls: `KeyPairGenerator`, `Cipher.getInstance` with transformation parsing (`RSA/ECB/NoPadding`), `Signature`, `KeyAgreement`, `MessageDigest`, `KeyGenerator`, `SecretKeySpec`. Key sizes come from `initialize(n)`, `ECGenParameterSpec` curve names and `static final` constants, including constants defined in another file.
 
-| Check | Method | Result |
-|---|---|---|
-| Line check | Every finding compared with the real source line (`crosscheck.py`) | 26 of 26 findings match |
-| Miss hunt | 166 crypto-looking lines without a finding triaged by hand | 109 comments, docstrings or UI text; 36 other code; 21 candidates read manually |
-| Real gap found | `isprime()` prime selection in `r_channel_stego.py` | Fixed with pattern `RSA-MANUAL-PRIME-ISPRIME` |
-| Not bugs | `GCD(e, phi)` and `phi % e` loops | Public-exponent helpers with no size or algorithm information |
-| Tests | `run_tests.py` and the files in `tests/` | 372 tests, all pass |
+**JavaScript / TypeScript.** Node `crypto` (`generateKeyPairSync`, `createDiffieHellman`, `createSign`, `publicEncrypt`, `createCipheriv`, `createHash`), WebCrypto `subtle.generateKey`, `jsonwebtoken` (RS256, ES256) and node-forge, including multi-line option objects. Minified and bundled files are skipped.
 
-## 3. Stage 1 results on the target projects
+**All languages.** Each finding gets a purpose (encrypt, decrypt, sign, verify, key-agreement, hash, keygen) and flags for missing padding, PKCS#1 v1.5, ECB, hardcoded key or IV, weak RNG, SHA-1/MD5 and small keys. Wrapper functions are followed across files, and the number of callers feeds the exposure term of the risk score. `key_size_source` records whether a size is a literal, a resolved constant, inferred, or unknown. Unknown sizes are shown as unknown.
 
-Scanner output (`findings.json`): **26 findings**, RSA 25 and SHA 1.
+Files over 1 MB and the directories `.git`, `node_modules`, `venv`, `build` and `dist` are skipped. One scan stops after 60 seconds and returns what it found with a message saying the result is partial.
 
-| Project | Findings | Primitives | Key observation |
-|---|---|---|---|
-| Secure-Video-Steganography | 9 | RSA 8, SHA 1 | Textbook RSA; size chosen in the UI (1024, 2048, 3072; default 2048); SHA-256 used for frame selection |
-| Final-Year-project-part1 | 17 | RSA 17 | Textbook RSA; real use is `generate_keypair(bits=128)`, a 256-bit modulus; one module uses n < 256 |
+## 5. Risk score
 
-### Key sizes found
+The score is `100 * (0.40*Q + 0.25*C + 0.15*H + 0.10*E + 0.10*S*max(Q, C))` with every term between 0 and 1.
 
-| Project | Location | Modulus (bits) | Status |
-|---|---|---|---|
-| Part1 | `app.py:239, 385`, `main.py:101` | 256 | Really used, breakable by an ordinary computer today |
-| Part1 | `rsa_utils.py:27, 28, 30` | 512 | **Default value only** (`is_default`); callers pass `bits=128` |
-| Steganography | `rsa_crypto.py:48, 49` | 1024 | **Default value only**; the UI default is 2048 |
-| Part1 | `r_channel_stego.py` | n < 256 (about 8 bits) | Manual note, the scanner cannot read it |
+| Term | What it measures | How |
+|:--|:--|:--|
+| Q | Quantum exposure | Shor primitives 1.0; Grover on AES-128 0.4, AES-256 0.15; times a log-scaled qubit-cost factor; signatures weighted 0.85 |
+| C | Classical weakness | Flag weights combined as 1 - product(1 - w); a classically weak finding is floored at 70; keys small enough to break today (RSA/DH/DSA under 512 bits, ECC under 160) at 80 |
+| H | HNDL urgency | Mosca's inequality: margin = shelf life + migration time - years until a cryptographically relevant quantum computer; H = clamp(0.5 + margin/20). Public-key confidentiality only. Signatures get 0 |
+| E | Exposure | 0.7 path heuristic + 0.3 callers; blended 50/50 with the exposure the user states |
+| S | Data sensitivity | Chosen by the user |
 
-**Note:** `risk_report.md` marks these rows in a Basis column (`default only` or `in use`). The 512-bit and 1024-bit rows are defaults, so their figures (1027 and 2051 qubits) describe unused defaults, not the sizes in actual use.
+Bands: 80+ Critical, 60+ High, 35+ Medium, otherwise Low. Qubit counts are logical: 2n+3 for RSA, 9n + 2*ceil(log2 n) + 10 for ECC (Roetteler et al.), the RSA formula as a proxy for DH and DSA. When the key size is unknown a typical size is assumed and the finding says so.
 
-### Two kinds of risk
+Design choices worth defending: confidentiality is weighted above signatures because HNDL applies only to confidentiality; an old signature cannot be harvested and forged later. The weights are judgement, not fitted to data. The unit tests check monotonicity (raising data sensitivity never lowers a score) and the acceptance test repeats that check end to end. The "years until a quantum computer" input is an assumption the user can change, not a forecast.
 
-- **Quantum risk:** every RSA key here falls to Shor's algorithm, whatever its size.
-- **Classical risk:** a 256-bit modulus can be factored on an ordinary computer today, without any quantum computer.
+## 6. Recommendation
 
-## 4. Stage 2: Quantum mapping
+| Use found in the code | Recommendation |
+|:--|:--|
+| Key exchange or encryption with RSA, ECDH, DH | ML-KEM-768 (FIPS 203) with AES-256-GCM for the data |
+| Signature with RSA, ECDSA, DSA | ML-DSA-65 (FIPS 204); SLH-DSA (FIPS 205) offered for long-lived or firmware signatures |
+| AES-128 | AES-256 |
+| SHA-1, MD5 | SHA-256 or SHA3-256 |
 
-`quantum_mapper.py` maps each primitive to the algorithm that threatens it. This is a theoretical mapping: it says which attack applies, not that the attack is practical today.
+ML-KEM cannot replace a signature, so a finding whose purpose is sign or verify is never recommended ML-KEM (checked in the acceptance test). If the purpose is unknown the finding is treated as confidentiality, which is the safer assumption. The CBOM records `replaces_purpose` for each recommendation. SLH-DSA is a recommendation only: no SLH-DSA patch template exists.
 
-| Primitive | Quantum algorithm | Impact | PQC replacement |
-|---|---|---|---|
-| RSA | Shor's | Broken | ML-KEM (encryption, key exchange), ML-DSA (signatures) |
-| ECC | Shor's | Broken | ML-KEM (ECDH), ML-DSA (ECDSA, EdDSA) |
-| DSA | Shor's | Broken | ML-DSA |
-| DH | Shor's | Broken | ML-KEM |
-| AES | Grover's | Weakened | Keep AES, use 256-bit keys |
-| SHA | Grover's | Weakened | Keep SHA-2 or SHA-3 with 256-bit or larger output |
+## 7. Patch generation and verification
 
-**Applied to our findings:** RSA (25 findings) maps to Shor's and is broken. SHA-256 (1 finding) maps to Grover's and keeps about 128 bits of security.
+A patch is a record with the before and after text, the dependencies to add, notes and a verification status. Patches are computed from text only and never applied to the scanned repository. A patch is made only where the code has a shape a template understands; everything else gets the recommendation and the reason no patch was made.
 
-**Status:** the final mapping report is built from the real `findings.json` (26 findings, 2 projects) and saved as `mapping_report.md`. `mapping_report_draft.md` is kept only as the early dummy-data draft.
+| Language | Replacement code uses | Status after verification |
+|:--|:--|:--|
+| Python | `kyber-py` (ML-KEM-768) with AES-256-GCM, `dilithium-py` (ML-DSA), AES-256, SHA-256 | Executed: round trip run in a subprocess with a timeout |
+| Java | BouncyCastle PQC (ML-KEM-768 + AES-256-GCM, ML-DSA), with the Maven/Gradle dependency line | Syntax-verified with `javac` (executed when a JDK with BouncyCastle is present) |
+| JavaScript | `@noble/post-quantum` (ML-KEM-768, ML-DSA-65) with `createCipheriv` AES-256-GCM | Syntax-verified with `node --check` (executed when the package is present) |
 
-## 5. Stage 3 summary (details in `risk_report.md`)
+"Executed" means the template's own check passed: encrypt then decrypt returns the same data, a signature verifies and a tampered message does not, and both sides of the KEM derive the same secret. "Syntax-verified" means the new code parses. Neither proves that the scanned application still works.
 
-Shor's algorithm needs about 2n + 3 logical qubits for an n-bit modulus:
+**Library choice versus the proposal.** The proposal named liboqs/OQS for the generated code. The Python templates use `kyber-py` and `dilithium-py` instead, and Java uses BouncyCastle, because they install with `pip` or Maven, run on any platform and can be executed in an automated test. `kyber-py` and `dilithium-py` are educational pure-Python implementations. Production code should use liboqs, OpenSSL 3.5 or newer, or BouncyCastle, and every patch note says so.
 
-| Modulus (bits) | Logical qubits | Source |
-|---|---|---|
-| 256 | 515 | Part1, real use |
-| 512 | 1027 | Part1, default value |
-| 1024 | 2051 | Steganography, default value |
+**Benchmark.** `python src/patch_verify.py` runs the equivalence harness over a benchmark of before/after snippets and prints the pass rate against the 90% target. Result: `[RESULT: passed / ran, pass rate, skipped, which cases failed]`.
 
-All counts are **logical** qubits. A real attack would need far more physical qubits for error correction.
+## 8. CBOM and exports
 
-Padding and indirect usage (edge-case module): 2 no-padding flags in each project (textbook RSA without OAEP or PKCS1), and 6 (Part1) and 4 (Steganography) indirect-usage flags, where crypto is defined in one file and called from another.
+The CBOM has one entry per distinct cryptographic component, validated against `schemas/cbom.schema.json`. Exports: CSV (ranked findings, CBOM), JSON (CBOM), CycloneDX 1.6 CBOM, and a PDF report with a summary, the ten highest risks and a phased roadmap: classically broken now, then public-key confidentiality in 0 to 6 months, signatures in 6 to 12 months, symmetric and hashes later. The PDF test reads the file back and checks that the findings appear in the text.
 
-## 6. Limitations
+## 9. Web application
 
-- Detection is static and regex-based: it can miss dynamically built code and can over-match comments and strings (low-confidence findings are labelled).
-- Key sizes chosen at runtime (UI input, config files) are reported as unknown.
-- `bits=N` is the per-prime size: `generate_prime(bits)` in `rsa_utils.py` returns a prime of exactly that many bits, so `bits=128` gives a modulus of 255 to 256 bits.
-- ECC, DSA, DH and AES patterns were verified on test fixtures only, because the target projects contain just RSA and SHA.
+Pages: Scan, Findings (filters, risk sort, detail with five lines of context and the reason for the flag), CBOM, Risk Roadmap (sidebar for sensitivity, shelf life, migration time, years to a quantum computer and exposure, with a Mosca chart), Migration Patches (diff viewer, verified badge, download), Shor's Demo and Qubit Calculator, About and Limits.
 
-## 7. Status of remaining items
+Ingestion accepts a public GitHub URL (`owner/repo`, optionally `/tree/branch`), a zip, a pasted snippet, or the bundled demo repo. Limits: 50 MB download, 20,000 files, 200 MB unzipped, 60 seconds per scan. Archives are rejected for path traversal, absolute paths, symlinks and compression ratios typical of zip bombs. Uploaded code is only read, never executed. The Shor's demo uses Qiskit, loaded lazily, and falls back to saved results if Qiskit is missing.
 
-Done since the first draft of this report:
+**Optional AI second opinion.** For findings with medium or low confidence, a Claude model can be asked whether the flagged line is really cryptography. It is off by default, uses zero-shot prompting (nothing is fine-tuned or trained), sends the line and its context after cutting out secrets, caches answers by content hash, and is labelled advisory. It never changes a finding, score, recommendation or patch. Measured effect: `[RESULT: precision before and after on the labelled set, findings it would wrongly have hidden; if it does not help, say so]`.
 
-- Risk report marks default-value sizes in a Basis column.
-- CBOM merged (`docs/cbom.json`, `docs/cbom.md`, `src/cbom.py`).
-- Classical key-strength check merged (`src/key_strength_check.py`).
-- Final mapping report built from the real findings (`docs/mapping_report.md`, 26 findings).
+**Deployment.** Streamlit Community Cloud, Python 3.12. Live URL: `[RESULT: URL]`. Cold start time: `[RESULT: seconds]`.
 
-Still open:
+## 10. Evaluation
 
-- Two manual size overrides in `data/manual_facts.json` are marked `confirmed: false` and are not applied to the mapping report until the team confirms them.
+Method. The corpus lives in `data/corpus.json` with each repository pinned to a commit SHA, so the numbers can be reproduced. Precision is measured on 30 findings per language sampled across the repos (round robin, fixed seed, so one noisy repo cannot fill the sample) and labelled by people who did not write the patterns. Recall is measured on two hand-annotated repos per language, using a keyword hint list that is independent of the scanner's patterns; an annotated usage counts as found when the scanner reports a finding in the same file within two lines. Intervals are 95% Wilson intervals.
 
-## Appendix A: Edge-case findings (Vaibhav)
+### 10.1 Corpus and scan results (preliminary)
 
-Both target projects, pinned at final-year-part1 bb6d944 and steganography 4514806, encrypt with textbook RSA.
+These numbers come from `python evaluate.py run` on the author's Windows laptop before the corpus was finalised (one candidate repo, `nimbus-jose-jwt`, did not exist at the guessed URL and is being replaced). Regenerate the table with `python evaluate.py run` and paste `docs/evaluation.md` here.
 
-#### Padding (confirmed by hand)
+| Repo | Language | LOC | Scan time (s) | Findings |
+|:--|:--|--:|--:|--:|
+| pyjwt | Python | 7,632 | 2.45 | 110 |
+| python-rsa | Python | 3,680 | 1.00 | 91 |
+| python-ecdsa | Python | 16,913 | 4.44 | 126 |
+| pynacl | Python | 10,633 | 7.59 | 43 |
+| paramiko | Python | 24,143 | 4.26 | 57 |
+| certbot | Python | 60,453 | 14.69 | 123 |
+| pycryptodome | Python | 59,395 | 18.32 | 1,101 |
+| cpython | Python | 1,006,254 | 273.61 | 332 |
+| java-jwt | Java | 12,558 | 2.02 | 0 |
+| jjwt | Java | 39,423 | 4.06 | 0 |
+| commons-codec | Java | 50,298 | 6.38 | 33 |
+| tink-java | Java | 264,051 | 51.03 | 79 |
+| bc-java | Java | 1,411,524 | 408.64 | 1,168 |
+| node-jsonwebtoken | JavaScript | 3,949 | 0.41 | 34 |
+| elliptic | JavaScript | 8,777 | 2.31 | 8 |
+| node-forge | JavaScript | 46,251 | 4.30 | 84 |
+| jose | JavaScript | 22,396 | 2.57 | 105 |
+| noble-curves | JavaScript | 34,754 | 3.59 | 5 |
+| crypto-js | JavaScript | 9,003 | 0.68 | 0 |
 
-Four flagged sites, each read in the pinned code: rsa_utils.py:45 and :50 (image project) and rsa_crypto.py:142 and :170 (video project). All four are raw `pow()` calls with no OAEP or PKCS1. The video project wraps the message as \[length]\[CRC32]\[data]\[zeros] before encrypting. That layout is fixed, so encryption is still deterministic.
+Three repos produced no findings. `java-jwt` and `jjwt` select the algorithm at run time (the name is passed through a constructor, enum or variable, not as a literal to `getInstance`), and `crypto-js` implements AES, MD5 and SHA itself without calling a crypto API. These are real gaps of a pattern-based scanner, not corpus errors, and they are expected to lower recall. The detector was not changed after looking at these repos, so the evaluation stays independent of the patterns. Scan speed is roughly 3,000 to 4,000 lines of code per second, so the 60-second website limit holds repos up to about 150,000 lines; the two repos over one million lines took 4.5 and 6.8 minutes and were run locally with a longer limit. The corpus leans toward crypto libraries, which implement primitives instead of using them, so findings per repo are higher than in ordinary applications.
 
-#### Indirect usage
+Web flow: `pyjwt`, `java-jwt` and `node-jsonwebtoken` were scanned through the website's GitHub URL path and reported the same finding counts as the local scan (110, 0 and 34). Result for the remaining web-flow checks: `[RESULT: any difference from local counts]`.
 
-Ten flags: 6 in the image project and 4 in the video project. The crypto is defined in `rsa_utils.py`, `r_channel_stego.py`, `rsa_crypto.py` and `frame_selector.py` and used through imports elsewhere. A scan of a single file would miss it.
+### 10.2 Precision
 
-#### Weaknesses that follow from the missing padding
+`[RESULT: table from docs/metrics.md: per language sampled, judged, precision, 95% interval, unsure or blank, purpose correct]`
 
-- **Deterministic encryption:** the same plaintext always gives the same ciphertext. The image project encrypts one character at a time, so a message can be recovered by frequency analysis without factoring.
+Reading it: `[RESULT: does overall precision exceed 90%? If not, say by how much and which patterns or languages cause the false positives.]`
 
-- **Malleability:** textbook RSA lets an attacker modify ciphertext in predictable ways.
+### 10.3 Recall
 
-- **Key-check oracle (video project):** the CRC32 inside the plaintext lets an attacker test a candidate private key, because a wrong key fails the checksum.
+`[RESULT: table from docs/metrics.md: per language annotated usages, found, recall, interval, repos]`
 
-- **Frame-selection key:** embedded frames can be found by scanning for a plausible 16-bit length header, without the secret key.
+Reading it: `[RESULT: which kinds of usage were missed; relate them to the run-time algorithm selection gap above.]`
 
-#### Classical key strength
+### 10.4 Patch correctness
 
-Rated independently of the quantum score by `key_strength_check.py`:
+`[RESULT: pass rate from outputs/patch_benchmark.json, number of cases, any failures and why]`
 
-- Image project, in real use: 256-bit modulus (`app.py` and `main.py` with `bits=128`). Rating CRITICAL: breakable on ordinary hardware today.
+### 10.5 AI second opinion
 
-- Image project, `rsa_utils.py` default only: 512-bit modulus, also CRITICAL, but callers pass `bits=128`.
+`[RESULT: before and after, as in section 9]`
 
-- Video project: the function default is 1024 bits (MEDIUM, below the 2048-bit minimum). The UI offers 1024, 2048 and 3072, with 2048 as the default, which meets the minimum. A user who picks 1024 gets the MEDIUM rating.
+## 11. Comparison with the proposal
 
-#### Attack demonstrations (local small-key snapshots)
+| Proposal item | Delivered | Note |
+|:--|:--|:--|
+| Scanner for Python, Java, JavaScript | Yes | Pattern and syntax based |
+| Hybrid rule-based and LLM classifier | Rules plus an optional zero-shot Claude triage | **The proposal says fine-tuned; nothing is fine-tuned.** The AI step is advisory and off by default |
+| Composite risk model | Yes | Weights are judgement, documented in section 5 |
+| PQC code generation (ML-KEM, ML-DSA, SLH-DSA) | ML-KEM-768 and ML-DSA-65 patches; SLH-DSA at recommendation level | Libraries differ from the proposal's liboqs, see section 7 |
+| CBOM and web dashboard | Yes, with CycloneDX 1.6 export | |
+| 20+ repos, 3 languages | `[RESULT: n repos]` | |
+| Over 90% precision | `[RESULT]` | |
+| Over 90% patch correctness | `[RESULT]` | Python patches are executed; Java and JavaScript are syntax-verified |
+| PDF and CSV export | Yes | |
+| Timeline | `[CONFIRM: state the real duration; the code and plan reflect a six-week sprint, not four]` | |
 
-These ran on local copies with reduced keys, not on the pinned commits:
+## 12. Limitations
 
-- Image pipeline, 31-bit modulus (`bits=16`): ciphertext extracted from the stego image, n factored in 0.0002 s, message recovered.
+- Detection is pattern and syntax based. Obfuscated, generated or dynamically loaded cryptography is missed, and so is an algorithm chosen at run time.
+- A key size not visible in the code is reported as unknown.
+- Shor's demo runs on a simulator at toy sizes (N = 15, 21) and says nothing about breaking real keys.
+- Qubit counts are logical qubits. Physical counts after error correction are much larger; published estimates for RSA-2048 are around twenty million noisy qubits (Gidney and Ekera, 2021).
+- The ECC and DH/DSA qubit formulas are estimates and should be checked before quoting.
+- Java and JavaScript patches are syntax-verified only unless the optional tools are installed; Python patches use educational libraries.
+- Precision comes from about 30 labels per language, so its interval is wide; recall comes from two repos per language.
+- The corpus is not a random sample of software.
+- Nobody tested the performance or compatibility of the post-quantum algorithms in the scanned applications.
 
-- Video pipeline, 95-bit modulus (reduced key): message recovered in 0.23 s without the secret frame key.
+## 13. Future work
 
-- Toy N = 15 and N = 21 versions of the image pipeline exist as targets for Shor's circuit.
+- Detect algorithm names passed through constructors, enums and configuration, which is the main source of missed findings.
+- An SLH-DSA patch template, and patches for TLS and SSH configuration.
+- Run the scanner in CI so new cryptography is caught when it is added.
+- Replace logical-qubit estimates with full resource estimates that include error correction.
+- Measure the cost of the post-quantum replacements (key and signature sizes, latency) on a real application.
+- More languages (Go, C#, C/C++).
 
-No time in this section was measured on the pinned code. The break needs only public information, but factoring a 256-bit or larger modulus needs a sieve method. All quantum results in this project are simulator, toy size.
+## 14. References
+
+References are to be link-checked and matched against the claims they support before submission (plan Day 30). Mosca (2018) and Roetteler et al. (2017) in particular were written from memory and need verifying.
+
+1. Shor, P. W. (1997). Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer. *SIAM J. Comput.* 26(5).
+2. Grover, L. K. (1996). A fast quantum mechanical algorithm for database search. *STOC*.
+3. Beauregard, S. (2003). Circuit for Shor's algorithm using 2n+3 qubits. *Quantum Information & Computation* 3(2).
+4. Gidney, C. and Ekera, M. (2021). How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits. *Quantum* 5, 433.
+5. Roetteler, M., Naehrig, M., Svore, K. and Lauter, K. (2017). Quantum resource estimates for computing elliptic curve discrete logarithms. *ASIACRYPT 2017*.
+6. Mosca, M. (2018). Cybersecurity in an era with quantum computers: will we be ready? *IEEE Security & Privacy* 16(5).
+7. NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), 2024.
+8. CycloneDX 1.6 specification, Cryptography Bill of Materials.

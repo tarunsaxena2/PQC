@@ -1,0 +1,402 @@
+# Keyword hits (NOT the scanner's output). Read the code yourself; these only help you start.
+# 1735 hit(s), first 400 shown
+src/main/java/org/apache/commons/codec/BinaryDecoder.java:26: * Decodes a byte array and returns the results as a byte array.
+src/main/java/org/apache/commons/codec/BinaryEncoder.java:26: * Encodes a byte array and return the encoded data as a byte array.
+src/main/java/org/apache/commons/codec/Decoder.java:21: * Provides the highest level of abstraction for Decoders.
+src/main/java/org/apache/commons/codec/Decoder.java:33: * Decodes an "encoded" Object and returns a "decoded" Object. Note that the implementation of this interface will
+src/main/java/org/apache/commons/codec/Encoder.java:21: * Provides the highest level of abstraction for Encoders.
+src/main/java/org/apache/commons/codec/Encoder.java:23: * This is the sister interface of {@link Decoder}.  Every implementation of Encoder provides this
+src/main/java/org/apache/commons/codec/Encoder.java:31: * Encodes an "Object" and returns the encoded content as an Object. The Objects here may just be
+src/main/java/org/apache/commons/codec/Resources.java:35: * @see ClassLoader#getResourceAsStream(String)
+src/main/java/org/apache/commons/codec/StringDecoder.java:26: * Decodes a String and returns a String.
+src/main/java/org/apache/commons/codec/StringEncoder.java:26: * Encodes a String and returns a String.
+src/main/java/org/apache/commons/codec/package-info.java:24: * Codec is currently comprised of a modest set of utilities and a simple framework for String encoding and decoding in the following package
+src/main/java/org/apache/commons/codec/binary/Base16.java:25: * Provides Base16 encoding and decoding as defined by <a href="https://tools.ietf.org/html/rfc4648#section-8">RFC 4648 - 8. Base 16 Encoding
+src/main/java/org/apache/commons/codec/binary/Base16InputStream.java:26: * Provides Base16 decoding in a streaming fashion (unlimited size).
+src/main/java/org/apache/commons/codec/binary/Base16OutputStream.java:26: * Provides Base16 encoding in a streaming fashion (unlimited size).
+src/main/java/org/apache/commons/codec/binary/Base32.java:25: * Provides Base32 encoding and decoding as defined by <a href="https://www.ietf.org/rfc/rfc4648.txt">RFC 4648</a>.
+src/main/java/org/apache/commons/codec/binary/Base32.java:118: * This overrides a value previously set with {@link #setEncodeTable(byte...)}.
+src/main/java/org/apache/commons/codec/binary/Base32.java:132: * This overrides a value previously set with {@link #setEncodeTable(byte...)}.
+src/main/java/org/apache/commons/codec/binary/Base32.java:332: * Convenience variable to help us determine when our buffer is going to run out of room and needs resizing. {@code encodeSize = {@link
+src/main/java/org/apache/commons/codec/binary/Base32.java:335: private final int encodeSize;
+src/main/java/org/apache/commons/codec/binary/Base32.java:402: this.encodeSize = BYTES_PER_ENCODED_BLOCK + lineSeparator.length;
+src/main/java/org/apache/commons/codec/binary/Base32.java:405: this.encodeSize = BYTES_PER_ENCODED_BLOCK;
+src/main/java/org/apache/commons/codec/binary/Base32.java:557: * Decodes all of the provided data, starting at inPos, for inAvail bytes. Should be called at least twice: once with the data to decode, and
+src/main/java/org/apache/commons/codec/binary/Base32.java:587: final int decodeSize = this.encodeSize - 1;
+src/main/java/org/apache/commons/codec/binary/Base32.java:599: final byte[] buffer = ensureBufferSize(decodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base32.java:619: final byte[] buffer = ensureBufferSize(decodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base32.java:678: * Encodes all of the provided data, starting at inPos, for inAvail bytes. Must be called at least twice: once with the data to encode, and o
+src/main/java/org/apache/commons/codec/binary/Base32.java:701: final byte[] buffer = ensureBufferSize(encodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base32.java:757: final byte[] buffer = ensureBufferSize(encodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base32InputStream.java:26: * Provides Base32 decoding in a streaming fashion (unlimited size). When encoding the default lineLength is 76 characters and the default li
+src/main/java/org/apache/commons/codec/binary/Base32OutputStream.java:26: * Provides Base32 encoding in a streaming fashion (unlimited size). When encoding the default lineLength is 76 characters and the default li
+src/main/java/org/apache/commons/codec/binary/Base45.java:25: * Provides Base45 encoding and decoding as defined by <a href="https://datatracker.ietf.org/doc/html/rfc9285">RFC 9285</a>.
+src/main/java/org/apache/commons/codec/binary/Base45.java:27: * Base45 is designed for efficient encoding of binary data in environments where a subset of ASCII characters is available, specifically 45 
+src/main/java/org/apache/commons/codec/binary/Base45.java:62: * Input characters are grouped in triples (3 characters). Each triple decodes to 2 bytes. A pair of trailing characters decodes to 1 byte. A
+src/main/java/org/apache/commons/codec/binary/Base45.java:293: * Decodes all of the provided data, starting at {@code inPos}, for {@code inAvail} bytes.
+src/main/java/org/apache/commons/codec/binary/Base45.java:307: * @throws IllegalArgumentException Thrown if the input contains an invalid character, if the encoded length modulo 3 equals 1, or if an enco
+src/main/java/org/apache/commons/codec/binary/Base45.java:308: *                                  a value exceeding 65535, or if a trailing 2-character sequence decodes to a value greater than 255.
+src/main/java/org/apache/commons/codec/binary/Base45.java:330: throw new IllegalArgumentException("Invalid Base45 encoding: trailing 2-character sequence decodes to " + context.ibitWorkArea +
+src/main/java/org/apache/commons/codec/binary/Base45.java:362: throw new IllegalArgumentException("Invalid Base45 encoding: 3-character sequence decodes to " + context.ibitWorkArea +
+src/main/java/org/apache/commons/codec/binary/Base45.java:377: * Encodes all of the provided data, starting at {@code inPos}, for {@code inAvail} bytes.
+src/main/java/org/apache/commons/codec/binary/Base45InputStream.java:23: * Provides <a href="https://datatracker.ietf.org/doc/html/rfc9285">RFC 9285 Base45</a> decoding in a streaming fashion (unlimited size).
+src/main/java/org/apache/commons/codec/binary/Base45OutputStream.java:23: * Provides <a href="https://datatracker.ietf.org/doc/html/rfc9285">RFC 9285 Base45</a> encoding in a streaming fashion (unlimited size).
+src/main/java/org/apache/commons/codec/binary/Base58.java:25: * Provides Base58 encoding and decoding as commonly used in cryptocurrency and blockchain applications.
+src/main/java/org/apache/commons/codec/binary/Base58.java:50: * This excludes: {@code 0}, {@code I}, {@code O}, and {@code l}.
+src/main/java/org/apache/commons/codec/binary/Base58.java:192: * (excludes: 0, I, O, l).
+src/main/java/org/apache/commons/codec/binary/Base58.java:448: * Decodes the given Base58 encoded data.
+src/main/java/org/apache/commons/codec/binary/Base58.java:465: * Encodes the given binary data as Base58.
+src/main/java/org/apache/commons/codec/binary/Base58.java:500: * Converts binary data to a BigInteger and divides by 58 repeatedly to get the Base58 digits. Handles leading zeros by counting them and app
+src/main/java/org/apache/commons/codec/binary/Base58InputStream.java:23: * Provides Base58 decoding through a stream interface.
+src/main/java/org/apache/commons/codec/binary/Base58OutputStream.java:23: * Provides Base58 encoding through a stream interface.
+src/main/java/org/apache/commons/codec/binary/Base64.java:27: * Provides Base64 encoding and decoding as defined by <a href="https://www.ietf.org/rfc/rfc2045">RFC 2045 Multipurpose Internet Mail Extensi
+src/main/java/org/apache/commons/codec/binary/Base64.java:47: * The URL-safe parameter selects the encoding alphabet. Lenient decoding seamlessly handles both modes; strict decoding requires the encodin
+src/main/java/org/apache/commons/codec/binary/Base64.java:270: * The characters '+' and '-' both decode to 62. '/' and '_' both decode to 63. This means decoder seamlessly handles both URL_SAFE and STAND
+src/main/java/org/apache/commons/codec/binary/Base64.java:400: * Decodes Base64 data into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:422: * Decodes a Base64 string into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:445: * Decodes standard Base64 data into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:467: * Decodes a standard Base64 string into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:489: * Decodes URL-safe Base64 data into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:511: * Decodes a URL-safe Base64 string into octets using lenient decoding.
+src/main/java/org/apache/commons/codec/binary/Base64.java:533: * Decodes a byte64-encoded integer according to crypto standards such as W3C's XML-Signature.
+src/main/java/org/apache/commons/codec/binary/Base64.java:545: * Encodes binary data using the base64 algorithm but does not chunk the output.
+src/main/java/org/apache/commons/codec/binary/Base64.java:555: * Encodes binary data using the base64 algorithm, optionally chunking the output into 76 character blocks.
+src/main/java/org/apache/commons/codec/binary/Base64.java:567: * Encodes binary data using the base64 algorithm, optionally chunking the output into 76 character blocks.
+src/main/java/org/apache/commons/codec/binary/Base64.java:582: * Encodes binary data using the base64 algorithm, optionally chunking the output into 76 character blocks.
+src/main/java/org/apache/commons/codec/binary/Base64.java:609: * Encodes binary data using the base64 algorithm and chunks the encoded output into 76 character blocks
+src/main/java/org/apache/commons/codec/binary/Base64.java:619: * Encodes binary data using the base64 algorithm but does not chunk the output.
+src/main/java/org/apache/commons/codec/binary/Base64.java:633: * Encodes binary data using a URL-safe variation of the base64 algorithm but does not chunk the output. The url-safe variation emits - and _
+src/main/java/org/apache/commons/codec/binary/Base64.java:645: * Encodes binary data using a URL-safe variation of the base64 algorithm but does not chunk the output. The url-safe variation emits - and _
+src/main/java/org/apache/commons/codec/binary/Base64.java:657: * Encodes to a byte64-encoded integer according to crypto standards such as W3C's XML-Signature.
+src/main/java/org/apache/commons/codec/binary/Base64.java:684: * This method treats all characters included within standard base64 and base64url encodings as valid base64 characters. This includes the '+
+src/main/java/org/apache/commons/codec/binary/Base64.java:700: * This method treats all characters included within standard base64 and base64url encodings as valid base64 characters. This includes the '+
+src/main/java/org/apache/commons/codec/binary/Base64.java:726: * This method treats all characters included within standard base64 and base64url encodings as valid base64 characters. This includes the '+
+src/main/java/org/apache/commons/codec/binary/Base64.java:887: * Convenience variable to help us determine when our buffer is going to run out of room and needs resizing. {@code encodeSize = 4 + lineSepa
+src/main/java/org/apache/commons/codec/binary/Base64.java:889: private final int encodeSize;
+src/main/java/org/apache/commons/codec/binary/Base64.java:894: * Constructs a Base64 codec used for decoding (all modes) and encoding in URL-unsafe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:907: * Constructs a Base64 codec used for decoding (all modes) and encoding in the given URL-safe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:944: this.encodeSize = BYTES_PER_ENCODED_BLOCK + lineSeparatorB.length;
+src/main/java/org/apache/commons/codec/binary/Base64.java:947: this.encodeSize = BYTES_PER_ENCODED_BLOCK;
+src/main/java/org/apache/commons/codec/binary/Base64.java:951: this.encodeSize = BYTES_PER_ENCODED_BLOCK;
+src/main/java/org/apache/commons/codec/binary/Base64.java:957: * Constructs a Base64 codec used for decoding (all modes) and encoding in URL-unsafe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:979: * Constructs a Base64 codec used for decoding (all modes) and encoding in URL-unsafe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:1003: * Constructs a Base64 codec used for decoding (all modes) and encoding in URL-unsafe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:1017: * @param urlSafe       Instead of emitting '+' and '/' we emit '-' and '_' respectively. urlSafe is only applied to encode operations. Decod
+src/main/java/org/apache/commons/codec/binary/Base64.java:1018: *                      handles both modes. <strong>No padding is added when using the URL-safe alphabet.</strong>
+src/main/java/org/apache/commons/codec/binary/Base64.java:1030: * Constructs a Base64 codec used for decoding (all modes) and encoding in URL-unsafe mode.
+src/main/java/org/apache/commons/codec/binary/Base64.java:1045: *                       decoding handles both modes. <strong>No padding is added when using the URL-safe alphabet.</strong>
+src/main/java/org/apache/commons/codec/binary/Base64.java:1059: * Decodes all of the provided data, starting at inPos, for inAvail bytes. Should be called at least twice: once with the data to decode, and
+src/main/java/org/apache/commons/codec/binary/Base64.java:1088: final int decodeSize = this.encodeSize - 1;
+src/main/java/org/apache/commons/codec/binary/Base64.java:1100: final byte[] buffer = ensureBufferSize(decodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base64.java:1118: final byte[] buffer = ensureBufferSize(decodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base64.java:1146: * Encodes all of the provided data, starting at inPos, for inAvail bytes. Must be called at least twice: once with the data to encode, and o
+src/main/java/org/apache/commons/codec/binary/Base64.java:1175: final byte[] buffer = ensureBufferSize(encodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base64.java:1212: final byte[] buffer = ensureBufferSize(encodeSize, context);
+src/main/java/org/apache/commons/codec/binary/Base64InputStream.java:26: * Provides Base64 decoding in a streaming fashion (unlimited size). When encoding the default lineLength is 76 characters and the default li
+src/main/java/org/apache/commons/codec/binary/Base64OutputStream.java:26: * Provides Base64 encoding in a streaming fashion (unlimited size). When encoding the default lineLength is 76 characters and the default li
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:46: * successfully decoded input reproduces the input byte for byte. This includes the configured alphabet, padding, line length, and line separ
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:53: * application. Decoding alone does not authenticate input; signature verification must use the representation required by the signing protoc
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:452: // This excludes some VMs that can exceed MAX_BUFFER_SIZE but not allocate a full
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:693: * Decodes a byte[] containing characters in the Base-N alphabet.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:718: * Decodes a byte[] containing characters in the Base-N alphabet into a temporary context buffer.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:731: * Decodes an Object using the Base-N algorithm. This method is provided in order to satisfy the requirements of the Decoder interface, and w
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:756: * Decodes a String containing characters in the Base-N alphabet.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:772: * Encodes a byte[] containing binary data, into a byte[] containing characters in the alphabet.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:787: * Encodes a byte[] containing binary data, into a byte[] containing characters in the alphabet.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:809: * Encodes a byte[] containing characters in the Base-N alphabet into a temporary context buffer.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:822: * Encodes an Object using the Base-N algorithm. This method is provided in order to satisfy the requirements of the Encoder interface, and w
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:838: * Encodes a byte[] containing binary data, into a String containing characters in the appropriate alphabet. Uses UTF8 encoding.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:852: * Encodes a byte[] containing binary data, into a String containing characters in the Base-N alphabet. Uses UTF8 encoding.
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:885: * The default is lenient. Strict decoding rejects invalid trailing bits and, for Base32 and Base64, noncanonical input as described in this 
+src/main/java/org/apache/commons/codec/binary/BaseNCodec.java:970: * Strict decoding rejects invalid trailing bits and, for Base32 and Base64, noncanonical input as described in this class.
+src/main/java/org/apache/commons/codec/binary/BaseNCodecInputStream.java:209: * @param array  destination byte array.
+src/main/java/org/apache/commons/codec/binary/BinaryCodec.java:71: * Decodes a byte array where each byte represents an ASCII '0' or '1'.
+src/main/java/org/apache/commons/codec/binary/BinaryCodec.java:110: * Decodes a char array where each char represents an ASCII '0' or '1'.
+src/main/java/org/apache/commons/codec/binary/BinaryCodec.java:235: * Decodes a byte array where each byte represents an ASCII '0' or '1'.
+src/main/java/org/apache/commons/codec/binary/BinaryCodec.java:253: * Decodes a byte array where each byte represents an ASCII '0' or '1'.
+src/main/java/org/apache/commons/codec/binary/BinaryCodec.java:312: * Decodes a String where each char of the String represents an ASCII '0' or '1'.
+src/main/java/org/apache/commons/codec/binary/Hex.java:596: * Returns a string representation of the object, which includes the charset name.
+src/main/java/org/apache/commons/codec/cli/Digest.java:24: import java.security.MessageDigest;
+src/main/java/org/apache/commons/codec/cli/Digest.java:31: import org.apache.commons.codec.digest.MessageDigestAlgorithms;
+src/main/java/org/apache/commons/codec/cli/Digest.java:50: * @param args {@code args[0]} is one of {@link MessageDigestAlgorithms} name, {@link MessageDigest} name, {@code ALL}, or {@code *}. {@code 
+src/main/java/org/apache/commons/codec/cli/Digest.java:89: run(systemIn, MessageDigestAlgorithms.values());
+src/main/java/org/apache/commons/codec/cli/Digest.java:92: final MessageDigest messageDigest = DigestUtils.getDigest(algorithm, null);
+src/main/java/org/apache/commons/codec/cli/Digest.java:93: if (messageDigest != null) {
+src/main/java/org/apache/commons/codec/cli/Digest.java:94: run(systemIn, EMPTY, messageDigest);
+src/main/java/org/apache/commons/codec/cli/Digest.java:100: private void run(final BufferedInputStream systemIn, final String prefix, final MessageDigest messageDigest) throws IOException {
+src/main/java/org/apache/commons/codec/cli/Digest.java:102: println(prefix, DigestUtils.digest(messageDigest, systemIn));
+src/main/java/org/apache/commons/codec/cli/Digest.java:108: println(prefix, DigestUtils.digest(messageDigest, file), source);
+src/main/java/org/apache/commons/codec/cli/Digest.java:112: run(prefix, messageDigest, listFiles);
+src/main/java/org/apache/commons/codec/cli/Digest.java:117: println(prefix, DigestUtils.digest(messageDigest, bytes));
+src/main/java/org/apache/commons/codec/cli/Digest.java:122: private void run(final BufferedInputStream systemIn, final String prefix, final String messageDigestAlgorithm) throws IOException {
+src/main/java/org/apache/commons/codec/cli/Digest.java:123: run(systemIn, prefix, DigestUtils.getDigest(messageDigestAlgorithm));
+src/main/java/org/apache/commons/codec/cli/Digest.java:127: for (final String messageDigestAlgorithm : digestAlgorithms) {
+src/main/java/org/apache/commons/codec/cli/Digest.java:128: if (DigestUtils.isAvailable(messageDigestAlgorithm)) {
+src/main/java/org/apache/commons/codec/cli/Digest.java:133: run(systemIn, messageDigestAlgorithm + " ", messageDigestAlgorithm);
+src/main/java/org/apache/commons/codec/cli/Digest.java:141: private void run(final String prefix, final MessageDigest messageDigest, final File[] files) throws IOException {
+src/main/java/org/apache/commons/codec/cli/Digest.java:144: println(prefix, DigestUtils.digest(messageDigest, file), file.getName());
+src/main/java/org/apache/commons/codec/digest/Blake3.java:76: * Adapted from the ISC-licensed O(1) Cryptography library by Matt Sicker and ported from the reference public domain
+src/main/java/org/apache/commons/codec/digest/Blake3.java:198: int parentNodesRemaining = stackLen;
+src/main/java/org/apache/commons/codec/digest/Blake3.java:199: while (parentNodesRemaining-- > 0) {
+src/main/java/org/apache/commons/codec/digest/Blake3.java:200: final int[] parentCV = cvStack[parentNodesRemaining];
+src/main/java/org/apache/commons/codec/digest/Blake3.java:469: * @param out destination array to finalize bytes into.
+src/main/java/org/apache/commons/codec/digest/Blake3.java:482: * Repeated invocations without additional input produce the same output prefix. The offset selects the destination array position, not a pos
+src/main/java/org/apache/commons/codec/digest/Blake3.java:486: * @param out    destination array to finalize bytes into.
+src/main/java/org/apache/commons/codec/digest/Crc16.java:164: 0x7387, 0x620E, 0x5095, 0x411C, 0x35A3, 0x242A, 0x16B1, 0x0738,
+src/main/java/org/apache/commons/codec/digest/Crypt.java:61: *                 delegates to {@link Sha2Crypt#sha512Crypt(byte[])}.
+src/main/java/org/apache/commons/codec/digest/Crypt.java:68: return Sha2Crypt.sha512Crypt(keyBytes);
+src/main/java/org/apache/commons/codec/digest/Crypt.java:70: if (salt.startsWith(Sha2Crypt.SHA512_PREFIX)) {
+src/main/java/org/apache/commons/codec/digest/Crypt.java:71: return Sha2Crypt.sha512Crypt(keyBytes, salt);
+src/main/java/org/apache/commons/codec/digest/Crypt.java:73: if (salt.startsWith(Sha2Crypt.SHA256_PREFIX)) {
+src/main/java/org/apache/commons/codec/digest/Crypt.java:74: return Sha2Crypt.sha256Crypt(keyBytes, salt);
+src/main/java/org/apache/commons/codec/digest/Crypt.java:76: if (salt.startsWith(Md5Crypt.MD5_PREFIX)) {
+src/main/java/org/apache/commons/codec/digest/Crypt.java:77: return Md5Crypt.md5Crypt(keyBytes, salt);
+src/main/java/org/apache/commons/codec/digest/Crypt.java:107: * <li>SHA-256 salts start with {@code $5$} and are up to 16 chars long</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:108: * <li>MD5 salts start with {@code $1$} and are up to 8 chars long</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:109: * <li>DES, the traditional UnixCrypt algorithm is used with only 2 chars</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:110: * <li>Only the first 8 chars of the passwords are used in the DES algorithm!</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:125: * For SHA-256 and SHA-512 crypt strings, the stored value can include a {@code rounds=} work factor. Treat a complete crypt string as untrus
+src/main/java/org/apache/commons/codec/digest/Crypt.java:131: * SHA-256 and SHA-512 plaintext is limited to 4096 bytes by default because SHA-crypt has a quadratic input-length step. Applications that d
+src/main/java/org/apache/commons/codec/digest/Crypt.java:136: * {@code "$"} sign. This is followed by the actual hash value. For DES the string only contains the salt and actual hash. The total length i
+src/main/java/org/apache/commons/codec/digest/Crypt.java:141: * <li>SHA-256: 63 chars</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:142: * <li>MD5: 34 chars</li>
+src/main/java/org/apache/commons/codec/digest/Crypt.java:143: * <li>DES: 13 chars</li>
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:30: import java.security.MessageDigest;
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:37: * Operations to simplify common {@link MessageDigest} tasks. This class is immutable and thread-safe. However the {@link MessageDigest} inst
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:40: * The {@link MessageDigestAlgorithms} class provides constants for standard digest algorithms that can be used with the {@link #getDigest(St
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:49: * import static org.apache.commons.codec.digest.MessageDigestAlgorithms.SHA_224;
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:55: * See <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#AppA">Appendix A in the Java Cryptogra
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:62: * @see MessageDigestAlgorithms
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:74: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:79: public static byte[] digest(final MessageDigest messageDigest, final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:80: return messageDigest.digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:86: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:91: public static byte[] digest(final MessageDigest messageDigest, final ByteBuffer data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:92: messageDigest.update(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:93: return messageDigest.digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:99: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:105: public static byte[] digest(final MessageDigest messageDigest, final File data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:106: return updateDigest(messageDigest, data).digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:112: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:118: public static byte[] digest(final MessageDigest messageDigest, final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:119: return updateDigest(messageDigest, data).digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:125: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:132: public static byte[] digest(final MessageDigest messageDigest, final Path data, final OpenOption... options) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:133: return updateDigest(messageDigest, data, options).digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:139: * @param messageDigest The MessageDigest to use (for example MD5).
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:145: public static byte[] digest(final MessageDigest messageDigest, final RandomAccessFile data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:146: return updateDigest(messageDigest, data).digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:150: * Gets a {@code MessageDigest} for the given {@code algorithm}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:153: *                  <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#AppA">Appendix A in the J
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:154: *                  Cryptography Architecture Reference Guide</a> for information about standard algorithm names.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:156: * @see MessageDigest#getInstance(String)
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:159: public static MessageDigest getDigest(final String algorithm) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:161: return getMessageDigest(algorithm);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:168: * Gets a {@code MessageDigest} for the given {@code algorithm} or a default if there is a problem getting the algorithm.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:171: *                             <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#AppA"> Appendi
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:172: *                             Cryptography Architecture Reference Guide</a> for information about standard algorithm names.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:173: * @param defaultMessageDigest The default MessageDigest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:175: * @see MessageDigest#getInstance(String)
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:179: public static MessageDigest getDigest(final String algorithm, final MessageDigest defaultMessageDigest) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:181: return getMessageDigest(algorithm);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:183: return defaultMessageDigest;
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:188: * Gets an MD2 MessageDigest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:192: * @see MessageDigestAlgorithms#MD2
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:195: public static MessageDigest getMd2Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:196: return getDigest(MessageDigestAlgorithms.MD2);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:200: * Gets an MD5 MessageDigest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:202: * @return An MD5 digest instance.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:203: * @throws IllegalArgumentException Thrown if a {@link NoSuchAlgorithmException} is caught, which should never happen because MD5 is a built-
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:204: * @see MessageDigestAlgorithms#MD5
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:206: public static MessageDigest getMd5Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:207: return getDigest(MessageDigestAlgorithms.MD5);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:211: * Gets a {@code MessageDigest} for the given {@code algorithm}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:214: *                  <a href="https://docs.oracle.com/javase/8/docs/technotes/guides/security/crypto/CryptoSpec.html#AppA"> Appendix A in the 
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:215: *                  Cryptography Architecture Reference Guide</a> for information about standard algorithm names.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:217: * @see MessageDigest#getInstance(String)
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:218: * @throws NoSuchAlgorithmException Thrown if no Provider supports a MessageDigestSpi implementation for the specified algorithm.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:220: private static MessageDigest getMessageDigest(final String algorithm) throws NoSuchAlgorithmException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:221: return MessageDigest.getInstance(algorithm);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:225: * Gets an SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:227: * @return An SHA-1 digest instance.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:228: * @throws IllegalArgumentException Thrown if a {@link NoSuchAlgorithmException} is caught, which should never happen because SHA-1 is a buil
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:229: * @see MessageDigestAlgorithms#SHA_1
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:232: public static MessageDigest getSha1Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:233: return getDigest(MessageDigestAlgorithms.SHA_1);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:237: * Gets an SHA-256 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:239: * @return An SHA-256 digest instance.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:240: * @throws IllegalArgumentException Thrown if a {@link NoSuchAlgorithmException} is caught, which should never happen because SHA-256 is a bu
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:241: * @see MessageDigestAlgorithms#SHA_256
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:243: public static MessageDigest getSha256Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:244: return getDigest(MessageDigestAlgorithms.SHA_256);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:252: * @see MessageDigestAlgorithms#SHA3_224
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:255: public static MessageDigest getSha3_224Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:256: return getDigest(MessageDigestAlgorithms.SHA3_224);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:264: * @see MessageDigestAlgorithms#SHA3_256
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:267: public static MessageDigest getSha3_256Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:268: return getDigest(MessageDigestAlgorithms.SHA3_256);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:276: * @see MessageDigestAlgorithms#SHA3_384
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:279: public static MessageDigest getSha3_384Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:280: return getDigest(MessageDigestAlgorithms.SHA3_384);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:288: * @see MessageDigestAlgorithms#SHA3_512
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:291: public static MessageDigest getSha3_512Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:292: return getDigest(MessageDigestAlgorithms.SHA3_512);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:300: * @see MessageDigestAlgorithms#SHA_384
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:302: public static MessageDigest getSha384Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:303: return getDigest(MessageDigestAlgorithms.SHA_384);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:311: * @see MessageDigestAlgorithms#SHA_512_224
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:313: public static MessageDigest getSha512_224Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:314: return getDigest(MessageDigestAlgorithms.SHA_512_224);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:322: * @see MessageDigestAlgorithms#SHA_512_224
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:324: public static MessageDigest getSha512_256Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:325: return getDigest(MessageDigestAlgorithms.SHA_512_256);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:333: * @see MessageDigestAlgorithms#SHA_512
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:335: public static MessageDigest getSha512Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:336: return getDigest(MessageDigestAlgorithms.SHA_512);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:340: * Gets an SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:342: * @return An SHA-1 digest instance.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:344: * @deprecated (1.11) Use {@link #getSha1Digest()}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:347: public static MessageDigest getShaDigest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:348: return getSha1Digest();
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:356: * @see MessageDigestAlgorithms#SHAKE128_256
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:357: * @see <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/security/standard-names.html#messagedigest-algorithms"> Java 25 Cryptog
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:363: public static MessageDigest getShake128_256Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:364: return getDigest(MessageDigestAlgorithms.SHAKE128_256);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:372: * @see MessageDigestAlgorithms#SHAKE256_512
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:373: * @see <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/security/standard-names.html#messagedigest-algorithms"> Java 25 Cryptog
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:379: public static MessageDigest getShake256_512Digest() {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:380: return getDigest(MessageDigestAlgorithms.SHAKE256_512);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:386: * @param messageDigestAlgorithm The algorithm name.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:390: public static boolean isAvailable(final String messageDigestAlgorithm) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:391: return getDigest(messageDigestAlgorithm, null) != null;
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:463: * Calculates the MD5 digest and returns the value as a 16 element {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:466: * @return MD5 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:468: public static byte[] md5(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:469: return getMd5Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:473: * Calculates the MD5 digest and returns the value as a 16 element {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:476: * @return MD5 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:480: public static byte[] md5(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:481: return digest(getMd5Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:485: * Calculates the MD5 digest and returns the value as a 16 element {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:488: * @return MD5 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:490: public static byte[] md5(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:491: return md5(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:495: * Calculates the MD5 digest and returns the value as a 32 character hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:498: * @return MD5 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:500: public static String md5Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:501: return Hex.encodeHexString(md5(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:505: * Calculates the MD5 digest and returns the value as a 32 character hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:508: * @return MD5 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:512: public static String md5Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:513: return Hex.encodeHexString(md5(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:517: * Calculates the MD5 digest and returns the value as a 32 character hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:520: * @return MD5 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:522: public static String md5Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:523: return Hex.encodeHexString(md5(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:527: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:530: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:531: * @deprecated (1.11) Use {@link #sha1(byte[])}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:535: return sha1(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:539: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:542: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:545: * @deprecated (1.11) Use {@link #sha1(InputStream)}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:549: return sha1(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:553: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:556: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:557: * @deprecated (1.11) Use {@link #sha1(String)}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:561: return sha1(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:565: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:568: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:571: public static byte[] sha1(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:572: return getSha1Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:576: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:579: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:583: public static byte[] sha1(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:584: return digest(getSha1Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:588: * Calculates the SHA-1 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:591: * @return SHA-1 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:593: public static byte[] sha1(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:594: return sha1(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:598: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:601: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:604: public static String sha1Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:605: return Hex.encodeHexString(sha1(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:609: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:612: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:616: public static String sha1Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:617: return Hex.encodeHexString(sha1(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:621: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:624: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:627: public static String sha1Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:628: return Hex.encodeHexString(sha1(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:632: * Calculates the SHA-256 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:635: * @return SHA-256 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:638: public static byte[] sha256(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:639: return getSha256Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:643: * Calculates the SHA-256 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:646: * @return SHA-256 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:650: public static byte[] sha256(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:651: return digest(getSha256Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:655: * Calculates the SHA-256 digest and returns the value as a {@code byte[]}.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:658: * @return SHA-256 digest.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:661: public static byte[] sha256(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:662: return sha256(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:666: * Calculates the SHA-256 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:669: * @return SHA-256 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:672: public static String sha256Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:673: return Hex.encodeHexString(sha256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:677: * Calculates the SHA-256 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:680: * @return SHA-256 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:684: public static String sha256Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:685: return Hex.encodeHexString(sha256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:689: * Calculates the SHA-256 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:692: * @return SHA-256 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:695: public static String sha256Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:696: return Hex.encodeHexString(sha256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1046: public static byte[] sha512(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1047: return getSha512Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1058: public static byte[] sha512(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1059: return digest(getSha512Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1069: public static byte[] sha512(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1070: return sha512(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1080: public static byte[] sha512_224(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1081: return getSha512_224Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1092: public static byte[] sha512_224(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1093: return digest(getSha512_224Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1103: public static byte[] sha512_224(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1104: return sha512_224(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1114: public static String sha512_224Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1115: return Hex.encodeHexString(sha512_224(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1126: public static String sha512_224Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1127: return Hex.encodeHexString(sha512_224(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1137: public static String sha512_224Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1138: return Hex.encodeHexString(sha512_224(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1148: public static byte[] sha512_256(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1149: return getSha512_256Digest().digest(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1160: public static byte[] sha512_256(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1161: return digest(getSha512_256Digest(), data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1171: public static byte[] sha512_256(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1172: return sha512_256(StringUtils.getBytesUtf8(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1182: public static String sha512_256Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1183: return Hex.encodeHexString(sha512_256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1194: public static String sha512_256Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1195: return Hex.encodeHexString(sha512_256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1205: public static String sha512_256Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1206: return Hex.encodeHexString(sha512_256(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1216: public static String sha512Hex(final byte[] data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1217: return Hex.encodeHexString(sha512(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1228: public static String sha512Hex(final InputStream data) throws IOException {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1229: return Hex.encodeHexString(sha512(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1239: public static String sha512Hex(final String data) {
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1240: return Hex.encodeHexString(sha512(data));
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1244: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1247: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1248: * @deprecated (1.11) Use {@link #sha1Hex(byte[])}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1252: return sha1Hex(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1256: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1259: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1262: * @deprecated (1.11) Use {@link #sha1Hex(InputStream)}
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1266: return sha1Hex(data);
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1270: * Calculates the SHA-1 digest and returns the value as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1273: * @return SHA-1 digest as a hexadecimal string.
+src/main/java/org/apache/commons/codec/digest/DigestUtils.java:1274: * @deprecated (1.11) Use {@link #sha1Hex(String)}

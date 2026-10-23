@@ -1,0 +1,313 @@
+# Keyword hits (NOT the scanner's output). Read the code yourself; these only help you start.
+# 311 hit(s)
+.eslintrc.js:53: "quotes": [ "error", "single", { "avoidEscape": true } ],
+Gruntfile.js:37: dest: 'test/lib/'
+benchmarks/index.js:3: var crypto = require('crypto');
+benchmarks/index.js:8: var ecdsa = require('ecdsa');
+benchmarks/index.js:52: var m1 = hash.sha256().update(str).digest();
+benchmarks/index.js:54: var k1 = c1.genKeyPair();
+benchmarks/index.js:66: var m2 = eccjs.sjcl.hash.sha256.hash('big benchmark against elliptic');
+benchmarks/index.js:68: var k2 = eccjs.sjcl.ecc.ecdsa.generateKeys(c2, 0);
+benchmarks/index.js:72: var m3 = crypto.createHash('sha256').update(str).digest();
+benchmarks/index.js:73: var k3 = new ECKey(crypto.randomBytes(32));
+benchmarks/index.js:74: var s3 = ecdsa.sign(m3, k3.privateKey);
+benchmarks/index.js:75: assert(ecdsa.verify(m3, s3, k3.publicKey));
+benchmarks/index.js:77: var m4 = crypto.createHash('sha256').update(str).digest();
+benchmarks/index.js:78: var k4priv = crypto.randomBytes(32);
+benchmarks/index.js:90: openssl: function() {
+benchmarks/index.js:91: crypto.createSign('RSA-SHA256').update(str).sign(ok);
+benchmarks/index.js:93: ecdsa: function() {
+benchmarks/index.js:94: ecdsa.sign(m3, k3.privateKey);
+benchmarks/index.js:101: var os1 = crypto.createSign('RSA-SHA256').update(str).sign(ok);
+benchmarks/index.js:113: openssl: function() {
+benchmarks/index.js:114: crypto.createVerify('RSA-SHA256').update(str).verify(opk, os1);
+benchmarks/index.js:116: ecdsa: function() {
+benchmarks/index.js:117: ecdsa.verify(m3, s3, k3.publicKey);
+benchmarks/index.js:126: c1.genKeyPair().getPublic();
+benchmarks/index.js:129: eccjs.sjcl.ecc.ecdsa.generateKeys(c2, 0);
+benchmarks/index.js:133: add('ecdh', {
+benchmarks/index.js:135: c1.genKeyPair().derive(k1.getPublic());
+benchmarks/index.js:140: var ku1 = cu1.genKeyPair();
+benchmarks/index.js:141: var kp2 = jodid.eddsa.genKeySeed();
+benchmarks/index.js:145: var s = ku1.derive(cu1.genKeyPair().getPublic());
+benchmarks/index.js:149: jodid.dh.publicKey(jodid.eddsa.genKeySeed()));
+benchmarks/deps/jodid.js:3: // asmcrypto
+benchmarks/deps/jodid.js:6: Z=lb=($>>>7^$>>>18^$>>>3^$<<25^$<<14)+(X>>>17^X>>>19^X>>>10^X<<15^X<<13)+Z+S|0;lb=lb+kb+(hb>>>6^hb>>>11^hb>>>25^hb<<26^hb<<21^hb<<7)+(jb^hb&
+benchmarks/deps/jodid.js:8: hc=hc+fc|0;gc=gc+ec+(hc>>>0<fc>>>0?1:0)|0;ic=(_b>>>14|$b<<18)^(_b>>>18|$b<<14)^(_b<<23|$b>>>9)|0;hc=hc+ic|0;gc=gc+(($b>>>14|_b<<18)^($b>>>18
+benchmarks/deps/jodid.js:9: var c=a.verify;return void 0!==c?pb.call(this,c):this.verify=null,this}function tb(a){if(null===this.key)throw new o("no key is associated w
+benchmarks/deps/jodid.js:10: wb=((f(F,ab)|0)+(sb>>>16)|0)+(tb>>>16)|0;ib=tb<<16|rb&65535;jb=wb;rb=((f(y,N)|0)+(cb&65535)|0)+(kb&65535)|0;sb=((f(G,N)|0)+(cb>>>16)|0)+(kb>
+benchmarks/deps/jodid.js:11: if(void 0===b)throw new SyntaxError("key required");return new Ic({hash:ud,key:b,saltLength:c}).sign(a).result}function Uc(a,b,c,d){if(void 
+benchmarks/deps/jodid.js:12: //# sourceMappingURL=asmcrypto.js.map
+benchmarks/deps/jodid.js:15: * Curve 25519-based cryptography collection.
+benchmarks/deps/jodid.js:17: * EC Diffie-Hellman (ECDH) based on Curve25519 and digital signatures (EdDSA)
+benchmarks/deps/jodid.js:18: * based on Ed25519.
+benchmarks/deps/jodid.js:82: (function(e,t){typeof define=="function"&&define.amd?define([],t):typeof module=="object"&&module.exports?module.exports=t():e.jodid25519=t(
+benchmarks/deps/secp256k1.js:1: // Compiled with emcc --memory-init-file 0 -O3 secp256k1.c  -o secp256k1.js -s EXPORTED_FUNCTIONS="['_secp256k1_start','_secp256k1_ecdsa_sig
+benchmarks/deps/secp256k1.js:25: var Module;if(!Module)Module=(typeof Module!=="undefined"?Module:null)||{};var moduleOverrides={};for(var key in Module){if(Module.hasOwnPro
+benchmarks/deps/secp256k1.js:33: var za=[Gb,Ka];return{_strlen:sb,_free:mb,_i64Add:ob,_secp256k1_start:Ia,_memset:pb,_malloc:lb,_secp256k1_ecdsa_sign:La,_memcpy:tb,_bitshift
+benchmarks/deps/secp256k1.js:37: (Module.asmGlobalArg,Module.asmLibraryArg,buffer);var _strlen=Module["_strlen"]=asm["_strlen"];var _free=Module["_free"]=asm["_free"];var _i
+lib/elliptic.js:13: elliptic.eddsa = require('./elliptic/eddsa');
+lib/elliptic/curves.js:50: hash: hash.sha256,
+lib/elliptic/curves.js:65: hash: hash.sha256,
+lib/elliptic/curves.js:80: hash: hash.sha256,
+lib/elliptic/curves.js:124: hash: hash.sha512,
+lib/elliptic/curves.js:143: hash: hash.sha256,
+lib/elliptic/curves.js:150: defineCurve('ed25519', {
+lib/elliptic/curves.js:159: hash: hash.sha256,
+lib/elliptic/curves.js:184: hash: hash.sha256,
+lib/elliptic/utils.js:6: var minUtils = require('minimalistic-crypto-utils');
+lib/elliptic/ec/index.js:4: var HmacDRBG = require('hmac-drbg');
+lib/elliptic/ec/index.js:10: var KeyPair = require('./key');
+lib/elliptic/ec/index.js:11: var Signature = require('./signature');
+lib/elliptic/ec/index.js:43: EC.prototype.keyPair = function keyPair(options) {
+lib/elliptic/ec/index.js:44: return new KeyPair(this, options);
+lib/elliptic/ec/index.js:48: return KeyPair.fromPrivate(this, priv, enc);
+lib/elliptic/ec/index.js:52: return KeyPair.fromPublic(this, pub, enc);
+lib/elliptic/ec/index.js:55: EC.prototype.genKeyPair = function genKeyPair(options) {
+lib/elliptic/ec/index.js:59: // Instantiate Hmac_DRBG
+lib/elliptic/ec/index.js:60: var drbg = new HmacDRBG({
+lib/elliptic/ec/index.js:64: entropy: options.entropy || rand(this.hash.hmacStrength),
+lib/elliptic/ec/index.js:141: // Instantiate Hmac_DRBG
+lib/elliptic/ec/index.js:142: var drbg = new HmacDRBG({
+lib/elliptic/ec/index.js:184: return new Signature({ r: r, s: s, recoveryParam: recoveryParam });
+lib/elliptic/ec/index.js:188: EC.prototype.verify = function verify(msg, signature, key, enc, options) {
+lib/elliptic/ec/index.js:194: signature = new Signature(signature, 'hex');
+lib/elliptic/ec/index.js:197: var r = signature.r;
+lib/elliptic/ec/index.js:198: var s = signature.s;
+lib/elliptic/ec/index.js:204: // Validate signature
+lib/elliptic/ec/index.js:231: EC.prototype.recoverPubKey = function(msg, signature, j, enc) {
+lib/elliptic/ec/index.js:233: signature = new Signature(signature, enc);
+lib/elliptic/ec/index.js:237: var r = signature.r;
+lib/elliptic/ec/index.js:238: var s = signature.s;
+lib/elliptic/ec/index.js:252: var rInv = signature.r.invm(n);
+lib/elliptic/ec/index.js:261: EC.prototype.getKeyRecoveryParam = function(e, signature, Q, enc) {
+lib/elliptic/ec/index.js:262: signature = new Signature(signature, enc);
+lib/elliptic/ec/index.js:263: if (signature.recoveryParam !== null)
+lib/elliptic/ec/index.js:264: return signature.recoveryParam;
+lib/elliptic/ec/index.js:269: Qprime = this.recoverPubKey(e, signature, i);
+lib/elliptic/ec/key.js:7: function KeyPair(ec, options) {
+lib/elliptic/ec/key.js:12: // KeyPair(ec, { priv: ..., pub: ... })
+lib/elliptic/ec/key.js:18: module.exports = KeyPair;
+lib/elliptic/ec/key.js:20: KeyPair.fromPublic = function fromPublic(ec, pub, enc) {
+lib/elliptic/ec/key.js:21: if (pub instanceof KeyPair)
+lib/elliptic/ec/key.js:24: return new KeyPair(ec, {
+lib/elliptic/ec/key.js:30: KeyPair.fromPrivate = function fromPrivate(ec, priv, enc) {
+lib/elliptic/ec/key.js:31: if (priv instanceof KeyPair)
+lib/elliptic/ec/key.js:34: return new KeyPair(ec, {
+lib/elliptic/ec/key.js:40: KeyPair.prototype.validate = function validate() {
+lib/elliptic/ec/key.js:53: KeyPair.prototype.getPublic = function getPublic(compact, enc) {
+lib/elliptic/ec/key.js:69: KeyPair.prototype.getPrivate = function getPrivate(enc) {
+lib/elliptic/ec/key.js:76: KeyPair.prototype._importPrivate = function _importPrivate(key, enc) {
+lib/elliptic/ec/key.js:84: KeyPair.prototype._importPublic = function _importPublic(key, enc) {
+lib/elliptic/ec/key.js:101: // ECDH
+lib/elliptic/ec/key.js:102: KeyPair.prototype.derive = function derive(pub) {
+lib/elliptic/ec/key.js:109: // ECDSA
+lib/elliptic/ec/key.js:110: KeyPair.prototype.sign = function sign(msg, enc, options) {
+lib/elliptic/ec/key.js:114: KeyPair.prototype.verify = function verify(msg, signature, options) {
+lib/elliptic/ec/key.js:115: return this.ec.verify(msg, signature, this, undefined, options);
+lib/elliptic/ec/key.js:118: KeyPair.prototype.inspect = function inspect() {
+lib/elliptic/ec/signature.js:8: function Signature(options, enc) {
+lib/elliptic/ec/signature.js:9: if (options instanceof Signature)
+lib/elliptic/ec/signature.js:15: assert(options.r && options.s, 'Signature without r or s');
+lib/elliptic/ec/signature.js:23: module.exports = Signature;
+lib/elliptic/ec/signature.js:73: Signature.prototype._importDER = function _importDER(data, enc) {
+lib/elliptic/ec/signature.js:149: Signature.prototype.toDER = function toDER(enc) {
+lib/elliptic/eddsa/index.js:8: var KeyPair = require('./key');
+lib/elliptic/eddsa/index.js:9: var Signature = require('./signature');
+lib/elliptic/eddsa/index.js:11: function EDDSA(curve) {
+lib/elliptic/eddsa/index.js:12: assert(curve === 'ed25519', 'only tested with ed25519 so far');
+lib/elliptic/eddsa/index.js:14: if (!(this instanceof EDDSA))
+lib/elliptic/eddsa/index.js:15: return new EDDSA(curve);
+lib/elliptic/eddsa/index.js:24: this.hash = hash.sha512;
+lib/elliptic/eddsa/index.js:27: module.exports = EDDSA;
+lib/elliptic/eddsa/index.js:31: * @param {Array|String|KeyPair} secret - secret bytes or a keypair
+lib/elliptic/eddsa/index.js:32: * @returns {Signature} - signature
+lib/elliptic/eddsa/index.js:34: EDDSA.prototype.sign = function sign(message, secret) {
+lib/elliptic/eddsa/index.js:43: return this.makeSignature({ R: R, S: S, Rencoded: Rencoded });
+lib/elliptic/eddsa/index.js:48: * @param {Array|String|Signature} sig - sig bytes
+lib/elliptic/eddsa/index.js:49: * @param {Array|String|Point|KeyPair} pub - public key
+lib/elliptic/eddsa/index.js:52: EDDSA.prototype.verify = function verify(message, sig, pub) {
+lib/elliptic/eddsa/index.js:54: sig = this.makeSignature(sig);
+lib/elliptic/eddsa/index.js:55: if (sig.S().gte(sig.eddsa.curve.n) || sig.S().isNeg()) {
+lib/elliptic/eddsa/index.js:65: EDDSA.prototype.hashInt = function hashInt() {
+lib/elliptic/eddsa/index.js:72: EDDSA.prototype.keyFromPublic = function keyFromPublic(pub) {
+lib/elliptic/eddsa/index.js:73: return KeyPair.fromPublic(this, pub);
+lib/elliptic/eddsa/index.js:76: EDDSA.prototype.keyFromSecret = function keyFromSecret(secret) {
+lib/elliptic/eddsa/index.js:77: return KeyPair.fromSecret(this, secret);
+lib/elliptic/eddsa/index.js:80: EDDSA.prototype.makeSignature = function makeSignature(sig) {
+lib/elliptic/eddsa/index.js:81: if (sig instanceof Signature)
+lib/elliptic/eddsa/index.js:83: return new Signature(this, sig);
+lib/elliptic/eddsa/index.js:87: * * https://tools.ietf.org/html/draft-josefsson-eddsa-ed25519-03#section-5.2
+lib/elliptic/eddsa/index.js:89: * EDDSA defines methods for encoding and decoding points and integers. These are
+lib/elliptic/eddsa/index.js:94: EDDSA.prototype.encodePoint = function encodePoint(point) {
+lib/elliptic/eddsa/index.js:100: EDDSA.prototype.decodePoint = function decodePoint(bytes) {
+lib/elliptic/eddsa/index.js:111: EDDSA.prototype.encodeInt = function encodeInt(num) {
+lib/elliptic/eddsa/index.js:115: EDDSA.prototype.decodeInt = function decodeInt(bytes) {
+lib/elliptic/eddsa/index.js:119: EDDSA.prototype.isPoint = function isPoint(val) {
+lib/elliptic/eddsa/key.js:9: * @param {EDDSA} eddsa - instance
+lib/elliptic/eddsa/key.js:13: * @param {Point} [params.pub] - public key point (aka `A` in eddsa terms)
+lib/elliptic/eddsa/key.js:17: function KeyPair(eddsa, params) {
+lib/elliptic/eddsa/key.js:18: this.eddsa = eddsa;
+lib/elliptic/eddsa/key.js:20: if (eddsa.isPoint(params.pub))
+lib/elliptic/eddsa/key.js:26: KeyPair.fromPublic = function fromPublic(eddsa, pub) {
+lib/elliptic/eddsa/key.js:27: if (pub instanceof KeyPair)
+lib/elliptic/eddsa/key.js:29: return new KeyPair(eddsa, { pub: pub });
+lib/elliptic/eddsa/key.js:32: KeyPair.fromSecret = function fromSecret(eddsa, secret) {
+lib/elliptic/eddsa/key.js:33: if (secret instanceof KeyPair)
+lib/elliptic/eddsa/key.js:35: return new KeyPair(eddsa, { secret: secret });
+lib/elliptic/eddsa/key.js:38: KeyPair.prototype.secret = function secret() {
+lib/elliptic/eddsa/key.js:42: cachedProperty(KeyPair, 'pubBytes', function pubBytes() {
+lib/elliptic/eddsa/key.js:43: return this.eddsa.encodePoint(this.pub());
+lib/elliptic/eddsa/key.js:46: cachedProperty(KeyPair, 'pub', function pub() {
+lib/elliptic/eddsa/key.js:48: return this.eddsa.decodePoint(this._pubBytes);
+lib/elliptic/eddsa/key.js:49: return this.eddsa.g.mul(this.priv());
+lib/elliptic/eddsa/key.js:52: cachedProperty(KeyPair, 'privBytes', function privBytes() {
+lib/elliptic/eddsa/key.js:53: var eddsa = this.eddsa;
+lib/elliptic/eddsa/key.js:55: var lastIx = eddsa.encodingLength - 1;
+lib/elliptic/eddsa/key.js:57: var a = hash.slice(0, eddsa.encodingLength);
+lib/elliptic/eddsa/key.js:65: cachedProperty(KeyPair, 'priv', function priv() {
+lib/elliptic/eddsa/key.js:66: return this.eddsa.decodeInt(this.privBytes());
+lib/elliptic/eddsa/key.js:69: cachedProperty(KeyPair, 'hash', function hash() {
+lib/elliptic/eddsa/key.js:70: return this.eddsa.hash().update(this.secret()).digest();
+lib/elliptic/eddsa/key.js:73: cachedProperty(KeyPair, 'messagePrefix', function messagePrefix() {
+lib/elliptic/eddsa/key.js:74: return this.hash().slice(this.eddsa.encodingLength);
+lib/elliptic/eddsa/key.js:77: KeyPair.prototype.sign = function sign(message) {
+lib/elliptic/eddsa/key.js:78: assert(this._secret, 'KeyPair can only verify');
+lib/elliptic/eddsa/key.js:79: return this.eddsa.sign(message, this);
+lib/elliptic/eddsa/key.js:82: KeyPair.prototype.verify = function verify(message, sig) {
+lib/elliptic/eddsa/key.js:83: return this.eddsa.verify(message, sig, this);
+lib/elliptic/eddsa/key.js:86: KeyPair.prototype.getSecret = function getSecret(enc) {
+lib/elliptic/eddsa/key.js:87: assert(this._secret, 'KeyPair is public only');
+lib/elliptic/eddsa/key.js:91: KeyPair.prototype.getPublic = function getPublic(enc) {
+lib/elliptic/eddsa/key.js:95: module.exports = KeyPair;
+lib/elliptic/eddsa/signature.js:10: * @param {EDDSA} eddsa - eddsa instance
+lib/elliptic/eddsa/signature.js:17: function Signature(eddsa, sig) {
+lib/elliptic/eddsa/signature.js:18: this.eddsa = eddsa;
+lib/elliptic/eddsa/signature.js:24: assert(sig.length === eddsa.encodingLength * 2, 'Signature has invalid size');
+lib/elliptic/eddsa/signature.js:26: R: sig.slice(0, eddsa.encodingLength),
+lib/elliptic/eddsa/signature.js:27: S: sig.slice(eddsa.encodingLength),
+lib/elliptic/eddsa/signature.js:31: assert(sig.R && sig.S, 'Signature without R or S');
+lib/elliptic/eddsa/signature.js:33: if (eddsa.isPoint(sig.R))
+lib/elliptic/eddsa/signature.js:42: cachedProperty(Signature, 'S', function S() {
+lib/elliptic/eddsa/signature.js:43: return this.eddsa.decodeInt(this.Sencoded());
+lib/elliptic/eddsa/signature.js:46: cachedProperty(Signature, 'R', function R() {
+lib/elliptic/eddsa/signature.js:47: return this.eddsa.decodePoint(this.Rencoded());
+lib/elliptic/eddsa/signature.js:50: cachedProperty(Signature, 'Rencoded', function Rencoded() {
+lib/elliptic/eddsa/signature.js:51: return this.eddsa.encodePoint(this.R());
+lib/elliptic/eddsa/signature.js:54: cachedProperty(Signature, 'Sencoded', function Sencoded() {
+lib/elliptic/eddsa/signature.js:55: return this.eddsa.encodeInt(this.S());
+lib/elliptic/eddsa/signature.js:58: Signature.prototype.toBytes = function toBytes() {
+lib/elliptic/eddsa/signature.js:62: Signature.prototype.toHex = function toHex() {
+lib/elliptic/eddsa/signature.js:66: module.exports = Signature;
+test/api-test.js:7: describe('EC API', function() {
+test/curve-test.js:8: describe('Curve', function() {
+test/curve-test.js:266: describe('Point codec', function () {
+test/curve-test.js:274: // Encodes as expected
+test/curve-test.js:278: // Decodes as expected
+test/ecdh-test.js:7: describe('ECDH', function() {
+test/ecdh-test.js:10: var ecdh = new elliptic.ec(name);
+test/ecdh-test.js:11: var s1 = ecdh.genKeyPair();
+test/ecdh-test.js:12: var s2 = ecdh.genKeyPair();
+test/ecdh-test.js:18: sh1 = s1.derive(ecdh.keyFromPublic(s2.getPublic('hex'), 'hex')
+test/ecdh-test.js:20: sh2 = s2.derive(ecdh.keyFromPublic(s1.getPublic('hex'), 'hex')
+test/ecdh-test.js:27: test('ed25519');
+test/ecdh-test.js:31: describe('ECDH twist attack', () => {
+test/ecdh-test.js:33: var bobEcdh = new elliptic.ec('secp256k1');
+test/ecdh-test.js:34: var malloryEcdh = new elliptic.ec('secp256k1');
+test/ecdh-test.js:35: var bob = bobEcdh.genKeyPair();
+test/ecdh-test.js:38: var mallory = malloryEcdh.keyFromPublic({ x: 14, y: 16 });
+test/ecdsa-test.js:6: var Signature = require('../lib/elliptic/ec/signature');
+test/ecdsa-test.js:17: describe('ECDSA', function() {
+test/ecdsa-test.js:19: describe('curve ' + name, function() {
+test/ecdsa-test.js:21: var ecdsa;
+test/ecdsa-test.js:28: ecdsa = new elliptic.ec(curve);
+test/ecdsa-test.js:29: keys = ecdsa.genKeyPair({
+test/ecdsa-test.js:51: var signature = ecdsa.sign(msg, keys);
+test/ecdsa-test.js:52: assert(ecdsa.verify(msg, signature, keys), 'Normal verify');
+test/ecdsa-test.js:56: var signature = keys.sign(msg);
+test/ecdsa-test.js:57: assert(keys.verify(msg, signature), 'On-key verify');
+test/ecdsa-test.js:61: var copy = ecdsa.keyFromPrivate(keys.getPrivate('hex'), 'hex');
+test/ecdsa-test.js:62: var signature = ecdsa.sign(msg, copy);
+test/ecdsa-test.js:63: assert(ecdsa.verify(msg, signature, copy), 'hex-private verify');
+test/ecdsa-test.js:66: it('should have `signature.s <= keys.ec.nh`', function() {
+test/ecdsa-test.js:79: assert(ecdsa.verify(msg, sign, keys), 'custom-k verify');
+test/ecdsa-test.js:82: it('should have another signature with pers', function () {
+test/ecdsa-test.js:91: var copy = ecdsa.keyFromPublic(pub, 'hex');
+test/ecdsa-test.js:97: var copy = ecdsa.keyFromPublic(pub, 'hex');
+test/ecdsa-test.js:101: it('should support hex DER encoding of signatures', function() {
+test/ecdsa-test.js:102: var signature = ecdsa.sign(msg, keys);
+test/ecdsa-test.js:103: var dsign = signature.toDER('hex');
+test/ecdsa-test.js:104: assert(ecdsa.verify(msg, dsign, keys), 'hex-DER encoded verify');
+test/ecdsa-test.js:107: it('should support DER encoding of signatures', function() {
+test/ecdsa-test.js:108: var signature = ecdsa.sign(msg, keys);
+test/ecdsa-test.js:109: var dsign = signature.toDER();
+test/ecdsa-test.js:110: assert(ecdsa.verify(msg, dsign, keys), 'DER encoded verify');
+test/ecdsa-test.js:113: it('should not verify signature with wrong public key', function() {
+test/ecdsa-test.js:114: var signature = ecdsa.sign(msg, keys);
+test/ecdsa-test.js:116: var wrong = ecdsa.genKeyPair();
+test/ecdsa-test.js:117: assert(!ecdsa.verify(msg, signature, wrong), 'Wrong key verify');
+test/ecdsa-test.js:120: it('should not verify signature with wrong private key', function() {
+test/ecdsa-test.js:121: var signature = ecdsa.sign(msg, keys);
+test/ecdsa-test.js:123: var wrong = ecdsa.keyFromPrivate(keys.getPrivate('hex') +
+test/ecdsa-test.js:125: assert(!ecdsa.verify(msg, signature, wrong), 'Wrong key verify');
+test/ecdsa-test.js:130: test('ed25519');
+test/ecdsa-test.js:135: describe('RFC6979 vector', function() {
+test/ecdsa-test.js:138: var ecdsa = elliptic.ec({
+test/ecdsa-test.js:142: var descr = 'should not fail on "' + opt.name + '" ' +
+test/ecdsa-test.js:144: it(descr, function() {
+test/ecdsa-test.js:146: var sign = ecdsa.sign(dgst, opt.key);
+test/ecdsa-test.js:149: assert.ok(ecdsa.keyFromPublic(opt.pub).validate().result,
+test/ecdsa-test.js:151: assert.ok(ecdsa.verify(dgst, sign, opt.pub),
+test/ecdsa-test.js:152: 'Invalid signature');
+test/ecdsa-test.js:158: name: 'ECDSA, 192 Bits (Prime Field)',
+test/ecdsa-test.js:174: hash: hash.sha256,
+test/ecdsa-test.js:186: hash: hash.sha256,
+test/ecdsa-test.js:194: name: 'ECDSA, 224 Bits (Prime Field)',
+test/ecdsa-test.js:210: hash: hash.sha256,
+test/ecdsa-test.js:222: hash: hash.sha256,
+test/ecdsa-test.js:230: name: 'ECDSA, 256 Bits (Prime Field)',
+test/ecdsa-test.js:246: hash: hash.sha256,
+test/ecdsa-test.js:258: hash: hash.sha256,
+test/ecdsa-test.js:266: name: 'ECDSA, 384 Bits (Prime Field)',
+test/ecdsa-test.js:305: name: 'ECDSA, 521 Bits (Prime Field)',
+test/ecdsa-test.js:330: hash: hash.sha512,
+test/ecdsa-test.js:340: hash: hash.sha512,
+test/ecdsa-test.js:352: describe('Maxwell\'s trick', function() {
+test/ecdsa-test.js:442: var ecdsa = new elliptic.ec(vector.curve);
+test/ecdsa-test.js:443: var key = ecdsa.keyFromPublic(vector.pub, 'hex');
+test/ecdsa-test.js:447: var actual = ecdsa.verify(msg, sig, key);
+test/ecdsa-test.js:457: var ecdsa = new elliptic.ec(curve);
+test/ecdsa-test.js:458: var keys = ecdsa.genKeyPair({
+test/ecdsa-test.js:460: entropy: hash.sha256().update('hello world').digest(),
+test/ecdsa-test.js:467: it('should recover the public key from a signature', function() {
+test/ecdsa-test.js:469: var key = ec.genKeyPair();
+test/ecdsa-test.js:471: var signature = key.sign(msg);
+test/ecdsa-test.js:472: var recid = ec.getKeyRecoveryParam(msg, signature, key.getPublic());
+test/ecdsa-test.js:473: var r =  ec.recoverPubKey(msg, signature, recid);
+test/ecdsa-test.js:536: describe('Signature', function () {
+test/ecdsa-test.js:538: var sig = new Signature({ r: '00', s: '00', recoveryParam: 0 });
+test/ecdsa-test.js:543: var sig = new Signature({ r: '00', s: '00', recoveryParam: 1 });
+test/ed25519-test.js:8: var eddsa = elliptic.eddsa;
+test/ed25519-test.js:16: describe('ed25519 derivations', function() {
+test/ed25519-test.js:18: var ed25519;
+test/ed25519-test.js:22: ed25519 = new eddsa('ed25519');
+test/ed25519-test.js:31: var key = ed25519.keyFromSecret(secret);
+test/ed25519-test.js:33: var xRecovered = toHex(ed25519.encodeInt(
+test/ed25519-test.js:34: ed25519.decodePoint(key.pubBytes()).getX()));
+test/ed25519-test.js:44: describe('sign.input ed25519 test vectors', function() {
+test/ed25519-test.js:46: var ed25519;
+test/ed25519-test.js:50: ed25519 = new eddsa('ed25519');
+test/ed25519-test.js:61: var key = ed25519.keyFromSecret(split[0].slice(0, 64));
+test/ed25519-test.js:87: describe('EDDSA(\'ed25519\')', function() {
+test/ed25519-test.js:88: var ed25519;
+test/ed25519-test.js:91: ed25519 = new eddsa('ed25519');
+test/ed25519-test.js:95: assert.equal(32, ed25519.encodingLength);
+test/ed25519-test.js:102: var key = ed25519.keyFromSecret(secret);
+test/ed25519-test.js:114: describe('KeyPair', function() {
+test/ed25519-test.js:120: pair = ed25519.keyFromSecret(secret);
+test/ed25519-test.js:124: var pubKey = ed25519.keyFromPublic(toHex(pair.pubBytes()));
+test/ed25519-test.js:125: assert(pubKey.pub() instanceof ed25519.pointClass);
+test/index.js:4: describe('Test specs', function () {
+test/index.js:7: require('./ecdh-test.js');
+test/index.js:8: require('./ecdsa-test.js');
+test/index.js:9: require('./ed25519-test.js');

@@ -10,6 +10,7 @@ Steps (run them in this order; every one is repeatable):
     python evaluate.py check                 # is data/corpus.json a valid corpus? (counts, SHAs, LOC rules)
     python evaluate.py pin                   # fill in missing commit SHAs from GitHub          (needs git + internet)
     python evaluate.py fetch                 # shallow-clone every repo at its SHA into data/corpus/   (git + internet)
+    python evaluate.py classify              # set size_class (small/medium/large) in corpus.json from the measured LOC
     python evaluate.py run                   # scan every repo -> docs/evaluation.md + outputs/evaluation.json
     python evaluate.py web                   # scan the repos marked "web_flow" through the website's GitHub flow
     python evaluate.py sample                # labelling sheets for the other team members -> data/labels/
@@ -54,6 +55,7 @@ SHORT = {"python": "py", "java": "java", "javascript": "js"}
 MIN_REPOS = 20
 MIN_PER_LANGUAGE = {"python": 8, "java": 6, "javascript": 6}
 MAX_SMALL_LOC = 10_000          # "<10k LOC" repos
+MAX_ANNOTATE_LOC = 60_000       # hand annotation uses the keyword hints file, so 40k LOC is still a 1-2 hour job
 BIG_LOC = 500_000               # at least one repo above this
 MIN_WEB_FLOW = 3
 SAMPLE_PER_LANGUAGE = 30
@@ -125,15 +127,26 @@ def check_corpus(corpus, measured=None):
                 problems.append("%s: marked small but has %d LOC (limit %d)" % (r["name"], loc, MAX_SMALL_LOC))
             if loc is not None and r.get("web_flow") and loc > 400_000:
                 problems.append("%s: too big for the website's 50 MB / 20k file limits (web_flow)" % r["name"])
-            if loc is not None and r.get("recall_annotate") and loc > 15_000:
+            if loc is not None and r.get("recall_annotate") and loc > MAX_ANNOTATE_LOC:
                 problems.append("%s: %d LOC is too much to annotate by hand (recall_annotate)" % (r["name"], loc))
     return problems
 
 
 # ---------------------------------------------------------------- pin / fetch (git + internet)
 
-def _git(*args, cwd=None, timeout=300):
-    return subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True, timeout=timeout)
+def _git(*args, cwd=None, timeout=300, retries=1):
+    """Run git. Network commands pass retries=3: a dropped TLS connection or a timeout is tried again (waiting
+    2, 4 seconds). "repository not found" is final and is not retried. A timeout returns code 124, it never raises."""
+    res = None
+    for attempt in range(1, max(1, retries) + 1):
+        try:
+            res = subprocess.run(["git"] + list(args), cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            res = subprocess.CompletedProcess(["git"] + list(args), 124, "", "timed out after %d seconds" % timeout)
+        if res.returncode == 0 or "not found" in (res.stderr or "").lower() or attempt == retries:
+            break
+        time.sleep(2 * attempt)
+    return res
 
 
 def pin(corpus):
@@ -142,7 +155,7 @@ def pin(corpus):
     for r in corpus["repos"]:
         if r.get("sha"):
             continue
-        out = _git("ls-remote", r["url"], r.get("ref") or "HEAD")
+        out = _git("ls-remote", r["url"], r.get("ref") or "HEAD", timeout=60, retries=3)
         line = out.stdout.split("\n", 1)[0].strip()
         if out.returncode != 0 or not line:
             print("  could not pin %-24s %s" % (r["name"], (out.stderr.strip().splitlines() or ["no answer"])[-1]))
@@ -170,7 +183,7 @@ def fetch(corpus, repos_dir=REPOS_DIR):
         steps = [("init", "-q"), ("remote", "add", "origin", r["url"]), ("fetch", "-q", "--depth", "1", "origin", r["sha"]),
                  ("checkout", "-q", "FETCH_HEAD")]
         for step in steps:
-            res = _git(*step, cwd=d, timeout=900)
+            res = _git(*step, cwd=d, timeout=900, retries=3 if step[0] == "fetch" else 1)
             if res.returncode != 0 and step[0] != "remote":
                 print("  FAIL %-24s git %s: %s" % (r["name"], step[0], res.stderr.strip()[-200:]))
                 failed.append(r["name"])
@@ -178,6 +191,24 @@ def fetch(corpus, repos_dir=REPOS_DIR):
         else:
             print("  ok   %-24s %s" % (r["name"], r["sha"][:10]))
     return failed
+
+
+def size_class_of(loc):
+    return "small" if loc < MAX_SMALL_LOC else ("large" if loc >= BIG_LOC else "medium")
+
+
+def classify(corpus, measured):
+    """Set size_class from measured LOC. Returns [(name, old, new)] for the repos that changed."""
+    changed = []
+    for r in corpus["repos"]:
+        loc = measured.get(r["name"])
+        if loc is None:
+            continue
+        new = size_class_of(loc)
+        if r.get("size_class") != new:
+            changed.append((r["name"], r.get("size_class"), new))
+            r["size_class"] = new
+    return changed
 
 
 # ---------------------------------------------------------------- measuring
@@ -307,7 +338,8 @@ def cmd_web(corpus, eval_dir=EVAL_DIR, out=None, scan_github=None):
         except Exception as exc:                      # IngestError, network problems ...: the table says so
             item.update(status="error", error="%s: %s" % (type(exc).__name__, str(exc)[:200]))
         results.append(item)
-        print("  %-24s %s %s" % (entry["name"], item["status"], item.get("findings", item.get("error", ""))))
+        print("  %-24s %s %s%s" % (entry["name"], item["status"], item.get("findings", item.get("error", "")),
+                                "  (local scan: %s)" % item["local_findings"] if "local_findings" in item else ""))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
@@ -388,6 +420,7 @@ def cmd_sample(corpus, repos_dir=REPOS_DIR, eval_dir=EVAL_DIR, labels_dir=LABELS
                 continue
             path = os.path.join(eval_dir, entry["name"] + ".json")
             if not os.path.exists(path):
+                print("  WARNING %s: no findings file (run `python evaluate.py run` first)" % entry["name"])
                 continue
             with open(path, encoding="utf-8") as f:
                 per_repo[entry["name"]] = json.load(f)["findings"]
@@ -551,7 +584,7 @@ def cmd_score(corpus, eval_dir=EVAL_DIR, labels_dir=LABELS_DIR, md=METRICS_MD):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("command", choices=["check", "pin", "fetch", "run", "web", "sample", "score"])
+    ap.add_argument("command", choices=["check", "pin", "fetch", "classify", "run", "web", "sample", "score"])
     ap.add_argument("--corpus", default=CORPUS_PATH)
     ap.add_argument("--repos-dir", default=REPOS_DIR)
     ap.add_argument("--time-limit", type=float, default=600, help="seconds per repo for `run` (default 600)")
@@ -567,13 +600,29 @@ def main(argv=None):
         print("\n".join("  - " + p for p in problems) or "  corpus OK")
         return 1 if problems else 0
     if args.command == "pin":
-        n = pin(corpus)
-        save_corpus(corpus, args.corpus)
-        print("pinned %d repo(s); saved %s" % (n, args.corpus))
-        return 0 if all(r.get("sha") for r in corpus["repos"]) else 1
+        n = 0
+        try:
+            n = pin(corpus)
+        except KeyboardInterrupt:
+            print("\ninterrupted: keeping the SHAs pinned so far")
+        finally:
+            save_corpus(corpus, args.corpus)       # progress is never lost; run `pin` again for the rest
+        left = [r["name"] for r in corpus["repos"] if not r.get("sha")]
+        print("pinned %d repo(s) this run; saved %s%s" % (n, args.corpus, ("; still missing: " + ", ".join(left)) if left else ""))
+        return 0 if not left else 1
     if args.command == "fetch":
         failed = fetch(corpus, args.repos_dir)
         return 1 if failed else 0
+    if args.command == "classify":
+        if not os.path.exists(EVAL_JSON):
+            print("  run `python evaluate.py run` first (it measures the LOC)")
+            return 1
+        with open(EVAL_JSON, encoding="utf-8") as f:
+            measured = {r["repo"]: r["loc"] for r in json.load(f)["rows"]}
+        for name, old, new in classify(corpus, measured):
+            print("  %-24s %s -> %s" % (name, old, new))
+        save_corpus(corpus, args.corpus)
+        return 0
     if args.command == "run":
         rows, missing = cmd_run(corpus, args.repos_dir, time_limit=args.time_limit)
         print("wrote %s and %s (%d repos, %d not fetched)" % (EVAL_MD, EVAL_JSON, len(rows), len(missing)))

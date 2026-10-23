@@ -1,26 +1,20 @@
 [
   {
     "repo": "pyjwt",
-    "url": "https://github.com/jpadilla/pyjwt",
-    "status": "ok",
-    "label": "jpadilla/pyjwt",
-    "findings": 110,
-    "seconds": 15.77
+    "url": "https://github.com/jpadilla/pyjwt/tree/16231abfd1d8eab4953e8779b3017b859c88565e",
+    "status": "error",
+    "error": "IngestError: Could not download from github.com (_ssl.c:1059: The handshake operation timed out). Check the network or upload the zip instead."
   },
   {
     "repo": "java-jwt",
-    "url": "https://github.com/auth0/java-jwt",
-    "status": "ok",
-    "label": "auth0/java-jwt",
-    "findings": 0,
-    "seconds": 4.53
+    "url": "https://github.com/auth0/java-jwt/tree/1d589a4c1c3ca3ed56dd453be7a8a55b6f41dde0",
+    "status": "error",
+    "error": "IngestError: Could not download from github.com (_ssl.c:1059: The handshake operation timed out). Check the network or upload the zip instead."
   },
   {
     "repo": "node-jsonwebtoken",
-    "url": "https://github.com/auth0/node-jsonwebtoken",
-    "status": "ok",
-    "label": "auth0/node-jsonwebtoken",
-    "findings": 34,
-    "seconds": 1.74
+    "url": "https://github.com/auth0/node-jsonwebtoken/tree/b924272f29192e12926b5414546f7c5bfcc9579d",
+    "status": "error",
+    "error": "IngestError: Could not download from github.com (_ssl.c:1059: The handshake operation timed out). Check the network or upload the zip instead."
   }
 ]

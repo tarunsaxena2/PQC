@@ -1,0 +1,354 @@
+{
+  "rows": [
+    {
+      "repo": "pyjwt",
+      "language": "python",
+      "sha": "16231abfd1d8eab4953e8779b3017b859c88565e",
+      "loc": 7632,
+      "files_scanned": 34,
+      "files_skipped": 0,
+      "scan_seconds": 2.453,
+      "findings": 110,
+      "by_primitive": {
+        "ECC": 90,
+        "RSA": 17,
+        "SHA": 3
+      },
+      "unsupported_language_findings": 5,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "python-rsa",
+      "language": "python",
+      "sha": "42b0e14ffbeeb9d99d1037e6440a2cc61780e4ea",
+      "loc": 3680,
+      "files_scanned": 32,
+      "files_skipped": 0,
+      "scan_seconds": 1.176,
+      "findings": 91,
+      "by_primitive": {
+        "RSA": 82,
+        "SHA": 9
+      },
+      "unsupported_language_findings": 1,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "python-ecdsa",
+      "language": "python",
+      "sha": "bff40c6cf2340148d410d5b3def0e949c547caf1",
+      "loc": 16913,
+      "files_scanned": 36,
+      "files_skipped": 0,
+      "scan_seconds": 4.147,
+      "findings": 126,
+      "by_primitive": {
+        "ECC": 34,
+        "RSA": 37,
+        "SHA": 55
+      },
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "pynacl",
+      "language": "python",
+      "sha": "b9e7c8a0fcb2ade351c9860cfedf8f338955c48d",
+      "loc": 10633,
+      "files_scanned": 443,
+      "files_skipped": 1,
+      "scan_seconds": 6.753,
+      "findings": 43,
+      "by_primitive": {
+        "RSA": 41,
+        "SHA": 2
+      },
+      "unsupported_language_findings": 63,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "paramiko",
+      "language": "python",
+      "sha": "0e9ccb91e0f9a68f2587233d523ad7fe46e730fe",
+      "loc": 24143,
+      "files_scanned": 96,
+      "files_skipped": 0,
+      "scan_seconds": 3.932,
+      "findings": 57,
+      "by_primitive": {
+        "AES": 6,
+        "ECC": 33,
+        "RSA": 15,
+        "SHA": 3
+      },
+      "unsupported_language_findings": 7,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "certbot",
+      "language": "python",
+      "sha": "0b98752f94bc07edaebc10567a3b04cb532f6021",
+      "loc": 60453,
+      "files_scanned": 478,
+      "files_skipped": 0,
+      "scan_seconds": 13.159,
+      "findings": 123,
+      "by_primitive": {
+        "ECC": 67,
+        "RSA": 20,
+        "SHA": 36
+      },
+      "unsupported_language_findings": 19,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "pycryptodome",
+      "language": "python",
+      "sha": "740cb4574ca3d5995910c2533c4032906f86cdb8",
+      "loc": 59395,
+      "files_scanned": 530,
+      "files_skipped": 0,
+      "scan_seconds": 17.733,
+      "findings": 1101,
+      "by_primitive": {
+        "AES": 684,
+        "DSA": 5,
+        "ECC": 175,
+        "RSA": 139,
+        "SHA": 98
+      },
+      "unsupported_language_findings": 100,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "cpython",
+      "language": "python",
+      "sha": "ed797baf68c5b7e32b1f94f263a2eae4de4011e4",
+      "loc": 1006254,
+      "files_scanned": 3555,
+      "files_skipped": 6,
+      "scan_seconds": 217.639,
+      "findings": 332,
+      "by_primitive": {
+        "AES": 13,
+        "ECC": 10,
+        "RSA": 239,
+        "SHA": 70
+      },
+      "unsupported_language_findings": 43,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "java-jwt",
+      "language": "java",
+      "sha": "1d589a4c1c3ca3ed56dd453be7a8a55b6f41dde0",
+      "loc": 12558,
+      "files_scanned": 92,
+      "files_skipped": 0,
+      "scan_seconds": 1.542,
+      "findings": 0,
+      "by_primitive": {},
+      "unsupported_language_findings": 12,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "jjwt",
+      "language": "java",
+      "sha": "fb71496164c71442d08adec4571d9616ed5e1b8d",
+      "loc": 39423,
+      "files_scanned": 447,
+      "files_skipped": 0,
+      "scan_seconds": 2.962,
+      "findings": 0,
+      "by_primitive": {},
+      "unsupported_language_findings": 26,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "commons-codec",
+      "language": "java",
+      "sha": "bbcb88433ebf69310774c07f26bbb8b2762795f1",
+      "loc": 50298,
+      "files_scanned": 186,
+      "files_skipped": 0,
+      "scan_seconds": 6.723,
+      "findings": 33,
+      "by_primitive": {
+        "RNG": 33
+      },
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "tink-java",
+      "language": "java",
+      "sha": "9b1d726706c757d5a9fba228c0864e619003028d",
+      "loc": 264043,
+      "files_scanned": 1335,
+      "files_skipped": 0,
+      "scan_seconds": 43.432,
+      "findings": 79,
+      "by_primitive": {
+        "AES": 19,
+        "ECC": 31,
+        "RNG": 9,
+        "RSA": 20
+      },
+      "unsupported_language_findings": 3,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "bc-java",
+      "language": "java",
+      "sha": "85d1fa7e763b6fa08c631bfce86287653caec45d",
+      "loc": 1411524,
+      "files_scanned": 8457,
+      "files_skipped": 1,
+      "scan_seconds": 431.15,
+      "findings": 1168,
+      "by_primitive": {
+        "AES": 223,
+        "DH": 34,
+        "DSA": 56,
+        "ECC": 357,
+        "RNG": 106,
+        "RSA": 334,
+        "SHA": 58
+      },
+      "unsupported_language_findings": 132,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "node-jsonwebtoken",
+      "language": "javascript",
+      "sha": "b924272f29192e12926b5414546f7c5bfcc9579d",
+      "loc": 3949,
+      "files_scanned": 63,
+      "files_skipped": 0,
+      "scan_seconds": 0.554,
+      "findings": 34,
+      "by_primitive": {
+        "ECC": 8,
+        "RSA": 26
+      },
+      "unsupported_language_findings": 9,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "elliptic",
+      "language": "javascript",
+      "sha": "9b77436a59cc35eccf4ffb848259c8762a492ee7",
+      "loc": 8777,
+      "files_scanned": 27,
+      "files_skipped": 0,
+      "scan_seconds": 2.534,
+      "findings": 8,
+      "by_primitive": {
+        "RNG": 3,
+        "RSA": 3,
+        "SHA": 2
+      },
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "node-forge",
+      "language": "javascript",
+      "sha": "723240415b25120d47146f982809fa69344ab890",
+      "loc": 46251,
+      "files_scanned": 116,
+      "files_skipped": 0,
+      "scan_seconds": 4.533,
+      "findings": 84,
+      "by_primitive": {
+        "AES": 7,
+        "RNG": 6,
+        "RSA": 15,
+        "SHA": 56
+      },
+      "unsupported_language_findings": 1,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "jose",
+      "language": "javascript",
+      "sha": "408077285541d63e37590604ff7946ef90595463",
+      "loc": 22396,
+      "files_scanned": 150,
+      "files_skipped": 0,
+      "scan_seconds": 2.439,
+      "findings": 105,
+      "by_primitive": {
+        "AES": 1,
+        "ECC": 53,
+        "RSA": 51
+      },
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "noble-curves",
+      "language": "javascript",
+      "sha": "e7316eb26d4d052bd6786cd954c1ed33b8484ec0",
+      "loc": 34754,
+      "files_scanned": 75,
+      "files_skipped": 0,
+      "scan_seconds": 4.008,
+      "findings": 5,
+      "by_primitive": {
+        "ECC": 2,
+        "SHA": 3
+      },
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "crypto-js",
+      "language": "javascript",
+      "sha": "ac34a5a584337b33a2e567f50d96819a96ac44bf",
+      "loc": 9003,
+      "files_scanned": 105,
+      "files_skipped": 0,
+      "scan_seconds": 0.89,
+      "findings": 0,
+      "by_primitive": {},
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    },
+    {
+      "repo": "shiro",
+      "language": "java",
+      "sha": "f839b783506ae75e44d70385107fa0bd51cc1426",
+      "loc": 86581,
+      "files_scanned": 860,
+      "files_skipped": 0,
+      "scan_seconds": 8.084,
+      "findings": 0,
+      "by_primitive": {},
+      "unsupported_language_findings": 0,
+      "timed_out": false,
+      "errors": []
+    }
+  ],
+  "not_fetched": [],
+  "corpus_problems": []
+}
