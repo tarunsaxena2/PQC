@@ -113,16 +113,6 @@
       "note": ""
     },
     {
-      "name": "nimbus-jose-jwt",
-      "language": "java",
-      "url": "https://github.com/connect2id/nimbus-jose-jwt",
-      "sha": null,
-      "size_class": "medium",
-      "web_flow": false,
-      "recall_annotate": false,
-      "note": ""
-    },
-    {
       "name": "tink-java",
       "language": "java",
       "url": "https://github.com/tink-crypto/tink-java",
@@ -201,6 +191,16 @@
       "web_flow": false,
       "recall_annotate": false,
       "note": ""
+    },
+    {
+      "name": "shiro",
+      "language": "java",
+      "url": "https://github.com/apache/shiro",
+      "sha": "f839b783506ae75e44d70385107fa0bd51cc1426",
+      "size_class": "medium",
+      "web_flow": false,
+      "recall_annotate": false,
+      "note": "application framework that uses crypto"
     }
   ]
 }
