@@ -5,207 +5,207 @@ py-001,python-rsa,rsa/cli.py,79,python,RSA,RSA-GEN-PYTHON-RSA,"(pub_key, priv_ke
 >79:     (pub_key, priv_key) = rsa.newkeys(keysize)
  80: 
  81:     # Save public key
- 82:     if cli.pubout:",,,,
+ 82:     if cli.pubout:",yes,yes,Claude (AI),RSA key generation
 py-002,paramiko,paramiko/kex_group14.py,103,python,RSA,RSA-MODEXP,"K = pow(self.f, self.x, self.P)"," 100:         if (self.f < 1) or (self.f > self.P - 1):
  101:             raise SSHException('Server kex ""f"" is out of range')
  102:         sig = m.get_binary()
 >103:         K = pow(self.f, self.x, self.P)
  104:         # okay, build up the hash H of
  105:         # (V_C || V_S || I_C || I_S || K_S || e || f || K)
- 106:         hm = Message()",,,,
+ 106:         hm = Message()",no,,Claude (AI),"misattributed: DH shared-secret modexp (kex_group14), not RSA"
 py-003,cpython,Tools/jit/_targets.py,99,python,SHA,HASH-SHA2-HASHLIB,hasher = hashlib.sha256()," 96:         return nop
  97: 
  98:     def _compute_digest(self) -> str:
 >99:         hasher = hashlib.sha256()
  100:         hasher.update(self.triple.encode())
  101:         hasher.update(self.debug.to_bytes())
- 102:         hasher.update(self.cflags.encode())",,,,
+ 102:         hasher.update(self.cflags.encode())",yes,yes,Claude (AI),"real hashlib call, but a build-cache digest (non-security)"
 py-004,certbot,acme/src/acme/crypto_util.py,16,python,RSA,RSA-IMPORT-CRYPTOGRAPHY,"from cryptography.hazmat.primitives.asymmetric import dsa, rsa, ec, ed25519, ed448, types"," 13: 
  14: from cryptography import x509
  15: from cryptography.hazmat.primitives import hashes, serialization
 >16: from cryptography.hazmat.primitives.asymmetric import dsa, rsa, ec, ed25519, ed448, types
  17: from cryptography.hazmat.primitives.serialization import Encoding
  18: from OpenSSL import crypto
- 19: ",,,,
+ 19: ",no,,Claude (AI),"import line only, no use"
 py-005,pyjwt,jwt/algorithms.py,1015,python,ECC,ECC-EDDSA,"if isinstance(key, (Ed25519PrivateKey, Ed448PrivateKey))"," 1012: 
  1013:                 public_key = (
  1014:                     key.public_key()
 >1015:                     if isinstance(key, (Ed25519PrivateKey, Ed448PrivateKey))
  1016:                     else key
  1017:                 )
- 1018:                 public_key.verify(sig_bytes, msg_bytes)",,,,
+ 1018:                 public_key.verify(sig_bytes, msg_bytes)",no,,Claude (AI),"type check (isinstance), not the verify call"
 py-006,pycryptodome,lib/Crypto/PublicKey/DSA.py,408,python,SHA,HASH-SHA2-PYCRYPTODOME,V = [SHA256.new(seed + Integer(offset + j).to_bytes()).digest() for j in range(n + 1)]," 405:     offset = 1
  406:     upper_bit = 1 << (L - 1)
  407:     while True:
 >408:         V = [SHA256.new(seed + Integer(offset + j).to_bytes()).digest() for j in range(n + 1)]
  409:         V = [Integer.from_bytes(v) for v in V]
  410:         W = sum(
- 411:             [V[i] * (1 << (i * outlen)) for i in range(n)], (V[n] & ((1 << b_) - 1)) * (1 << (n * outlen))",,,,
+ 411:             [V[i] * (1 << (i * outlen)) for i in range(n)], (V[n] & ((1 << b_) - 1)) * (1 << (n * outlen))",yes,yes,Claude (AI),SHA-256 inside FIPS 186 DSA parameter generation
 py-007,python-ecdsa,src/ecdsa/ecdsa.py,114,python,RSA,RSA-MODEXP,"pow(x, 3, curve.p()) + (curve.a() * x) + curve.b()"," 111: 
  112:         # Compute the curve point with x as x-coordinate
  113:         alpha = (
 >114:             pow(x, 3, curve.p()) + (curve.a() * x) + curve.b()
  115:         ) % curve.p()
  116:         beta = numbertheory.square_root_mod_prime(alpha, curve.p())
- 117:         y = beta if beta % 2 == 0 else curve.p() - beta",,,,
+ 117:         y = beta if beta % 2 == 0 else curve.p() - beta",no,,Claude (AI),"misattributed: elliptic-curve equation, not RSA"
 py-008,pynacl,src/nacl/bindings/crypto_kx.py,49,python,RSA,RSA-WRAPPER-CALL,"res = lib.crypto_kx_keypair(public_key, secret_key)"," 46:     """"""
  47:     public_key = ffi.new(""unsigned char[]"", crypto_kx_PUBLIC_KEY_BYTES)
  48:     secret_key = ffi.new(""unsigned char[]"", crypto_kx_SECRET_KEY_BYTES)
 >49:     res = lib.crypto_kx_keypair(public_key, secret_key)
  50:     ensure(res == 0, ""Key generation failed."", raising=exc.CryptoError)
  51: 
- 52:     return (",,,,
+ 52:     return (",no,,Claude (AI),"misattributed: libsodium X25519 key-exchange keypair, not RSA"
 py-009,python-rsa,rsa/pkcs1.py,59,python,SHA,HASH-SHA2-HASHLIB,"""SHA-256"": hashlib.sha256,"," 56:     ""MD5"": hashlib.md5,
  57:     ""SHA-1"": hashlib.sha1,
  58:     ""SHA-224"": hashlib.sha224,
 >59:     ""SHA-256"": hashlib.sha256,
  60:     ""SHA-384"": hashlib.sha384,
  61:     ""SHA-512"": hashlib.sha512,
- 62:     ""SHA3-256"": hashlib.sha3_256,",,,,
+ 62:     ""SHA3-256"": hashlib.sha3_256,",yes,yes,Claude (AI),hash constructor registry for PKCS#1 signing; hash not called on this line
 py-010,paramiko,paramiko/pkey.py,214,python,ECC,ECC-EDDSA,"elif isinstance(loaded, asymmetric.ed25519.Ed25519PrivateKey):"," 211:         key_class = None
  212:         if isinstance(loaded, asymmetric.rsa.RSAPrivateKey):
  213:             key_class = RSAKey
 >214:         elif isinstance(loaded, asymmetric.ed25519.Ed25519PrivateKey):
  215:             key_class = Ed25519Key
  216:         elif isinstance(loaded, asymmetric.ec.EllipticCurvePrivateKey):
- 217:             key_class = ECDSAKey",,,,
+ 217:             key_class = ECDSAKey",no,,Claude (AI),type check (isinstance) to pick key class
 py-011,cpython,Lib/wsgiref/simple_server.py,113,python,RSA,RSA-PUBLIC-EXP,self.raw_requestline = self.rfile.readline(65537)," 110:     def handle(self):
  111:         """"""Handle a single HTTP request""""""
  112: 
 >113:         self.raw_requestline = self.rfile.readline(65537)
  114:         if len(self.raw_requestline) > 65536:
  115:             self.requestline = ''
- 116:             self.request_version = ''",,,,
+ 116:             self.request_version = ''",no,,Claude (AI),non-crypto: 65537 is a readline size limit
 py-012,certbot,certbot/src/certbot/_internal/client.py,199,python,RSA,RSA-GEN-CRYPTOGRAPHY,rsa_key = generate_private_key(," 196:         config.email = None
  197: 
  198:     # Each new registration shall use a fresh new key
 >199:     rsa_key = generate_private_key(
  200:             public_exponent=65537,
  201:             key_size=config.rsa_key_size,
- 202:             backend=default_backend())",,,,
+ 202:             backend=default_backend())",yes,yes,Claude (AI),RSA key generation
 py-013,pyjwt,jwt/algorithms.py,321,python,SHA,HASH-SHA2-HASHLIB,SHA384: ClassVar[HashlibHash] = hashlib.sha384," 318:     """"""
  319: 
  320:     SHA256: ClassVar[HashlibHash] = hashlib.sha256
 >321:     SHA384: ClassVar[HashlibHash] = hashlib.sha384
  322:     SHA512: ClassVar[HashlibHash] = hashlib.sha512
  323: 
- 324:     def __init__(self, hash_alg: HashlibHash) -> None:",,,,
+ 324:     def __init__(self, hash_alg: HashlibHash) -> None:",yes,yes,Claude (AI),"hash constructor used for HS384; reference, not a call"
 py-014,pycryptodome,lib/Crypto/Math/_IntegerBase.py,263,python,RSA,RSA-MODEXP,"if pow(root, 2, p) != n:"," 260: 
  261:         if p % 4 == 3:
  262:             root = pow(n, (p + 1) // 4, p)
 >263:             if pow(root, 2, p) != n:
  264:                 raise ValueError(""Cannot compute square root"")
  265:             return root
- 266: ",,,,
+ 266: ",no,,Claude (AI),"misattributed: modular square root / Miller-Rabin helper, generic number theory"
 py-015,python-ecdsa,src/ecdsa/ellipticcurve.py,701,python,RSA,RSA-MANUAL-INVFUNC,"z = numbertheory.inverse_mod(z, p)"," 698:         if z == 1:
  699:             return y
  700:         p = self.__curve.p()
 >701:         z = numbertheory.inverse_mod(z, p)
  702:         return y * z**3 % p
  703: 
- 704:     def scale(self):",,,,
+ 704:     def scale(self):",no,,Claude (AI),"misattributed: ECC point scaling (modular inverse), not RSA"
 py-016,pynacl,src/nacl/signing.py,189,python,RSA,RSA-WRAPPER-CALL,"public_key, secret_key = nacl.bindings.crypto_sign_seed_keypair(seed)"," 186:                 f""{nacl.bindings.crypto_sign_SEEDBYTES} bytes long""
  187:             )
  188: 
 >189:         public_key, secret_key = nacl.bindings.crypto_sign_seed_keypair(seed)
  190: 
  191:         self._seed = seed
- 192:         self._signing_key = secret_key",,,,
+ 192:         self._signing_key = secret_key",no,,Claude (AI),"misattributed: libsodium Ed25519 keypair, not RSA"
 py-017,python-rsa,rsa/core.py,79,python,RSA,RSA-MODEXP,"M2 = pow(cyphertext, exp2, q)"," 76:     coef, ts = ts[0], ts[1:]
  77: 
  78:     M1 = pow(cyphertext, exp1, p)
 >79:     M2 = pow(cyphertext, exp2, q)
  80:     h = ((M1 - M2) * coef) % p
  81:     m = M2 + q * h
- 82: ",,,,
+ 82: ",yes,yes,Claude (AI),RSA CRT decryption
 py-018,paramiko,paramiko/kex_mlkem.py,76,python,ECC,ECC-ECDH,X25519PrivateKey.generate()," 73:             return False
  74:         try:
  75:             mlkem.MLKEM768PrivateKey.generate()
 >76:             X25519PrivateKey.generate()
  77:         except UnsupportedAlgorithm:
  78:             return False
- 79:         return True",,,,
+ 79:         return True",yes,yes,Claude (AI),"X25519 keygen, but used only to probe whether the algorithm is supported"
 py-019,cpython,Lib/http/server.py,442,python,RSA,RSA-PUBLIC-EXP,self.raw_requestline = self.rfile.readline(65537)," 439: 
  440:         """"""
  441:         try:
 >442:             self.raw_requestline = self.rfile.readline(65537)
  443:             if len(self.raw_requestline) > 65536:
  444:                 self.requestline = ''
- 445:                 self.request_version = ''",,,,
+ 445:                 self.request_version = ''",no,,Claude (AI),non-crypto: 65537 is a readline size limit
 py-020,certbot,certbot/src/certbot/crypto_util.py,264,python,RSA,RSA-GEN-CRYPTOGRAPHY,"key = rsa.generate_private_key(public_exponent=65537, key_size=bits)"," 261:         if bits < 2048:
  262:             raise errors.Error(""Unsupported RSA key length: {}"".format(bits))
  263: 
 >264:         key = rsa.generate_private_key(public_exponent=65537, key_size=bits)
  265:     elif key_type == 'ecdsa':
  266:         if not elliptic_curve:
- 267:             raise errors.Error(""When key_type == ecdsa, elliptic_curve must be set."")",,,,
+ 267:             raise errors.Error(""When key_type == ecdsa, elliptic_curve must be set."")",yes,yes,Claude (AI),RSA key generation
 py-021,pyjwt,jwt/algorithms.py,54,python,ECC,ECC-EDDSA,"Ed448PrivateKey,"," 51:         EllipticCurvePublicNumbers,
  52:     )
  53:     from cryptography.hazmat.primitives.asymmetric.ed448 import (
 >54:         Ed448PrivateKey,
  55:         Ed448PublicKey,
  56:     )
- 57:     from cryptography.hazmat.primitives.asymmetric.ed25519 import (",,,,
+ 57:     from cryptography.hazmat.primitives.asymmetric.ed25519 import (",no,,Claude (AI),"import line only, no use"
 py-022,pycryptodome,lib/Crypto/Math/_IntegerBase.py,332,python,RSA,RSA-MODEXP,"z = pow(self.__class__(base), m, self)"," 329:             m >>= 1
  330:             a += 1
  331: 
 >332:         z = pow(self.__class__(base), m, self)
  333:         if z in (1, minus_one):
  334:             return True
- 335:         for _j in range(1, a):",,,,
+ 335:         for _j in range(1, a):",no,,Claude (AI),"misattributed: Miller-Rabin primality helper, generic number theory"
 py-023,python-ecdsa,src/ecdsa/numbertheory.py,242,python,RSA,RSA-MANUAL-INVFUNC,"def inverse_mod(a, m):"," 239: # adding the ""no branch"" pragma to all branches
  240: if GMPY2:  # pragma: no branch
  241: 
 >242:     def inverse_mod(a, m):
  243:         """"""Inverse of a mod m.""""""
  244:         if a == 0:  # pragma: no branch
- 245:             return 0",,,,
+ 245:             return 0",no,,Claude (AI),"function definition of modular inverse, generic math"
 py-024,pynacl,src/nacl/bindings/crypto_kx.py,76,python,RSA,RSA-WRAPPER-CALL,"res = lib.crypto_kx_seed_keypair(public_key, secret_key, seed)"," 73:         f""Seed must be a {crypto_kx_SEED_BYTES} byte long bytes sequence"",
  74:         raising=exc.TypeError,
  75:     )
 >76:     res = lib.crypto_kx_seed_keypair(public_key, secret_key, seed)
  77:     ensure(res == 0, ""Key generation failed."", raising=exc.CryptoError)
  78: 
- 79:     return (",,,,
+ 79:     return (",no,,Claude (AI),"misattributed: libsodium X25519 key-exchange keypair, not RSA"
 py-025,python-rsa,rsa/util.py,20,python,RSA,RSA-IMPORT-PYTHON-RSA,import rsa.key," 17: import sys
  18: from optparse import OptionParser
  19: 
 >20: import rsa.key
  21: 
  22: 
- 23: def private_to_public() -> None:",,,,
+ 23: def private_to_public() -> None:",no,,Claude (AI),"import line only, no use"
 py-026,paramiko,paramiko/pkey.py,40,python,ECC,ECC-EDDSA,from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey," 37: from cryptography.hazmat.primitives.asymmetric.ec import (
  38:     EllipticCurvePrivateKey,
  39: )
 >40: from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
  41: from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey
  42: from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
- 43: ",,,,
+ 43: ",no,,Claude (AI),"import line only, no use"
 py-027,cpython,Doc/includes/mp_newtype.py,82,python,RSA,RSA-MODEXP,"print('op.pow(2, 94) =', op.pow(2, 94))"," 79: 
  80:     op = manager.operator()
  81:     print('op.add(23, 45) =', op.add(23, 45))
 >82:     print('op.pow(2, 94) =', op.pow(2, 94))
  83:     print('op._exposed_ =', op._exposed_)
  84: 
- 85: ##",,,,
+ 85: ##",no,,Claude (AI),"non-crypto: multiprocessing demo, op.pow(2, 94)"
 py-028,certbot,certbot/src/certbot/crypto_util.py,563,python,SHA,HASH-SHA2-HASHLIB,sha256 = hashlib.sha256()," 560:     :returns: sha256 digest of the file in hexadecimal
  561:     :rtype: str
  562:     """"""
 >563:     sha256 = hashlib.sha256()
  564:     with open(filename, 'r') as file_d:
  565:         sha256.update(file_d.read().encode('UTF-8'))
- 566:     return sha256.hexdigest()",,,,
+ 566:     return sha256.hexdigest()",yes,yes,Claude (AI),SHA-256 file digest (integrity checksum)
 py-029,pyjwt,jwt/algorithms.py,881,python,ECC,ECC-CURVE-NAME,curve_obj = SECP256K1()," 878:                     ) from None
  879:             elif curve == ""secp256k1"":
  880:                 if len(x) == len(y) == 32:
 >881:                     curve_obj = SECP256K1()
  882:                 else:
  883:                     raise InvalidKeyError(
- 884:                         ""Coords should be 32 bytes for curve secp256k1""",,,,
+ 884:                         ""Coords should be 32 bytes for curve secp256k1""",yes,yes,Claude (AI),secp256k1 curve object when loading a JWK
 py-030,pycryptodome,lib/Crypto/Signature/eddsa.py,170,python,SHA,HASH-SHA2-PYCRYPTODOME,k_hash = SHA512.new(dom2 + R_pk + self._A + PHM).digest()," 167:         # Step 3
  168:         R_pk = EccKey(point=r * self._key._curve.G)._export_eddsa_public()
  169:         # Step 4
 >170:         k_hash = SHA512.new(dom2 + R_pk + self._A + PHM).digest()
  171:         k = Integer.from_bytes(k_hash, ""little"") % self._order
  172:         # Step 5
- 173:         s = (r + k * self._key._d) % self._order",,,,
+ 173:         s = (r + k * self._key._d) % self._order",yes,yes,Claude (AI),SHA-512 step of Ed25519 signing

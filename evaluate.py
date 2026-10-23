@@ -364,11 +364,12 @@ def _context(directory, rel, line):
     return "\n".join("%s%d: %s" % (">" if n == line else " ", n, lines[n - 1][:160]) for n in range(lo, hi + 1))
 
 
-# Test code, benchmarks and fixtures are not what a migration team has to fix first, and a crypto call in a test
+# Test code, benchmarks, examples and fixtures are not what a migration team has to fix first, and a crypto call in a test
 # is nearly always "real", which would inflate precision. They are still scanned and counted in docs/evaluation.md;
 # they are only left out of the precision SAMPLE that people label.
 SAMPLE_EXCLUDED_DIRS = {"test", "tests", "__tests__", "spec", "specs", "selftest", "testdata", "fixtures",
-                        "benchmark", "benchmarks", "bench", "testing"}
+                        "benchmark", "benchmarks", "bench", "testing", "tap", "test-d", "examples", "example",
+                        "cookbook", "demo", "demos", "samples"}
 _TEST_NAME = re.compile(r"(^test_.*\.py$|_test\.py$|^conftest\.py$|\.(test|spec)\.[cm]?[jt]sx?$)", re.IGNORECASE)
 _TEST_NAME_JAVA = re.compile(r"(Tests?\.java$|^Test[A-Z0-9_].*\.java$)")      # case-sensitive: Latest.java is not a test
 

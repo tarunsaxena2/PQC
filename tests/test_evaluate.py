@@ -289,6 +289,13 @@ class SampleableTest(unittest.TestCase):
         self.check("benchmark/thirdparty/minerva_attack.py", "python", False)
         self.check("tests/fixtures/sample.py", "python", False)
 
+    def test_examples_and_type_tests_are_dropped(self):
+        self.check("tap/jwks.ts", "javascript", False)
+        self.check("test-d/api.ts", "javascript", False)
+        self.check("cookbook/jws.mjs", "javascript", False)
+        self.check("examples/tls.js", "javascript", False)
+        self.check("misc/src/main/java/org/x/examples/CreateSignedMail.java", "java", False)
+
     def test_wrong_language_file_is_dropped(self):
         self.check("benchmark/minerva_attack.py", "javascript", False)
         self.check("tools/gen.py", "java", False)

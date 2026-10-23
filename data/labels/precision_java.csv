@@ -5,207 +5,207 @@ java-001,tink-java,src/main/java/com/google/crypto/tink/mac/internal/ChunkedAesC
 >70:         new SecretKeySpec(this.key.getAesKey().toByteArray(InsecureSecretKeyAccess.get()), ""AES""));
  71: 
  72:     // Generate subkeys; https://tools.ietf.org/html/rfc4493#section-2.3
- 73:     byte[] zeroes = new byte[AesUtil.BLOCK_SIZE];",,,,
+ 73:     byte[] zeroes = new byte[AesUtil.BLOCK_SIZE];",yes,yes,Claude (AI),
 java-002,bc-java,misc/src/main/java/org/bouncycastle/mail/smime/examples/CreateSignedMail.java,113,java,RSA,JAVA-KPG-RSA,"KeyPairGenerator    kpg  = KeyPairGenerator.getInstance(""RSA"", ""BC"");"," 110:         //
  111:         // set up our certs
  112:         //
 >113:         KeyPairGenerator    kpg  = KeyPairGenerator.getInstance(""RSA"", ""BC"");
  114: 
  115:         kpg.initialize(1024, new SecureRandom());
- 116: ",,,,
+ 116: ",yes,yes,Claude (AI),"example code, RSA-1024 keygen"
 java-003,tink-java,src/main/java/com/google/crypto/tink/subtle/Kwp.java,67,java,AES,JAVA-SECRETKEYSPEC-AES,"aesKey = new SecretKeySpec(key, ""AES"");"," 64:     if (key.length != 16 && key.length != 32) {
  65:       throw new GeneralSecurityException(""Unsupported key length"");
  66:     }
 >67:     aesKey = new SecretKeySpec(key, ""AES"");
  68:   }
  69: 
- 70:   /**",,,,
+ 70:   /**",yes,yes,Claude (AI),
 java-004,bc-java,prov/src/main/java/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,581,java,AES,JAVA-SECRETKEYSPEC-AES,"c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));"," 578:     {
  579:         Cipher c = helper.createCipher(algorithm);
  580: 
 >581:         c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));
  582: 
  583:         return c;
- 584:     }",,,,
+ 584:     }",yes,yes,Claude (AI),
 java-005,tink-java,examples/android/helloworld/app/src/main/java/com/helloworld/TinkApplication.java,76,java,RNG,JAVA-RNG-MATH-RANDOM,int waitTimeMillis = (int) (Math.random() * maxWaitTimeMillis);," 73:   }
  74: 
  75:   private static void sleepRandomAmount(int maxWaitTimeMillis) {
 >76:     int waitTimeMillis = (int) (Math.random() * maxWaitTimeMillis);
  77:     try {
  78:       Thread.sleep(waitTimeMillis);
- 79:     } catch (InterruptedException ex) {",,,,
+ 79:     } catch (InterruptedException ex) {",no,,Claude (AI),non-security: Math.random for retry jitter (sleep)
 java-006,bc-java,prov/src/main/jdk1.4/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,981,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"");"," 978:             Cipher c;
  979:             if (provider == null)
  980:             {
 >981:                 c = Cipher.getInstance(""AES/CCM/NoPadding"");
  982:             }
  983:             else
- 984:             {",,,,
+ 984:             {",yes,yes,Claude (AI),
 java-007,tink-java,src/main/java/com/google/crypto/tink/prf/internal/PrfAesCmac.java,76,java,AES,JAVA-SECRETKEYSPEC-AES,"keySpec = new SecretKeySpec(key, ""AES"");"," 73:   private PrfAesCmac(final byte[] key) throws GeneralSecurityException {
  74:     Validators.validateAesKeySize(key.length);
  75: 
 >76:     keySpec = new SecretKeySpec(key, ""AES"");
  77:     generateSubKeys();
  78:   }
- 79: ",,,,
+ 79: ",yes,yes,Claude (AI),
 java-008,bc-java,prov/src/main/jdk1.4/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,985,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);"," 982:             }
  983:             else
  984:             {
 >985:                 c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);
  986:             }
  987: 
- 988:             c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));",,,,
+ 988:             c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));",yes,yes,Claude (AI),
 java-009,tink-java,src/main/java/com/google/crypto/tink/hybrid/internal/X25519Conscrypt.java,138,java,ECC,JAVA-KEYAGREEMENT-XDH,"KeyAgreement keyAgreementA = KeyAgreement.getInstance(""XDH"", provider);"," 135:         new X509EncodedKeySpec(Bytes.concat(x25519X509Prefix, peersPublicValue));
  136:     PublicKey publicKey = keyFactory.generatePublic(publicKeySpec);
  137: 
 >138:     KeyAgreement keyAgreementA = KeyAgreement.getInstance(""XDH"", provider);
  139:     keyAgreementA.init(privateKey);
  140:     keyAgreementA.doPhase(publicKey, /* lastPhase= */ true);
- 141:     return keyAgreementA.generateSecret();",,,,
+ 141:     return keyAgreementA.generateSecret();",yes,yes,Claude (AI),X25519 key agreement
 java-010,bc-java,misc/src/main/java/org/bouncycastle/cms/examples/AuthenticodeTimeStampExample.java,220,java,RSA,JAVA-KPG-RSA,"KeyPairGenerator g = KeyPairGenerator.getInstance(""RSA"", BC);"," 217:     private static KeyPair generateRsaKeyPair()
  218:         throws Exception
  219:     {
 >220:         KeyPairGenerator g = KeyPairGenerator.getInstance(""RSA"", BC);
  221:         g.initialize(2048);
  222:         return g.generateKeyPair();
- 223:     }",,,,
+ 223:     }",yes,yes,Claude (AI),"example code, RSA keygen"
 java-011,tink-java,src/main/java/com/google/crypto/tink/aead/subtle/AesGcmSiv.java,63,java,AES,JAVA-CIPHER-AES,"Cipher cipher = Cipher.getInstance(""AES/GCM-SIV/NoPadding"", conscryptProvider);"," 60:     }
  61:     if (conscryptProvider != null) {
  62:       try {
 >63:         Cipher cipher = Cipher.getInstance(""AES/GCM-SIV/NoPadding"", conscryptProvider);
  64:         if (isAesGcmSivCipher(cipher)) {
  65:           return cipher;
- 66:         }",,,,
+ 66:         }",yes,yes,Claude (AI),
 java-012,bc-java,pkix/src/main/java/org/bouncycastle/cms/jcajce/EnvelopedDataHelper.java,471,java,AES,JAVA-IV-STATIC,"cipher.init(Cipher.DECRYPT_MODE, sKey, new IvParameterSpec(new byte[8]));"," 468:                         || encAlg.equals(CMSEnvelopedDataGenerator.IDEA_CBC)
  469:                         || encAlg.equals(CMSEnvelopedDataGenerator.CAST5_CBC))
  470:                     {
 >471:                         cipher.init(Cipher.DECRYPT_MODE, sKey, new IvParameterSpec(new byte[8]));
  472:                     }
  473:                     else
- 474:                     {",,,,
+ 474:                     {",no,,Claude (AI),"misattributed: zero IV is for 8-byte-block ciphers (IDEA/CAST5), not AES"
 java-013,tink-java,src/main/java/com/google/crypto/tink/aead/internal/AesGcmJceUtil.java,57,java,AES,JAVA-SECRETKEYSPEC-AES,"return new SecretKeySpec(key, ""AES"");"," 54: 
  55:   public static SecretKey getSecretKey(final byte[] key) throws GeneralSecurityException {
  56:     Validators.validateAesKeySize(key.length);
 >57:     return new SecretKeySpec(key, ""AES"");
  58:   }
  59: 
- 60:   public static AlgorithmParameterSpec getParams(final byte[] iv) {",,,,
+ 60:   public static AlgorithmParameterSpec getParams(final byte[] iv) {",yes,yes,Claude (AI),
 java-014,bc-java,prov/src/main/jdk1.3/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,979,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);"," 976:             }
  977:             else
  978:             {
 >979:                 c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);
  980:                 algParams = AlgorithmParameters.getInstance(""CCM"", provider.getName());
  981:             }
- 982: ",,,,
+ 982: ",yes,yes,Claude (AI),
 java-015,tink-java,src/main/java/com/google/crypto/tink/subtle/AesSiv.java,235,java,AES,JAVA-SECRETKEYSPEC-AES,"new SecretKeySpec(this.aesCtrKey, ""AES""),"," 232: 
  233:     aesCtr.init(
  234:         Cipher.DECRYPT_MODE,
 >235:         new SecretKeySpec(this.aesCtrKey, ""AES""),
  236:         new IvParameterSpec(ivForJavaCrypto));
  237: 
- 238:     int offset = AesUtil.BLOCK_SIZE + outputPrefix.length;",,,,
+ 238:     int offset = AesUtil.BLOCK_SIZE + outputPrefix.length;",yes,yes,Claude (AI),
 java-016,bc-java,prov/src/main/jdk1.3/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,778,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);"," 775:             }
  776:             else
  777:             {
 >778:                 c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);
  779:             }
  780: 
- 781:             c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));",,,,
+ 781:             c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));",yes,yes,Claude (AI),
 java-017,tink-java,src/main/java/com/google/crypto/tink/aead/internal/AesGcmSiv.java,112,java,AES,JAVA-SECRETKEYSPEC-AES,"keySpec = new SecretKeySpec(key, ""AES"");"," 109:       throws GeneralSecurityException {
  110:     this.outputPrefix = outputPrefix;
  111:     Validators.validateAesKeySize(key.length);
 >112:     keySpec = new SecretKeySpec(key, ""AES"");
  113:     this.cipherSupplier = cipherSupplier;
  114:   }
- 115: ",,,,
+ 115: ",yes,yes,Claude (AI),
 java-018,bc-java,prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/compositekem/CompositeMLKEMEngine.java,218,java,RSA,JAVA-CIPHER-RSA,"Cipher rsaCipher = (tradProv == null) ? Cipher.getInstance(""RSA/NONE/OAEPPadding"")"," 215: 
  216:             if (""RSA"".equals(tradAlg))
  217:             {
 >218:                 Cipher rsaCipher = (tradProv == null) ? Cipher.getInstance(""RSA/NONE/OAEPPadding"")
  219:                     : Cipher.getInstance(""RSA/NONE/OAEPPadding"", tradProv);
  220: 
- 221:                 rsaCipher.init(Cipher.ENCRYPT_MODE, tradPK, oaepSpec, getRandom());",,,,
+ 221:                 rsaCipher.init(Cipher.ENCRYPT_MODE, tradPK, oaepSpec, getRandom());",yes,yes,Claude (AI),RSA-OAEP inside composite ML-KEM
 java-019,tink-java,src/main/java/com/google/crypto/tink/integration/android/AndroidKeystoreAesGcm.java,75,java,RNG,JAVA-RNG-MATH-RANDOM,int waitTimeMillis = (int) (Math.random() * MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);," 72:   }
  73: 
  74:   private static void sleepRandomAmount() {
 >75:     int waitTimeMillis = (int) (Math.random() * MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);
  76:     try {
  77:       Thread.sleep(waitTimeMillis);
- 78:     } catch (InterruptedException ex) {",,,,
+ 78:     } catch (InterruptedException ex) {",no,,Claude (AI),non-security: Math.random for retry jitter (sleep)
 java-020,bc-java,prov/src/main/java/org/bouncycastle/jcajce/provider/asymmetric/compositekem/CompositeMLKEMEngine.java,166,java,SHA,JAVA-DIGEST-SHA3-256,"digest = MessageDigest.getInstance(""SHA3-256"");"," 163:         MessageDigest digest;
  164:         try
  165:         {
 >166:             digest = MessageDigest.getInstance(""SHA3-256"");
  167:         }
  168:         catch (NoSuchAlgorithmException e)
- 169:         {",,,,
+ 169:         {",yes,yes,Claude (AI),
 java-021,tink-java,src/main/java/com/google/crypto/tink/subtle/AesEaxJce.java,112,java,AES,JAVA-SECRETKEYSPEC-AES,"keySpec = new SecretKeySpec(key, ""AES"");"," 109:     }
  110:     this.ivSizeInBytes = ivSizeInBytes;
  111:     Validators.validateAesKeySize(key.length);
 >112:     keySpec = new SecretKeySpec(key, ""AES"");
  113:     cmac = createCmac(key);
  114:     this.outputPrefix = outputPrefix;
- 115:   }",,,,
+ 115:   }",yes,yes,Claude (AI),
 java-022,bc-java,prov/src/main/jdk1.4/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,509,java,AES,JAVA-SECRETKEYSPEC-AES,"c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));"," 506:                     c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);
  507:                 }
  508: 
 >509:                 c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));
  510: 
  511: 
- 512:                 String keyAlg = Strings.toUpperCase(key.getAlgorithm());",,,,
+ 512:                 String keyAlg = Strings.toUpperCase(key.getAlgorithm());",yes,yes,Claude (AI),
 java-023,tink-java,src/main/java/com/google/crypto/tink/aead/internal/AesGcmSiv.java,67,java,AES,JAVA-SECRETKEYSPEC-AES,"cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(testKey, ""AES""), params);"," 64:     try {
  65:       // Use test vector to validate that cipher implements AES GCM SIV.
  66:       AlgorithmParameterSpec params = getParams(testNounce);
 >67:       cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(testKey, ""AES""), params);
  68:       cipher.updateAAD(testAad);
  69:       byte[] output = cipher.doFinal(testResult, 0, testResult.length);
- 70:       return Bytes.equal(output, testPlaintext);",,,,
+ 70:       return Bytes.equal(output, testPlaintext);",yes,yes,Claude (AI),AES-GCM-SIV self-check with a test vector (provider validation)
 java-024,bc-java,prov/src/main/jdk1.3/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,407,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"");"," 404:                 Cipher c;
  405:                 if (provider == null)
  406:                 {
 >407:                     c = Cipher.getInstance(""AES/CCM/NoPadding"");
  408:                 }
  409:                 else
- 410:                 {",,,,
+ 410:                 {",yes,yes,Claude (AI),
 java-025,tink-java,src/main/java/com/google/crypto/tink/integration/android/AndroidKeystoreKmsClient.java,187,java,RNG,JAVA-RNG-MATH-RANDOM,int waitTimeMillis = (int) (Math.random() * MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);," 184:   }
  185: 
  186:   private static void sleepRandomAmount() {
 >187:     int waitTimeMillis = (int) (Math.random() * MAX_WAIT_TIME_MILLISECONDS_BEFORE_RETRY);
  188:     try {
  189:       Thread.sleep(waitTimeMillis);
- 190:     } catch (InterruptedException ex) {",,,,
+ 190:     } catch (InterruptedException ex) {",no,,Claude (AI),non-security: Math.random for retry jitter (sleep)
 java-026,bc-java,prov/src/main/jdk1.3/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,774,java,AES,JAVA-CIPHER-AES,"c = Cipher.getInstance(""AES/CCM/NoPadding"");"," 771:             Cipher c;
  772:             if (provider == null)
  773:             {
 >774:                 c = Cipher.getInstance(""AES/CCM/NoPadding"");
  775:             }
  776:             else
- 777:             {",,,,
+ 777:             {",yes,yes,Claude (AI),
 java-027,tink-java,src/main/java/com/google/crypto/tink/mac/internal/ChunkedAesCmacConscrypt.java,59,java,AES,JAVA-SECRETKEYSPEC-AES,"return new SecretKeySpec(key.getAesKey().toByteArray(InsecureSecretKeyAccess.get()), ""AES"");"," 56: 
  57:   @AccessesPartialKey
  58:   private static SecretKeySpec toSecretKeySpec(AesCmacKey key) {
 >59:     return new SecretKeySpec(key.getAesKey().toByteArray(InsecureSecretKeyAccess.get()), ""AES"");
  60:   }
  61: 
- 62:   private ChunkedAesCmacConscrypt(AesCmacKey key, Provider conscrypt)",,,,
+ 62:   private ChunkedAesCmacConscrypt(AesCmacKey key, Provider conscrypt)",yes,yes,Claude (AI),
 java-028,bc-java,prov/src/main/jdk1.4/org/bouncycastle/jcajce/provider/keystore/bcfks/BcFKSKeyStoreSpi.java,419,java,AES,JAVA-SECRETKEYSPEC-AES,"c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));"," 416:                     c = Cipher.getInstance(""AES/CCM/NoPadding"", provider);
  417:                 }
  418: 
 >419:                 c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(keyBytes, ""AES""));
  420: 
  421:                 byte[] encryptedKey = c.doFinal(encodedKey);
- 422: ",,,,
+ 422: ",yes,yes,Claude (AI),
 java-029,tink-java,src/main/java/com/google/crypto/tink/subtle/AesGcmHkdfStreaming.java,246,java,AES,JAVA-SECRETKEYSPEC-AES,"return new SecretKeySpec(key, ""AES"");"," 243: 
  244:   private SecretKeySpec deriveKeySpec(byte[] salt, byte[] aad) throws GeneralSecurityException {
  245:     byte[] key = Hkdf.computeHkdf(hkdfAlg, ikm, salt, aad, keySizeInBytes);
 >246:     return new SecretKeySpec(key, ""AES"");
  247:   }
  248: 
- 249:   /**",,,,
+ 249:   /**",yes,yes,Claude (AI),
 java-030,bc-java,pkix/src/main/java/org/bouncycastle/pkcs/jcajce/JcePKCSPBEOutputEncryptorBuilder.java,341,java,AES,JAVA-SECRETKEYSPEC-AES,"key = new SecretKeySpec(key.getEncoded(), ""AES"");"," 338: 
  339:             if (algName.indexOf(""AES"") >= 0)
  340:             {
 >341:                 key = new SecretKeySpec(key.getEncoded(), ""AES"");
  342:             }
  343:         }
- 344: ",,,,
+ 344: ",yes,yes,Claude (AI),
