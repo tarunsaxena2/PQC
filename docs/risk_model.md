@@ -1,95 +1,121 @@
-# Risk model (Phase 2, draft v0.2, 24 October 2026)
+# Risk model (Phase 2, draft v0.3, 24 October 2026)
 
-Status: **draft**. Items marked **OPEN** need a decision or a value from the v3 design or from sir. Nothing marked OPEN is a measured result. The assumption values in section 5 are **provisional**: chosen by Tarun on 24 October 2026 because sir has not yet given values. Every score, table and report that uses them must say "provisional assumptions" until sir confirms or changes them.
+Source: Team Task Plan v3, section 4 (design) and section 5 (assumptions). Code: `src/risk_score.py`. Weights: `data/risk_weights.json` (version v0.1, frozen on Week 1 Day 5). Tests: `tests/test_risk_score.py`.
+
+The assumption values in section 4 below are the **proposals of plan v3 and are not yet agreed with sir**. Every score, table and report that uses them must say "provisional assumptions" until sir confirms or changes them.
 
 ## 1. What the percentage is
 
-The risk percentage is a transparent weighted score from 0 to 100. It is **not a probability** that anyone will break the system. Every term, weight and input is written in one place so a reader can recompute it.
+A transparent weighted score from 0 to 100. It is **not a probability** that anyone attacks the system. Every factor, weight and threshold is written down in one file and tested. Every quantum result in this project comes from the Aer simulator at toy size; larger sizes use a formula and are labelled "estimate".
 
-Every quantum result in this project comes from the Aer simulator at toy size (N = 15 and N = 21). Large sizes use a formula and are labelled "estimate".
-
-Each result is reported three ways: **quantum %**, **classical %** and **overall %**, per project and per layer, with a sensitivity range. Every number in a report names the version of the code and data it was measured on.
+Each result is reported as **quantum %**, **classical %** and **overall %**, per layer and per project, with a range over Z = 5, 10, 20 and, from Week 2, a sensitivity range. Every number in a report names the version of the code and data it was measured on.
 
 ## 2. What is scored
 
-Two target projects at pinned commits. The pinned repositories are never edited.
-
-| Project | Commit | Phase 1 findings |
+| Project | Pinned commit | Phase 1 findings |
 |---|---|---|
 | Final-Year-project-part1 (image) | bb6d944 | 21 |
 | Secure-Video-Steganography (video) | 4514806 | 10 |
 
-Source of the counts: `outputs/findings.json`, scanner version 5. Re-check them after Vaibhav re-runs `run_pipeline.py` on his clones (Week 1, Day 1).
+Source of the counts: `outputs/findings.json`, scanner version 5. Plan v3 says to regenerate these from code on Week 1 Day 5 and name the commit; until then they are unverified.
 
 ## 3. Layers
 
-| Layer | What it protects | Findings today (image / video) |
-|---|---|---|
-| encryption | the cipher that hides the payload (RSA key generation, encrypt, decrypt) | 21 / 9 |
-| frame_key | the secret that picks which frames or pixels carry the payload | 0 / 1 |
-| integrity | what detects a change to the payload | 0 / 0 |
+| Layer | Meaning | Image project | Video project | Findings today (image / video) |
+|---|---|---|---|---|
+| L1 encryption | cipher that hides the payload | textbook RSA | textbook RSA (function default 1024 bits; UI offers 1024, 2048, 3072) | 21 / 9 |
+| L2 frame-selection key | secret that picks the frames | none (keyless embedding) | SHA-256 of a passphrase | 0 / 1 |
+| L3 integrity | detects change to the payload | none | CRC32 (not cryptographic; a key-check oracle) | 0 / 0 |
+| L5 signature | sender authenticity | none | none | not scored today |
 
-Not seen by the scanner: the CRC integrity check in the video project is not cryptography, so it produces no finding. It is added as a declared fact in Week 3, Day 1. The image project has no frame-selection key in the findings. **OPEN:** confirm with Vaibhav whether the image project has a pixel-selection secret that the scanner cannot see.
+The hiding layer (LSB, XOR-LSB) is measured by steganalysis and is **not part of the percentage**. CRC32 is not cryptography, so the scanner produces no finding for it; it is added as a declared fact in Week 3, Day 1.
 
-## 4. How a finding gets its layer
-
-Implemented in `src/layers.py`. The first matching rule wins. A finding is never changed or dropped.
+**How a finding gets its layer** (`src/layers.py`, first match wins; a finding is never changed or dropped):
 
 | Rule | Condition | Layer |
 |---|---|---|
-| L1 | file name contains `frame_select` | frame_key |
+| L1 | file name contains `frame_select` | frame key |
 | L2 | purpose is `sign` or `verify`, or the primitive is a hash | integrity |
-| L3 | primitive is a cipher or key-exchange primitive (RSA, ECC, DH, DSA, AES, ...) | encryption |
+| L3 | primitive is a cipher or key-exchange primitive | encryption |
 | none | anything else | unassigned (shown in the report) |
 
-These rules are our assumptions, not facts about the projects. L1 depends on a file name; if the video project renames the file, the rule must be updated. A test checks that no finding of the two pinned projects is unassigned.
+These rules are assumptions, not facts about the projects. A test checks that no finding of the two pinned projects is unassigned.
 
-## 5. Inputs that are assumptions
+## 4. Assumptions (provisional, from plan v3 section 5)
 
-**All values in this section are provisional.** Chosen by Tarun, 24 October 2026, pending sir. Where Phase 1 already had a default in `src/risk.py`, that default is kept.
-
-| Symbol | Meaning (my reading of the roadmap) | Provisional value | Why this value |
+| Input | Meaning | Provisional value | Agreed with sir |
 |---|---|---|---|
-| X | how long the data must stay secret (shelf life) | 10 years | Phase 1 default. A hidden message that matters should stay secret for about a decade. |
-| Y | time needed to migrate to post-quantum cryptography | 3 years | Phase 1 default. Both projects are small, so 3 years is generous. |
-| Z | years until a quantum computer can break the key | headline 10, also shown at 5 and 20 | The roadmap asks for the range 5, 10, 20. The middle value is the headline. Phase 1 used 15, which is not in this range, so Phase 2 headline numbers are not comparable with Phase 1 numbers. |
-| exposure | how exposed the system is, 0 to 1 | 0.5 (partner / ordinary channel) | The stego image or video is made to be sent over an ordinary channel to a known receiver, so an eavesdropper can capture it. The apps themselves are not public services, so 0.95 would overstate it. Range to test later: 0.1 and 0.95. |
-| S | data sensitivity, 0 to 1 | 0.5 | Phase 1 default. |
+| X | years the hidden message must stay secret | 5 (also test 2 and 10) | date: ______ |
+| Y | years needed to migrate to a post-quantum scheme | 2 | date: ______ |
+| Z | years until a large quantum computer exists | 10 central, scenarios 5 and 20 | date: ______ |
+| Exposure | who can obtain the stego file | assume it is public | date: ______ |
+| Attacker | what the attacker has | stego file and public key, no secret | date: ______ |
+| Analyzer scope | what the Stego Analyzer accepts | our own image formats only | date: ______ |
 
-Effect of Z on harvest-now-decrypt-later (H), using the Phase 1 formula `H = clamp(0.5 + (X + Y - Z) / 20)`. H applies to public-key confidentiality only; signatures get H = 0.
+These values are in `data/risk_weights.json` under `assumptions` until Vaibhav stores the agreed ones in `data/manual_facts.json` with the date (Week 1, Day 3). When sir gives values, replace them, write his name and the date, remove "provisional", and re-run the scores. Results made with old values stay labelled with the version they were measured on.
 
-| Z | X + Y - Z | H |
-|---|---|---|
-| 5 | 8 | 0.90 |
-| 10 | 3 | 0.65 |
-| 20 | -7 | 0.15 |
+The worked reference values in section 6 are computed with X = 5, Y = 2, Z = 10.
 
-**OPEN:** confirm that X, Y and Z in the roadmap mean what the table says (Mosca's inequality, as coded in `src/risk.py`).
+## 5. Factors and formulas
 
-**When sir gives values:** replace the table values, write sir's name and the date, remove "provisional", and re-run the scores. Results made with the old values stay labelled with the version they were measured on.
+Six factors, each 0 to 100, higher = riskier.
 
-## 6. What exists from Phase 1 and is reused
+| Factor | How it is scored |
+|---|---|
+| F1 quantum exposure | Shor-broken public key = 100. Grover-weakened symmetric or hash: effective bits 128 or more = 10, 112 to 127 = 30, below 112 = 60. NIST PQC (ML-KEM, ML-DSA, SLH-DSA) with AES-256 = 5 |
+| F2 qubit cost | q = 2n + 3 logical qubits. 100 x (1 - (log10(q) - 2) / 3), limited to 20 to 100. Shor-broken layers only |
+| F3 classical key weakness | Modulus up to 512 bits = 100, below 1024 = 80, below 2048 = 50, 2048 or more = 10 |
+| F4 construction weakness | No padding and deterministic = 100. Deterministic framing or key-check oracle = 80. Padding without AEAD = 40. AES-GCM or OAEP = 5 |
+| F5 data lifetime | Mosca: 100 x (X + Y) / Z, limited to 100. Gated: F5_eff = F5 x F1 / 100 |
+| F6 exposure | Ciphertext extractable without a secret: keyless = 100. Keyed but bypassable (video header scan) = 90. Keyed and not bypassable = 30. Gated: F6_eff = F6 x max(F3, F4) / 100; if F3 does not apply, F4 alone |
 
-`src/risk.py` scores one finding from 0 to 100 as `100 * (0.40 Q + 0.25 C + 0.15 H + 0.10 E + 0.10 S * max(Q, C))`, where Q is the quantum term, C the classical weakness, H harvest-now-decrypt-later, E exposure and S data sensitivity. Bands: 80 Critical, 60 High, 35 Medium, below that Low. It uses 2n+3 logical qubits for RSA.
+| Quantity | Formula |
+|---|---|
+| Quantum % | 0.50 F1 + 0.25 F2 + 0.25 F5_eff |
+| Classical % | 0.40 F3 + 0.30 F4 + 0.30 F6_eff |
+| Overall % | 0.60 Quantum + 0.40 Classical |
+| Project score | 0.7 x worst layer + 0.3 x average of layers |
+| Bands | below 25 Low, 25 to 49 Moderate, 50 to 74 High, 75 and above Critical |
 
-## 7. What Phase 2 adds
+A factor that does not apply to a layer is left out and the other weights in its group are re-scaled. F2 and F3 apply only to Shor-broken public-key layers.
 
-- One score per layer and per project, with quantum % and classical % shown separately.
-- Weights in one file (`risk_weights.json`, Week 1, Day 3) and a sensitivity range from changing each weight by 20% (Week 2, Day 5).
-- The same engine scores the migrated (ML-KEM-768 + AES-256-GCM) configuration, so the score drop is measured, not claimed.
+## 6. Worked reference values
 
-**OPEN, needed from the v3 design before Day 3:**
+Reproduced by the code and checked by `tests/test_risk_score.py` (X = 5, Y = 2, Z = 10; F6 = 100, keyless).
 
-1. What factors F1 to F6 are, and which of them feed the quantum and classical parts.
-2. How quantum %, classical % and overall % are combined into one overall number.
-3. The band limits for the Phase 2 score (the Phase 1 limits above may or may not carry over).
-4. The worked values the Day 4 tests must reproduce (the roadmap lists four triples; I need the inputs that give each one).
+| Case | Quantum % | Classical % | Overall % |
+|---|---|---|---|
+| RSA-512 without padding | 84.1 | 100.0 | 90.4 |
+| RSA-1024 without padding | 81.6 | 80.0 | 80.9 |
+| RSA-2048 with OAEP | 79.1 | 8.5 | 50.8 |
+| ML-KEM-768 + AES-256-GCM | 4.5 | 5.0 | 4.7 |
 
-One lead for item 2, not confirmed: the four worked values in the roadmap are all consistent with overall = 0.6 x quantum + 0.4 x classical, and no other quantum weight fits all four. This must be checked against the v3 design before it is used.
+RSA-2048 with OAEP still scores High because Shor's algorithm breaks it; padding fixes classical weaknesses only. The ML-KEM layer scores Low because every factor that depends on a breakable algorithm is gated by F1, and exposure is gated by the layer's weakness.
 
-## 8. Known limits
+## 7. Readings and extensions I had to choose
+
+Plan v3 does not settle these. They are our choices, written here so they can be challenged.
+
+1. **F3 band edges.** "Up to 512 = 100, below 1024 = 80, below 2048 = 50, 2048 or more = 10" is read as: 512 or less = 100; 513 to 1023 = 80; 1024 to 2047 = 50; 2048 or more = 10. This reading reproduces the RSA-1024 worked value (80.0).
+2. **F4 for AES-GCM and OAEP** is 5; plan v3 gives a range of 0 to 10 and the worked values use 5.
+3. **Grover effective bits** are the key (or preimage) bits divided by 2: AES-256 and SHA-256 give 128.
+4. **Bands use the score rounded to one decimal**, so the number shown and the band always agree.
+5. **Project quantum % and classical %** use the same weakest-link rule as the project score. Plan v3 defines the rule only for the project score.
+6. **Inputs for the video layers** (F4 and F6 for the SHA-256 frame key and for CRC32) are set in Week 3, Day 1 with the video layers; they are not decided here.
+7. **Assumptions are in `risk_weights.json`** for now so that the code runs; the agreed values move to `manual_facts.json` on Week 1, Day 3.
+
+## 8. How the score is shown to be trustworthy
+
+- Reference order and monotonic tests: a bigger key or added padding never raises a score; RSA-512 without padding > RSA-1024 without padding > RSA-2048 with OAEP > ML-KEM-768 + AES-256-GCM.
+- Z scenarios 5, 10 and 20: a smaller Z never lowers a score.
+- Sensitivity (Week 2, Day 5): each weight changed by 20 percent, and random weight draws; report the score range and whether rankings stay the same.
+- Consistency with attacks (Week 2): layers we really broke must score higher than layers we did not.
+- Before and after (Week 3): the same engine scores the migrated prototypes.
+
+## 9. Known limits
 
 - The score ranks and compares; it does not predict.
-- Weights and X, Y, Z are our choices, agreed with sir, and shown as a range.
+- Weights are our choice and are not fitted to data. There is no ground truth for a probability.
+- X, Y, Z and exposure are assumptions until sir agrees them.
 - Layer rules depend on file names and on what the scanner can detect.
 - Quantum runs show that the algorithm works at toy size. They are not evidence that RSA-1024 or RSA-2048 can be broken today.
