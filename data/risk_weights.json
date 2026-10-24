@@ -1,6 +1,6 @@
 {
   "version": "v0.1",
-  "status": "v0.1 values are those of Team Task Plan v3, section 4. They are frozen on Week 1 Day 5 and change only if the sensitivity study shows an unstable ranking; each change is documented.",
+  "status": "v0.1, frozen 24 October 2026 (Week 1 Day 5). Values are those of Team Task Plan v3, section 4. They change only if the sensitivity study shows an unstable ranking; each change gets a new version number and a note in docs/risk_model.md. tests/test_weights_frozen.py guards them.",
   "quantum": {"F1": 0.50, "F2": 0.25, "F5": 0.25},
   "classical": {"F3": 0.40, "F4": 0.30, "F6": 0.30},
   "overall": {"quantum": 0.60, "classical": 0.40},
