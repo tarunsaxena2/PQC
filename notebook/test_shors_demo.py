@@ -7,6 +7,8 @@ Run with:  python -m unittest test_shors_demo -v
 
 import unittest
 
+import pytest
+
 from shors_demo import (
     factors_from_bitstring,
     factors_from_period,
@@ -44,6 +46,7 @@ class TestFactorsFromBitstring(unittest.TestCase):
         self.assertIsNone(factors_from_bitstring("1000"))          # phase 1/2
 
 
+@pytest.mark.slow
 class TestReliabilityAcrossRuns(unittest.TestCase):
     """Run the whole circuit several times; each run has many attempts."""
 

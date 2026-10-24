@@ -7,6 +7,8 @@ Run with:  python -m unittest test_shors_demo_n21 -v
 
 import unittest
 
+import pytest
+
 from shors_demo import (
     A21,
     N21,
@@ -50,6 +52,7 @@ class TestN21PostProcessing(unittest.TestCase):
         self.assertIsNone(decode("10101011"))          # 171 -> phase ~2/3
 
 
+@pytest.mark.slow
 class TestN21ReliabilityAcrossRuns(unittest.TestCase):
     """Run the whole circuit several times; each run has many attempts."""
 
