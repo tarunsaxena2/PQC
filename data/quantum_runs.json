@@ -1,0 +1,74 @@
+{
+ "schema_version": 1,
+ "runs": [
+  {
+   "schema_version": 1,
+   "id": "q1_shor_n15-20261024T062338Z",
+   "experiment": "q1_shor_n15",
+   "timestamp_utc": "2026-10-24T06:23:38+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor",
+    "N": 15,
+    "a": 7,
+    "n_count": 4
+   },
+   "shots": 1024,
+   "seed": 1878434985,
+   "seed_label": "q1_shor_n15_a7",
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "0000": 246,
+    "0100": 251,
+    "1000": 265,
+    "1100": 262
+   },
+   "circuit": {
+    "qubits": 8,
+    "clbits": 4,
+    "depth": 5,
+    "ops": {
+     "h": 4,
+     "measure": 4,
+     "x": 1,
+     "ccircuit-42": 1,
+     "ccircuit-49": 1,
+     "QFT_dagger": 1
+    },
+    "construction": "hand-compiled controlled multipliers (SWAP/X patterns), N = 15 only; inverse QFT from H, CP, SWAP"
+   },
+   "result": {
+    "true_period": 4,
+    "factors_expected": [
+     3,
+     5
+    ],
+    "success_shots": 513,
+    "success_rate": 0.5009765625,
+    "theory_success_rate": 0.5,
+    "theory_outcomes": {
+     "0": 0.25,
+     "4": 0.25,
+     "8": 0.25,
+     "12": 0.25
+    },
+    "chi_square_vs_theory": {
+     "chi_square": 0.9453125,
+     "dof": 3,
+     "p_value": 0.8144813404722688,
+     "unexpected_outcomes": []
+    }
+   },
+   "code": {
+    "commit": "428e3c2",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Success needs the guessed period to give both factors of 15."
+  }
+ ]
+}
