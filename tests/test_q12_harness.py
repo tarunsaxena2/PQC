@@ -68,26 +68,26 @@ def test_pack_puts_the_first_field_in_the_lowest_bits():
         pack((4, 2))
 
 
-# ----- Qiskit part: the harness must agree with the Q1 multiplier circuits -----
-from src.q1_shor_n15 import controlled_u, multiplier_circuit          # noqa: E402
+# ----- Qiskit part: the harness must agree with the generic Q1 multiplier circuits -----
+from src.q1_circuit import controlled_u, multiplier_circuit            # noqa: E402
 from src.q12_harness import check_circuit                              # noqa: E402
-from src.shor_core import N15, PATTERNS, UNITS, apply_pattern          # noqa: E402
+from src.shor_core import UNITS                                        # noqa: E402
 
 
-def _multiplied(m, x):
-    return (m * x) % N15 if 1 <= x <= N15 - 1 else apply_pattern(PATTERNS[m], x)
+def _times(m, n):
+    return lambda x: (m * x) % n if x < n else x
 
 
 @pytest.mark.parametrize("m", UNITS)
 def test_harness_passes_every_n15_multiplier(m):
-    report = check_circuit(multiplier_circuit(m), lambda x: _multiplied(m, x))
+    report = check_circuit(multiplier_circuit(m, 15), _times(m, 15))
     assert report["passed"] and report["states_checked"] == 16
 
 
 def test_harness_catches_a_broken_multiplier():
-    broken = multiplier_circuit(7)
+    broken = multiplier_circuit(7, 15)
     broken.x(0)                                                    # one extra gate
-    report = check_circuit(broken, lambda x: _multiplied(7, x))
+    report = check_circuit(broken, _times(7, 15))
     assert not report["passed"] and report["failure_count"] == 16
 
 
@@ -95,7 +95,7 @@ def test_harness_checks_a_controlled_gate_with_pack():
     from qiskit import QuantumCircuit
     m = 4
     qc = QuantumCircuit(5)
-    qc.append(controlled_u(7, 2), [0, 1, 2, 3, 4])               # control = qubit 0, work = qubits 1..4
+    qc.append(controlled_u(7, 2, 15), [0, 1, 2, 3, 4])           # control = qubit 0, work = qubits 1..4
     inputs = [pack((c, 1), (x, 4)) for c in (0, 1) for x in range(16)]
-    expected = lambda i: pack((i & 1, 1), (_multiplied(m, i >> 1) if i & 1 else i >> 1, 4))
+    expected = lambda i: pack((i & 1, 1), (_times(m, 15)(i >> 1) if i & 1 else i >> 1, 4))
     assert check_circuit(qc, expected, inputs)["passed"]

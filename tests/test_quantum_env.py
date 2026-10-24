@@ -59,3 +59,9 @@ def test_installed_versions_match_the_pins_in_requirements():
     assert "qiskit" in pins and "qiskit-aer" in pins, "pin qiskit and qiskit-aer with == in requirements.txt"
     assert installed["qiskit"] == pins["qiskit"]
     assert installed["qiskit_aer"] == pins["qiskit-aer"]
+
+
+def test_record_has_both_seeds_and_a_run_time():
+    rec = run_circuit(_bell(), 100, "env_test_bell")
+    assert rec["seed_simulator"] == rec["seed_transpiler"] == rec["seed"]
+    assert isinstance(rec["run_time_seconds"], float) and rec["run_time_seconds"] >= 0

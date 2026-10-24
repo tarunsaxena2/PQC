@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import platform
+import time
 
 MASTER_SEED = 20261023
 RUN_LABEL = "Aer simulator, toy size"
@@ -40,7 +41,8 @@ def run_circuit(circuit, shots: int, seed_label: str, *, memory: bool = False,
                 master_seed: int = MASTER_SEED) -> dict:
     """Run a circuit on the Aer simulator with a derived seed.
 
-    Returns a dict with counts, shots, seed, seed_label, backend, label and versions.
+    Returns a dict with counts, shots, seed, seed_simulator, seed_transpiler (both equal to seed), seed_label,
+    run_time_seconds (transpile + run), backend, label and versions.
     With memory=True it also returns "memory": one bitstring per shot.
     """
     from qiskit import transpile
@@ -48,12 +50,17 @@ def run_circuit(circuit, shots: int, seed_label: str, *, memory: bool = False,
 
     seed = derive_seed(seed_label, master_seed)
     simulator = AerSimulator()
+    started = time.perf_counter()
     compiled = transpile(circuit, simulator, seed_transpiler=seed)
     result = simulator.run(compiled, shots=shots, seed_simulator=seed, memory=memory).result()
+    elapsed = time.perf_counter() - started
     record = {
         "counts": dict(result.get_counts()),
         "shots": shots,
         "seed": seed,
+        "seed_simulator": seed,
+        "seed_transpiler": seed,
+        "run_time_seconds": round(elapsed, 3),
         "seed_label": seed_label,
         "backend": "AerSimulator",
         "label": RUN_LABEL,

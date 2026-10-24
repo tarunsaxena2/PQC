@@ -27,26 +27,36 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNS_PATH = ROOT / "data" / "quantum_runs.json"
 SCHEMA_VERSION = 1
 REQUIRED_KEYS = ("schema_version", "id", "experiment", "timestamp_utc", "label", "backend", "problem", "shots",
-                 "seed", "seed_label", "versions", "counts", "circuit", "result", "code")
+                 "seed", "seed_simulator", "seed_transpiler", "seed_label", "run_time_seconds", "versions",
+                 "counts", "circuit", "circuit_diagram", "result", "code")
 REQUIRED_VERSION_KEYS = ("python", "qiskit", "qiskit_aer")
 
 
-def code_version() -> dict:
-    """Git commit of the code that made the run, and whether files had uncommitted changes."""
+EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams")      # outputs of runs, not code
+
+
+def code_version(root: Path = ROOT) -> dict:
+    """Git commit of the code that made the run, and whether code files had uncommitted changes.
+
+    The evidence files themselves (the records and the diagrams) do not count as changed code.
+    """
     try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True,
                                 text=True, timeout=15, check=True).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True,
-                                    text=True, timeout=15, check=True).stdout.strip())
-        return {"commit": commit, "dirty": dirty}
+        status = subprocess.run(["git", "status", "--porcelain", "--", ".", *(f":(exclude){p}" for p in EVIDENCE_PATHS)],
+                                cwd=root, capture_output=True, text=True, timeout=15, check=True).stdout.strip()
+        return {"commit": commit, "dirty": bool(status)}
     except (OSError, subprocess.SubprocessError):
         return {"commit": "unknown", "dirty": None}
 
 
 def make_record(experiment: str, problem: dict, run: dict, circuit_info: dict, result: dict,
-                notes: str = "") -> dict:
-    """Build one evidence record. `run` is the dict returned by quantum_env.run_circuit()."""
-    now = datetime.now(timezone.utc)
+                diagram_path: str, notes: str = "", now: datetime | None = None) -> dict:
+    """Build one evidence record. `run` is the dict returned by quantum_env.run_circuit().
+
+    diagram_path is the circuit diagram file of this run (relative to the repository root).
+    """
+    now = now or datetime.now(timezone.utc)
     return {
         "schema_version": SCHEMA_VERSION,
         "id": f"{experiment}-{now:%Y%m%dT%H%M%SZ}",
@@ -57,10 +67,14 @@ def make_record(experiment: str, problem: dict, run: dict, circuit_info: dict, r
         "problem": copy.deepcopy(problem),
         "shots": run["shots"],
         "seed": run["seed"],
+        "seed_simulator": run["seed_simulator"],
+        "seed_transpiler": run["seed_transpiler"],
         "seed_label": run["seed_label"],
+        "run_time_seconds": run["run_time_seconds"],
         "versions": copy.deepcopy(run["versions"]),
         "counts": dict(sorted(run["counts"].items())),
         "circuit": copy.deepcopy(circuit_info),
+        "circuit_diagram": diagram_path,
         "result": copy.deepcopy(result),
         "code": code_version(),
         "notes": notes,
@@ -80,8 +94,14 @@ def validate_record(rec: dict) -> list:
         problems.append("backend must be 'AerSimulator'")
     if not isinstance(rec["id"], str) or not rec["id"]:
         problems.append("id must be a non-empty string")
-    if not isinstance(rec["seed"], int) or isinstance(rec["seed"], bool):
-        problems.append("seed must be an integer")
+    for key in ("seed", "seed_simulator", "seed_transpiler"):
+        if not isinstance(rec[key], int) or isinstance(rec[key], bool):
+            problems.append(f"{key} must be an integer")
+    run_time = rec["run_time_seconds"]
+    if isinstance(run_time, bool) or not isinstance(run_time, (int, float)) or run_time < 0:
+        problems.append("run_time_seconds must be a number of 0 or more")
+    if not isinstance(rec["circuit_diagram"], str) or not rec["circuit_diagram"]:
+        problems.append("circuit_diagram must be the path of the diagram file")
     for key in REQUIRED_VERSION_KEYS:
         if not isinstance(rec["versions"], dict) or not rec["versions"].get(key):
             problems.append(f"versions.{key} is missing")
