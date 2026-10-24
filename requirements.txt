@@ -8,8 +8,8 @@ pandas>=2.0,<4
 plotly>=5.20,<7
 
 # Stage 4: Shor's demo (the page lazy-imports this and falls back to data/demo_results.json)
-qiskit>=1.0,<3
-qiskit-aer>=0.14,<1
+qiskit==2.6.1
+qiskit-aer==0.18.0
 
 # Patch generation and the equivalence checks that run the "before" and "after" code
 kyber-py>=1.0,<2
