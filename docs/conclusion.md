@@ -9,7 +9,7 @@ Four results matter most:
 - **Public-key cryptography (RSA, ECC, DSA, DH) is the quantum-exposed part.** Shor's algorithm breaks it outright. Key exchange and encryption get ML-KEM-768, signatures get ML-DSA-65 (SLH-DSA for long-lived signatures), and a signature is never given a key-encapsulation recommendation.
 - **Symmetric cryptography (AES, SHA) is only weakened.** Grover's algorithm is a quadratic speed-up, not a break, so AES-256 and SHA-256 keep about 128-bit security.
 - **Urgency depends on how long the data must stay secret.** The risk score uses Mosca's inequality, so confidentiality findings rise when data has a long shelf life, while signatures do not.
-- **Some of the most urgent problems are not quantum at all.** Textbook RSA with no padding is deterministic, and very small keys can be broken on ordinary hardware. These are reported and scored separately from the quantum term.
+- **Some of the most urgent problems are not quantum at all.** Textbook RSA with no padding is deterministic, and very small keys can be broken on ordinary hardware. These are reported and scored separately from the quantum score.
 
 Measured results on the pinned corpus: `[RESULT: repos scanned, precision with interval, recall, patch correctness, as in docs/final_report.md section 10]`.
 
@@ -18,7 +18,7 @@ Measured results on the pinned corpus: `[RESULT: repos scanned, precision with i
 - Detection is pattern and syntax based. It misses obfuscated, generated or dynamically loaded cryptography, and an algorithm chosen at run time. Libraries that pass the algorithm name through a constructor or enum, or that implement a cipher themselves, produced few or no findings in the evaluation.
 - A key size that is not visible in the code is reported as unknown.
 - All quantum work runs on a simulator at toy sizes (N = 15, 21). It shows that the algorithm works; it is not evidence that RSA-1024 or RSA-2048 can be broken today.
-- Qubit figures are logical-qubit estimates. They exclude error correction, and physical qubit counts are far larger. The ECC and DH/DSA formulas are estimates to be checked before quoting.
+- Qubit figures are logical-qubit estimates. They exclude error-correction overhead, and physical qubit counts are far larger. The ECC and DH/DSA formulas are estimates to be checked before quoting.
 - Python patches are executed against a round-trip check; Java and JavaScript patches are only syntax-verified unless the optional tools are installed. The Python patches use educational libraries; production code should use liboqs, OpenSSL 3.5+ or BouncyCastle.
 - The AI second opinion is zero-shot, advisory and off by default. It is not a fine-tuned model.
 - Precision rests on about 30 labelled findings per language and recall on two annotated repos per language, so the intervals are wide. The corpus is not a random sample of software.
