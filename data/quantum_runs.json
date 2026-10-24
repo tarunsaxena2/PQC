@@ -3,9 +3,9 @@
  "runs": [
   {
    "schema_version": 1,
-   "id": "q1_shor-20261024T162129Z",
+   "id": "q1_shor-20261024T164006Z",
    "experiment": "q1_shor",
-   "timestamp_utc": "2026-10-24T16:21:29+00:00",
+   "timestamp_utc": "2026-10-24T16:40:06+00:00",
    "label": "Aer simulator, toy size",
    "backend": "AerSimulator",
    "problem": {
@@ -19,7 +19,7 @@
    "seed_simulator": 1878434985,
    "seed_transpiler": 1878434985,
    "seed_label": "q1_shor_n15_a7",
-   "run_time_seconds": 0.985,
+   "run_time_seconds": 1.051,
    "versions": {
     "python": "3.14.0",
     "qiskit": "2.6.1",
@@ -44,7 +44,7 @@
     },
     "construction": "matrix oracle built from pow(a, x, N) (plan v3 rule 8, Q1); inverse QFT from H, CP, SWAP"
    },
-   "circuit_diagram": "data/quantum_diagrams/q1_shor_n15_a7_20261024T162129Z.txt",
+   "circuit_diagram": "data/quantum_diagrams/q1_shor_n15_a7_20261024T164006Z.txt",
    "result": {
     "true_period": 4,
     "factors_found": [
@@ -69,16 +69,16 @@
     }
    },
    "code": {
-    "commit": "5c8da5f",
-    "dirty": true
+    "commit": "bb7da2f",
+    "dirty": false
    },
    "notes": "Aer simulator, toy size. Matrix oracle from pow(a, x, N). Success = the measured value gives a period from which gcd finds two factors of N."
   },
   {
    "schema_version": 1,
-   "id": "q1_shor-20261024T162152Z",
+   "id": "q1_shor-20261024T164022Z",
    "experiment": "q1_shor",
-   "timestamp_utc": "2026-10-24T16:21:52+00:00",
+   "timestamp_utc": "2026-10-24T16:40:22+00:00",
    "label": "Aer simulator, toy size",
    "backend": "AerSimulator",
    "problem": {
@@ -92,7 +92,7 @@
    "seed_simulator": 1946200721,
    "seed_transpiler": 1946200721,
    "seed_label": "q1_shor_n21_a2",
-   "run_time_seconds": 1.15,
+   "run_time_seconds": 1.361,
    "versions": {
     "python": "3.14.0",
     "qiskit": "2.6.1",
@@ -178,7 +178,7 @@
     },
     "construction": "matrix oracle built from pow(a, x, N) (plan v3 rule 8, Q1); inverse QFT from H, CP, SWAP"
    },
-   "circuit_diagram": "data/quantum_diagrams/q1_shor_n21_a2_20261024T162152Z.txt",
+   "circuit_diagram": "data/quantum_diagrams/q1_shor_n21_a2_20261024T164022Z.txt",
    "result": {
     "true_period": 6,
     "factors_found": [
@@ -203,8 +203,8 @@
     }
    },
    "code": {
-    "commit": "5c8da5f",
-    "dirty": true
+    "commit": "bb7da2f",
+    "dirty": false
    },
    "notes": "Aer simulator, toy size. Matrix oracle from pow(a, x, N). Success = the measured value gives a period from which gcd finds two factors of N."
   }
