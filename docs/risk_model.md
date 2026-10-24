@@ -1,6 +1,6 @@
-# Risk model (Phase 2, draft v0.1, 24 October 2026)
+# Risk model (Phase 2, draft v0.2, 24 October 2026)
 
-Status: **draft**. Items marked **OPEN** need a decision or a value from the v3 design or from sir. Nothing marked OPEN is a measured result.
+Status: **draft**. Items marked **OPEN** need a decision or a value from the v3 design or from sir. Nothing marked OPEN is a measured result. The assumption values in section 5 are **provisional**: chosen by Tarun on 24 October 2026 because sir has not yet given values. Every score, table and report that uses them must say "provisional assumptions" until sir confirms or changes them.
 
 ## 1. What the percentage is
 
@@ -46,14 +46,27 @@ These rules are our assumptions, not facts about the projects. L1 depends on a f
 
 ## 5. Inputs that are assumptions
 
-| Symbol | Meaning (my reading of the roadmap) | Value | Source |
-|---|---|---|---|
-| X | how long the data must stay secret (shelf life) | **OPEN** | sir, date **OPEN** |
-| Y | time needed to migrate | **OPEN** | sir, date **OPEN** |
-| Z | years until a quantum computer can break the key | shown as 5, 10 and 20 | sir, date **OPEN** |
-| exposure | how exposed the system is (internal, partner, public) | **OPEN** | sir, date **OPEN** |
+**All values in this section are provisional.** Chosen by Tarun, 24 October 2026, pending sir. Where Phase 1 already had a default in `src/risk.py`, that default is kept.
 
-The reading of X, Y and Z follows Mosca's inequality as already coded in `src/risk.py` (margin = shelf life + migration time - years to attack). **OPEN:** confirm that this is what X, Y and Z mean in the roadmap.
+| Symbol | Meaning (my reading of the roadmap) | Provisional value | Why this value |
+|---|---|---|---|
+| X | how long the data must stay secret (shelf life) | 10 years | Phase 1 default. A hidden message that matters should stay secret for about a decade. |
+| Y | time needed to migrate to post-quantum cryptography | 3 years | Phase 1 default. Both projects are small, so 3 years is generous. |
+| Z | years until a quantum computer can break the key | headline 10, also shown at 5 and 20 | The roadmap asks for the range 5, 10, 20. The middle value is the headline. Phase 1 used 15, which is not in this range, so Phase 2 headline numbers are not comparable with Phase 1 numbers. |
+| exposure | how exposed the system is, 0 to 1 | 0.5 (partner / ordinary channel) | The stego image or video is made to be sent over an ordinary channel to a known receiver, so an eavesdropper can capture it. The apps themselves are not public services, so 0.95 would overstate it. Range to test later: 0.1 and 0.95. |
+| S | data sensitivity, 0 to 1 | 0.5 | Phase 1 default. |
+
+Effect of Z on harvest-now-decrypt-later (H), using the Phase 1 formula `H = clamp(0.5 + (X + Y - Z) / 20)`. H applies to public-key confidentiality only; signatures get H = 0.
+
+| Z | X + Y - Z | H |
+|---|---|---|
+| 5 | 8 | 0.90 |
+| 10 | 3 | 0.65 |
+| 20 | -7 | 0.15 |
+
+**OPEN:** confirm that X, Y and Z in the roadmap mean what the table says (Mosca's inequality, as coded in `src/risk.py`).
+
+**When sir gives values:** replace the table values, write sir's name and the date, remove "provisional", and re-run the scores. Results made with the old values stay labelled with the version they were measured on.
 
 ## 6. What exists from Phase 1 and is reused
 
@@ -71,6 +84,8 @@ The reading of X, Y and Z follows Mosca's inequality as already coded in `src/ri
 2. How quantum %, classical % and overall % are combined into one overall number.
 3. The band limits for the Phase 2 score (the Phase 1 limits above may or may not carry over).
 4. The worked values the Day 4 tests must reproduce (the roadmap lists four triples; I need the inputs that give each one).
+
+One lead for item 2, not confirmed: the four worked values in the roadmap are all consistent with overall = 0.6 x quantum + 0.4 x classical, and no other quantum weight fits all four. This must be checked against the v3 design before it is used.
 
 ## 8. Known limits
 
