@@ -10,8 +10,8 @@ from qiskit.quantum_info import Statevector
 
 from src.evidence import load_runs
 from src.q12_harness import check_circuit, pack
-from src.q1_circuit import (build_shor_circuit, controlled_u, multiplier_circuit, multiplier_matrix, qft_dagger,
-                            work_qubits)
+from src.q1_circuit import (build_shor_circuit, controlled_matrix, controlled_u, multiplier_circuit,
+                            multiplier_matrix, qft_dagger, work_qubits)
 from src.q1_shor import run_q1, save_run
 from src.shor_core import PATTERNS, UNITS, apply_pattern
 
@@ -70,6 +70,15 @@ def test_controlled_gate_acts_only_when_control_is_one(a, power, n):
 
 def test_a_gate_that_does_nothing_is_left_out():
     assert controlled_u(7, 4, 15) is None                                   # 7^4 = 1 (mod 15)
+
+
+@pytest.mark.parametrize("n", [15, 21])
+def test_controlled_matrix_is_a_permutation_with_the_control_in_qubit_0(n):
+    for m in _units(n):
+        c, u = controlled_matrix(m, n), multiplier_matrix(m, n)
+        assert np.allclose(c @ c.T, np.eye(len(c)))
+        assert np.allclose(c[0::2, 0::2], np.eye(len(u)))               # control 0: identity on the work register
+        assert np.allclose(c[1::2, 1::2], u) and not c[0::2, 1::2].any() and not c[1::2, 0::2].any()
 
 
 # ----------------------------------------------------------------------------- QFT and circuit shape

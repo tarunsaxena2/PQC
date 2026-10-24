@@ -8,7 +8,8 @@ For any N and any a that is invertible mod N:
     then               inverse QFT (H, controlled-phase and SWAP gates) and measurement
 
 U^(2^k) is the permutation x -> (a^(2^k) * x) mod N on the states x < N (other states unchanged), built as a
-unitary matrix. Computing a^(2^k) mod N with pow() is the oracle the algorithm is given; plan v3 rule 8 allows it
+unitary matrix. The controlled version is also built directly as one matrix (identity when the control is 0, U when
+it is 1); Aer simulates such a gate as it is, without breaking it into elementary gates first. Computing a^(2^k) mod N with pow() is the oracle the algorithm is given; plan v3 rule 8 allows it
 in Q1. This does not scale (the matrix has 2^w x 2^w entries) and is not a gate-level arithmetic circuit: that is
 Q2. Nothing here computes the period or the factors; they come only from measured outcomes.
 
@@ -44,6 +45,19 @@ def multiplier_matrix(m: int, n: int) -> np.ndarray:
     return matrix
 
 
+def controlled_matrix(m: int, n: int) -> np.ndarray:
+    """Matrix of 'multiply by m mod n if the control is 1'. Qubit 0 is the control, qubits 1.. the work register."""
+    u = multiplier_matrix(m, n)
+    size = len(u)
+    matrix = np.zeros((2 * size, 2 * size))
+    for x in range(size):
+        matrix[2 * x, 2 * x] = 1.0                                 # control 0: nothing happens
+    for x in range(size):
+        y = int(np.argmax(u[:, x]))
+        matrix[2 * y + 1, 2 * x + 1] = 1.0                         # control 1: x -> m x mod n
+    return matrix
+
+
 def multiplier_circuit(m: int, n: int) -> QuantumCircuit:
     """Work-register circuit for 'multiply by m mod n' (not controlled)."""
     circuit = QuantumCircuit(work_qubits(n))
@@ -59,7 +73,7 @@ def controlled_u(a: int, power: int, n: int):
     m = pow(a, power, n)
     if m == 1:
         return None
-    return UnitaryGate(multiplier_matrix(m, n), label=f"x{m} mod {n}").control()
+    return UnitaryGate(controlled_matrix(m, n), label=f"c-x{m} mod {n}")
 
 
 def qft_dagger(n: int):
