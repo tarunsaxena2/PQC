@@ -1,0 +1,28 @@
+{
+  "_readme": "Facts about each project's layers that the scanner cannot see. Source: Team Task Plan v3, section 4 (layer table and the F6 definition). 'status' is one of: present (scored), not_present (the project has no such layer), pending (the layer exists but its inputs are set later). Edit here, not in the code.",
+  "projects": {
+    "Final-Year-project-part1": {
+      "encryption": {
+        "f6_kind": "keyless",
+        "source": "Plan v3 section 4: ciphertext extractable without a secret (keyless embedding), F6 = 100"
+      },
+      "frame_key": {"status": "not_present", "source": "Plan v3 section 4 layer table: none (keyless embedding)"},
+      "integrity": {"status": "not_present", "source": "Plan v3 section 4 layer table: none"}
+    },
+    "Secure-Video-Steganography": {
+      "encryption": {
+        "f6_kind": "keyed_bypassable",
+        "size_scenarios": [1024, 2048, 3072],
+        "source": "Plan v3 section 4: keyed but bypassable (the video header scan), F6 = 90. Sizes: the UI offers 1024, 2048, 3072; the function default is 1024."
+      },
+      "frame_key": {
+        "status": "pending",
+        "reason": "SHA-256 of a passphrase. Its F4 and F6 inputs are set in Week 3, Day 1 with the other video layers."
+      },
+      "integrity": {
+        "status": "pending",
+        "reason": "CRC32 is not cryptography and gives no scanner finding. It is declared in Week 3, Day 1."
+      }
+    }
+  }
+}

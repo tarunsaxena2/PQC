@@ -35,15 +35,16 @@ REQUIRED_VERSION_KEYS = ("python", "qiskit", "qiskit_aer")
 EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams")      # outputs of runs, not code
 
 
-def code_version(root: Path = ROOT) -> dict:
+def code_version(root: Path = ROOT, exclude: tuple = EVIDENCE_PATHS) -> dict:
     """Git commit of the code that made the run, and whether code files had uncommitted changes.
 
-    The evidence files themselves (the records and the diagrams) do not count as changed code.
+    The evidence files themselves (the records and the diagrams) do not count as changed code; callers can
+    exclude more generated files with `exclude`.
     """
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True,
                                 text=True, timeout=15, check=True).stdout.strip()
-        status = subprocess.run(["git", "status", "--porcelain", "--", ".", *(f":(exclude){p}" for p in EVIDENCE_PATHS)],
+        status = subprocess.run(["git", "status", "--porcelain", "--", ".", *(f":(exclude){p}" for p in exclude)],
                                 cwd=root, capture_output=True, text=True, timeout=15, check=True).stdout.strip()
         return {"commit": commit, "dirty": bool(status)}
     except (OSError, subprocess.SubprocessError):
