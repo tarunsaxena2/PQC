@@ -2,8 +2,8 @@
  "schema_version": 1,
  "generated_by": "src/risk_sensitivity.py",
  "code": {
-  "commit": "92b07c5",
-  "dirty": true
+  "commit": "89c1528",
+  "dirty": false
  },
  "weights_version": "v0.1",
  "assumptions": {
