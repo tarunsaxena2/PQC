@@ -1,0 +1,323 @@
+{
+ "schema_version": 1,
+ "generated_by": "src/risk_pipeline.py",
+ "code": {
+  "commit": "875f1ac",
+  "dirty": false
+ },
+ "weights_version": "v0.1",
+ "assumptions": {
+  "X": 5,
+  "Y": 2,
+  "Z": 10,
+  "Z_scenarios": [
+   5,
+   10,
+   20
+  ],
+  "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+ },
+ "scanner_version": "0.4.0",
+ "findings_total": 31,
+ "size_overrides_applied": [
+  "part1-keygen-256",
+  "part1-rchannel-8bit",
+  "video-ui-default-2048",
+  "part1-small-keypair-call-app",
+  "part1-small-keypair-call-main"
+ ],
+ "label": "Heuristic weighted score (0 to 100), not a probability. Assumptions are provisional until agreed with sir.",
+ "projects": [
+  {
+   "project": "Final-Year-project-part1",
+   "layers": {
+    "encryption": {
+     "status": "scored",
+     "inputs": {
+      "f1_kind": "shor",
+      "modulus_bits": 8,
+      "f4_level": "no_padding_deterministic",
+      "f6_kind": "keyless",
+      "assumptions": {
+       "X": 5,
+       "Y": 2,
+       "Z": 10,
+       "Z_scenarios": [
+        5,
+        10,
+        20
+       ],
+       "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+      }
+     },
+     "modulus_bits_used": 8,
+     "rule": "worst case among the confirmed sizes in use",
+     "sizes_considered": [
+      {
+       "modulus_bits": 8,
+       "findings": 7,
+       "quantum": 92.5,
+       "classical": 100.0,
+       "overall": 95.5,
+       "band": "Critical",
+       "factors": {
+        "F1": 100.0,
+        "F2": 100,
+        "F3": 100.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 100.0,
+        "F6_eff": 100.0
+       }
+      },
+      {
+       "modulus_bits": 256,
+       "findings": 6,
+       "quantum": 86.5682730913234,
+       "classical": 100.0,
+       "overall": 91.94096385479403,
+       "band": "Critical",
+       "factors": {
+        "F1": 100.0,
+        "F2": 76.27309236529362,
+        "F3": 100.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 100.0,
+        "F6_eff": 100.0
+       }
+      }
+     ],
+     "findings_in_layer": 21,
+     "quantum": 92.5,
+     "classical": 100.0,
+     "overall": 95.5,
+     "band": "Critical",
+     "factors": {
+      "F1": 100.0,
+      "F2": 100,
+      "F3": 100.0,
+      "F4": 100.0,
+      "F5": 70.0,
+      "F5_eff": 70.0,
+      "F6": 100.0,
+      "F6_eff": 100.0
+     },
+     "z_scenarios": [
+      {
+       "Z": 5,
+       "quantum": 100.0,
+       "classical": 100.0,
+       "overall": 100.0,
+       "band": "Critical"
+      },
+      {
+       "Z": 10,
+       "quantum": 92.5,
+       "classical": 100.0,
+       "overall": 95.5,
+       "band": "Critical"
+      },
+      {
+       "Z": 20,
+       "quantum": 83.75,
+       "classical": 100.0,
+       "overall": 90.25,
+       "band": "Critical"
+      }
+     ]
+    },
+    "frame_key": {
+     "status": "not_present",
+     "reason": "Plan v3 section 4 layer table: none (keyless embedding)",
+     "findings_in_layer": 0
+    },
+    "integrity": {
+     "status": "not_present",
+     "reason": "Plan v3 section 4 layer table: none",
+     "findings_in_layer": 0
+    }
+   },
+   "layers_scored": [
+    "encryption"
+   ],
+   "layers_not_scored": {
+    "frame_key": "not_present",
+    "integrity": "not_present"
+   },
+   "partial": false,
+   "project_score": {
+    "quantum": 92.5,
+    "classical": 100.0,
+    "overall": 95.5,
+    "band": "Critical"
+   },
+   "unassigned_findings": 0
+  },
+  {
+   "project": "Secure-Video-Steganography",
+   "layers": {
+    "encryption": {
+     "status": "scored",
+     "inputs": {
+      "f1_kind": "shor",
+      "modulus_bits": 2048,
+      "f4_level": "no_padding_deterministic",
+      "f6_kind": "keyed_bypassable",
+      "assumptions": {
+       "X": 5,
+       "Y": 2,
+       "Z": 10,
+       "Z_scenarios": [
+        5,
+        10,
+        20
+       ],
+       "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+      }
+     },
+     "modulus_bits_used": 2048,
+     "rule": "worst case among the confirmed sizes in use",
+     "sizes_considered": [
+      {
+       "modulus_bits": 2048,
+       "findings": 2,
+       "quantum": 79.06101734736248,
+       "classical": 61.0,
+       "overall": 71.83661040841749,
+       "band": "High",
+       "factors": {
+        "F1": 100.0,
+        "F2": 46.24406938944995,
+        "F3": 10.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 90.0,
+        "F6_eff": 90.0
+       }
+      }
+     ],
+     "findings_in_layer": 9,
+     "quantum": 79.06101734736248,
+     "classical": 61.0,
+     "overall": 71.83661040841749,
+     "band": "High",
+     "factors": {
+      "F1": 100.0,
+      "F2": 46.24406938944995,
+      "F3": 10.0,
+      "F4": 100.0,
+      "F5": 70.0,
+      "F5_eff": 70.0,
+      "F6": 90.0,
+      "F6_eff": 90.0
+     },
+     "z_scenarios": [
+      {
+       "Z": 5,
+       "quantum": 86.56101734736248,
+       "classical": 61.0,
+       "overall": 76.33661040841749,
+       "band": "Critical"
+      },
+      {
+       "Z": 10,
+       "quantum": 79.06101734736248,
+       "classical": 61.0,
+       "overall": 71.83661040841749,
+       "band": "High"
+      },
+      {
+       "Z": 20,
+       "quantum": 70.31101734736248,
+       "classical": 61.0,
+       "overall": 66.58661040841749,
+       "band": "High"
+      }
+     ],
+     "size_scenarios": [
+      {
+       "modulus_bits": 1024,
+       "quantum": 81.56695283026362,
+       "classical": 77.0,
+       "overall": 79.74017169815816,
+       "band": "Critical",
+       "factors": {
+        "F1": 100.0,
+        "F2": 56.26781132105445,
+        "F3": 50.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 90.0,
+        "F6_eff": 90.0
+       }
+      },
+      {
+       "modulus_bits": 2048,
+       "quantum": 79.06101734736248,
+       "classical": 61.0,
+       "overall": 71.83661040841749,
+       "band": "High",
+       "factors": {
+        "F1": 100.0,
+        "F2": 46.24406938944995,
+        "F3": 10.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 90.0,
+        "F6_eff": 90.0
+       }
+      },
+      {
+       "modulus_bits": 3072,
+       "quantum": 77.59447322399285,
+       "classical": 61.0,
+       "overall": 70.95668393439571,
+       "band": "High",
+       "factors": {
+        "F1": 100.0,
+        "F2": 40.377892895971414,
+        "F3": 10.0,
+        "F4": 100.0,
+        "F5": 70.0,
+        "F5_eff": 70.0,
+        "F6": 90.0,
+        "F6_eff": 90.0
+       }
+      }
+     ]
+    },
+    "frame_key": {
+     "status": "pending",
+     "reason": "SHA-256 of a passphrase. Its F4 and F6 inputs are set in Week 3, Day 1 with the other video layers.",
+     "findings_in_layer": 1
+    },
+    "integrity": {
+     "status": "pending",
+     "reason": "CRC32 is not cryptography and gives no scanner finding. It is declared in Week 3, Day 1.",
+     "findings_in_layer": 0
+    }
+   },
+   "layers_scored": [
+    "encryption"
+   ],
+   "layers_not_scored": {
+    "frame_key": "pending",
+    "integrity": "pending"
+   },
+   "partial": true,
+   "project_score": {
+    "quantum": 79.06101734736248,
+    "classical": 61.0,
+    "overall": 71.83661040841749,
+    "band": "High"
+   },
+   "unassigned_findings": 0
+  }
+ ]
+}

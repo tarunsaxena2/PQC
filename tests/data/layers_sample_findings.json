@@ -1,0 +1,1370 @@
+{
+ "_note": "Copy of the 31 Phase 1 findings for Final-Year-project-part1 (bb6d944) and Secure-Video-Steganography (4514806), taken from outputs/findings.json (scanner_version 0.4.0). Fixed on purpose: tests must not change when the pipeline is re-run.",
+ "findings": [
+  {
+   "file": "app.py",
+   "line": 263,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "priv_path, pub_path = rsa_crypto.generate_keypair(",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": null,
+   "callers": [],
+   "caller_count": 0,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "frame_selector.py",
+   "line": 32,
+   "primitive": "SHA",
+   "pattern_id": "HASH-SHA2-HASHLIB",
+   "description": "SHA-2 hash (hashlib)",
+   "confidence": "high",
+   "key_size": 256,
+   "modulus_bits": null,
+   "size_basis": "literal in call",
+   "snippet": "digest_hex = hashlib.sha256(secret_key.encode(\"utf-8\")).hexdigest()",
+   "flags": [],
+   "usage_purpose": "hash",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "sha256_select_indices",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 351,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 379,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 388,
+     "kind": "same-file",
+     "depth": 3
+    },
+    {
+     "file": "app.py",
+     "line": 417,
+     "kind": "same-file",
+     "depth": 3
+    },
+    {
+     "file": "app.py",
+     "line": 475,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "app.py",
+     "line": 596,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "pipeline.py",
+     "line": 63,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "pipeline.py",
+     "line": 116,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "pipeline.py",
+     "line": 139,
+     "kind": "same-file",
+     "depth": 2
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "literal",
+   "is_default": false
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 45,
+   "primitive": "RSA",
+   "pattern_id": "RSA-PUBLIC-EXP",
+   "description": "Common RSA public exponent e = 65537",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "e = 65537",
+   "flags": [],
+   "usage_purpose": "unknown",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 48,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME",
+   "description": "Prime generation, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": 512,
+   "modulus_bits": 1024,
+   "size_basis": "resolved from 'half' (per-prime, modulus = 2 x)",
+   "snippet": "p = number.getPrime(half)",
+   "key_size_source": "inferred",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "is_default": true
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 49,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME",
+   "description": "Prime generation, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": 512,
+   "modulus_bits": 1024,
+   "size_basis": "resolved from 'half' (per-prime, modulus = 2 x)",
+   "snippet": "q = number.getPrime(half)",
+   "key_size_source": "inferred",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "is_default": true
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 52,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-MODULUS",
+   "description": "RSA modulus n = p * q, textbook RSA key setup",
+   "confidence": "high",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "n = p * q",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 53,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PHI",
+   "description": "Euler totient (p-1)(q-1), textbook RSA key setup",
+   "confidence": "high",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "phi = (p - 1) * (q - 1)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 56,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-INVFUNC",
+   "description": "Modular inverse helper call, private-exponent computation",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "d = number.inverse(e, phi)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 263,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 142,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MODEXP",
+   "description": "3-argument modular exponentiation, possible textbook RSA encrypt/decrypt",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "c = pow(m, e, n)",
+   "flags": [
+    "NO_PADDING"
+   ],
+   "usage_purpose": "encrypt",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "encrypt_message",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 351,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "pipeline.py",
+     "line": 60,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false,
+   "edge_flag": "NO_PADDING"
+  },
+  {
+   "file": "rsa_crypto.py",
+   "line": 170,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MODEXP",
+   "description": "3-argument modular exponentiation, possible textbook RSA encrypt/decrypt",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "m = pow(c, d, n)",
+   "flags": [
+    "NO_PADDING"
+   ],
+   "usage_purpose": "decrypt",
+   "project": "Secure-Video-Steganography",
+   "language": "python",
+   "wrapper": "decrypt_message",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 475,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "pipeline.py",
+     "line": 140,
+     "kind": "import",
+     "depth": 1
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false,
+   "edge_flag": "NO_PADDING"
+  },
+  {
+   "file": "app.py",
+   "line": 229,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "pub, priv = generate_small_keypair()",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": null,
+   "callers": [],
+   "caller_count": 0,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "app.py",
+   "line": 239,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": 128,
+   "modulus_bits": 256,
+   "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
+   "snippet": "pub, priv = generate_keypair(bits=128)",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": null,
+   "callers": [],
+   "caller_count": 0,
+   "key_size_source": "literal",
+   "is_default": false
+  },
+  {
+   "file": "app.py",
+   "line": 373,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "pub_s, priv_s = generate_small_keypair()",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": null,
+   "callers": [],
+   "caller_count": 0,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "app.py",
+   "line": 385,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": 128,
+   "modulus_bits": 256,
+   "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
+   "snippet": "pub, priv = generate_keypair(bits=128)",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": null,
+   "callers": [],
+   "caller_count": 0,
+   "key_size_source": "literal",
+   "is_default": false
+  },
+  {
+   "file": "main.py",
+   "line": 83,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "pub, priv = generate_small_keypair()",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "run_r_channel",
+   "callers": [
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 2
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "main.py",
+   "line": 101,
+   "primitive": "RSA",
+   "pattern_id": "RSA-WRAPPER-CALL",
+   "description": "Call to a keypair-generation wrapper function",
+   "confidence": "medium",
+   "key_size": 128,
+   "modulus_bits": 256,
+   "size_basis": "keyword argument (per-prime assumed, modulus = 2 x)",
+   "snippet": "pub, priv = generate_keypair(bits=128)",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "run_rsa_lsb",
+   "callers": [
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 2
+    }
+   ],
+   "caller_count": 1,
+   "key_size_source": "literal",
+   "is_default": false
+  },
+  {
+   "file": "r_channel_stego.py",
+   "line": 42,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-ISPRIME",
+   "description": "Primality test used to pick primes, possible hand-rolled (tiny) RSA key",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "primes = [p for p in range(2, 40) if isprime(p)]",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_small_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 229,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 373,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 83,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "r_channel_stego.py",
+   "line": 52,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PHI",
+   "description": "Euler totient (p-1)(q-1), textbook RSA key setup",
+   "confidence": "high",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "phi = (p - 1) * (q - 1)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_small_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 229,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 373,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 83,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "r_channel_stego.py",
+   "line": 54,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-ISPRIME",
+   "description": "Primality test used to pick primes, possible hand-rolled (tiny) RSA key",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "e_candidates = [c for c in range(3, phi) if isprime(c) and phi % c != 0]",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_small_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 229,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 373,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 83,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "r_channel_stego.py",
+   "line": 59,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-MODINV",
+   "description": "Modular inverse via pow(e,-1,phi), private-exponent computation",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "d = pow(e, -1, phi)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_small_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 229,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 373,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 83,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 22,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-LIB",
+   "description": "Prime generation via library helper, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "return randprime(low, high)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_prime",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 3
+    },
+    {
+     "file": "rsa_utils.py",
+     "line": 27,
+     "kind": "same-file",
+     "depth": 1
+    },
+    {
+     "file": "rsa_utils.py",
+     "line": 28,
+     "kind": "same-file",
+     "depth": 1
+    },
+    {
+     "file": "rsa_utils.py",
+     "line": 30,
+     "kind": "same-file",
+     "depth": 1
+    }
+   ],
+   "caller_count": 3,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 27,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-LIB",
+   "description": "Prime generation via library helper, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": 256,
+   "modulus_bits": 512,
+   "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
+   "snippet": "p = generate_prime(bits)",
+   "key_size_source": "resolved_constant",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "is_default": true
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 28,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-LIB",
+   "description": "Prime generation via library helper, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": 256,
+   "modulus_bits": 512,
+   "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
+   "snippet": "q = generate_prime(bits)",
+   "key_size_source": "resolved_constant",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "is_default": true
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 30,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-LIB",
+   "description": "Prime generation via library helper, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": 256,
+   "modulus_bits": 512,
+   "size_basis": "resolved from 'bits' (per-prime, modulus = 2 x)",
+   "snippet": "q = generate_prime(bits)",
+   "key_size_source": "resolved_constant",
+   "flags": [
+    "SMALL_KEY"
+   ],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "is_default": true
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 32,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-MODULUS",
+   "description": "RSA modulus n = p * q, textbook RSA key setup",
+   "confidence": "high",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "n = p * q",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 33,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PHI",
+   "description": "Euler totient (p-1)(q-1), textbook RSA key setup",
+   "confidence": "high",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "phi = (p - 1) * (q - 1)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 35,
+   "primitive": "RSA",
+   "pattern_id": "RSA-PUBLIC-EXP",
+   "description": "Common RSA public exponent e = 65537",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "e = 65537",
+   "flags": [],
+   "usage_purpose": "unknown",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 37,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-PRIME-LIB",
+   "description": "Prime generation via library helper, possible hand-rolled RSA key",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "e = nextprime(e)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 39,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MANUAL-INVFUNC",
+   "description": "Modular inverse helper call, private-exponent computation",
+   "confidence": "medium",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "d = mod_inverse(e, phi)",
+   "flags": [],
+   "usage_purpose": "keygen",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "generate_keypair",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 239,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "app.py",
+     "line": 385,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 101,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "main.py",
+     "line": 151,
+     "kind": "same-file",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 170,
+     "kind": "same-file",
+     "depth": 3
+    }
+   ],
+   "caller_count": 2,
+   "key_size_source": "unknown",
+   "is_default": false
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 45,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MODEXP",
+   "description": "3-argument modular exponentiation, possible textbook RSA encrypt/decrypt",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "return pow(m, e, n)",
+   "flags": [
+    "NO_PADDING"
+   ],
+   "usage_purpose": "encrypt",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "encrypt_int",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 231,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 241,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "app.py",
+     "line": 374,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 386,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "main.py",
+     "line": 84,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 102,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 3
+    },
+    {
+     "file": "r_channel_stego.py",
+     "line": 87,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "rsa_lsb_stego.py",
+     "line": 22,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "rsa_utils.py",
+     "line": 55,
+     "kind": "same-file",
+     "depth": 1
+    }
+   ],
+   "caller_count": 5,
+   "key_size_source": "unknown",
+   "is_default": false,
+   "edge_flag": "NO_PADDING"
+  },
+  {
+   "file": "rsa_utils.py",
+   "line": 50,
+   "primitive": "RSA",
+   "pattern_id": "RSA-MODEXP",
+   "description": "3-argument modular exponentiation, possible textbook RSA encrypt/decrypt",
+   "confidence": "low",
+   "key_size": null,
+   "modulus_bits": null,
+   "size_basis": null,
+   "snippet": "return pow(c, d, n)",
+   "flags": [
+    "NO_PADDING"
+   ],
+   "usage_purpose": "decrypt",
+   "project": "Final-Year-project-part1",
+   "language": "python",
+   "wrapper": "decrypt_int",
+   "callers": [
+    {
+     "file": "app.py",
+     "line": 314,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 324,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "app.py",
+     "line": 375,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "app.py",
+     "line": 387,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "main.py",
+     "line": 85,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "main.py",
+     "line": 103,
+     "kind": "import",
+     "depth": 3
+    },
+    {
+     "file": "main.py",
+     "line": 150,
+     "kind": "same-file",
+     "depth": 3
+    },
+    {
+     "file": "r_channel_stego.py",
+     "line": 107,
+     "kind": "import",
+     "depth": 1
+    },
+    {
+     "file": "rsa_lsb_stego.py",
+     "line": 42,
+     "kind": "import",
+     "depth": 2
+    },
+    {
+     "file": "rsa_utils.py",
+     "line": 69,
+     "kind": "same-file",
+     "depth": 1
+    }
+   ],
+   "caller_count": 5,
+   "key_size_source": "unknown",
+   "is_default": false,
+   "edge_flag": "NO_PADDING"
+  }
+ ]
+}

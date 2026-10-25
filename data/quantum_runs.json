@@ -1,0 +1,212 @@
+{
+ "schema_version": 1,
+ "runs": [
+  {
+   "schema_version": 1,
+   "id": "q1_shor-20261024T164006Z",
+   "experiment": "q1_shor",
+   "timestamp_utc": "2026-10-24T16:40:06+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor",
+    "N": 15,
+    "a": 7,
+    "n_count": 4
+   },
+   "shots": 1024,
+   "seed": 1878434985,
+   "seed_simulator": 1878434985,
+   "seed_transpiler": 1878434985,
+   "seed_label": "q1_shor_n15_a7",
+   "run_time_seconds": 1.051,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "0000": 246,
+    "0100": 251,
+    "1000": 265,
+    "1100": 262
+   },
+   "circuit": {
+    "qubits": 8,
+    "clbits": 4,
+    "depth": 5,
+    "ops": {
+     "h": 4,
+     "measure": 4,
+     "unitary": 2,
+     "x": 1,
+     "QFT_dagger": 1
+    },
+    "construction": "matrix oracle built from pow(a, x, N) (plan v3 rule 8, Q1); inverse QFT from H, CP, SWAP"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q1_shor_n15_a7_20261024T164006Z.txt",
+   "result": {
+    "true_period": 4,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       5
+      ],
+      "shots": 513
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 513,
+    "success_rate": 0.5009765625,
+    "theory_success_rate": 0.5,
+    "chi_square_vs_theory": {
+     "chi_square": 0.9453125,
+     "dof": 3,
+     "p_value": 0.8144813404722688,
+     "cells": 4,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "bb7da2f",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Matrix oracle from pow(a, x, N). Success = the measured value gives a period from which gcd finds two factors of N."
+  },
+  {
+   "schema_version": 1,
+   "id": "q1_shor-20261024T164022Z",
+   "experiment": "q1_shor",
+   "timestamp_utc": "2026-10-24T16:40:22+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor",
+    "N": 21,
+    "a": 2,
+    "n_count": 8
+   },
+   "shots": 1024,
+   "seed": 1946200721,
+   "seed_simulator": 1946200721,
+   "seed_transpiler": 1946200721,
+   "seed_label": "q1_shor_n21_a2",
+   "run_time_seconds": 1.361,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "00000000": 161,
+    "00011000": 1,
+    "00011110": 1,
+    "00100101": 1,
+    "00100110": 1,
+    "00101000": 1,
+    "00101001": 4,
+    "00101010": 24,
+    "00101011": 109,
+    "00101100": 4,
+    "00101101": 2,
+    "00101110": 2,
+    "00101111": 1,
+    "00110001": 2,
+    "00111111": 1,
+    "01000011": 1,
+    "01000100": 1,
+    "01001000": 1,
+    "01001001": 1,
+    "01001111": 1,
+    "01010000": 2,
+    "01010001": 2,
+    "01010010": 1,
+    "01010011": 4,
+    "01010100": 6,
+    "01010101": 126,
+    "01010110": 33,
+    "01010111": 4,
+    "01011001": 1,
+    "01011101": 1,
+    "01011110": 1,
+    "01100000": 1,
+    "01111111": 1,
+    "10000000": 155,
+    "10001101": 1,
+    "10001111": 1,
+    "10100001": 1,
+    "10100010": 1,
+    "10100111": 1,
+    "10101000": 2,
+    "10101001": 1,
+    "10101010": 34,
+    "10101011": 122,
+    "10101100": 7,
+    "10101101": 2,
+    "10101110": 2,
+    "10101111": 1,
+    "10110000": 2,
+    "10111101": 1,
+    "10111110": 1,
+    "11000100": 1,
+    "11010001": 1,
+    "11010010": 1,
+    "11010011": 1,
+    "11010100": 7,
+    "11010101": 125,
+    "11010110": 34,
+    "11010111": 6,
+    "11011000": 3,
+    "11011011": 1,
+    "11011100": 2,
+    "11100000": 1,
+    "11100010": 1,
+    "11100011": 1,
+    "11100101": 1
+   },
+   "circuit": {
+    "qubits": 13,
+    "clbits": 8,
+    "depth": 11,
+    "ops": {
+     "h": 8,
+     "unitary": 8,
+     "measure": 8,
+     "x": 1,
+     "QFT_dagger": 1
+    },
+    "construction": "matrix oracle built from pow(a, x, N) (plan v3 rule 8, Q1); inverse QFT from H, CP, SWAP"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q1_shor_n21_a2_20261024T164022Z.txt",
+   "result": {
+    "true_period": 6,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       7
+      ],
+      "shots": 293
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 293,
+    "success_rate": 0.2861328125,
+    "theory_success_rate": 0.2855558440127674,
+    "chi_square_vs_theory": {
+     "chi_square": 9.592947765445107,
+     "dof": 14,
+     "p_value": 0.7912973113710958,
+     "cells": 15,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "bb7da2f",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Matrix oracle from pow(a, x, N). Success = the measured value gives a period from which gcd finds two factors of N."
+  }
+ ]
+}

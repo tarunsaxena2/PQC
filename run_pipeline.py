@@ -6,6 +6,7 @@ Chain: scanner (run_all.py) -> mapper + estimator (generate_risk_report.py)
 Usage (repo root se): python run_pipeline.py
 Exit code: 0 = sab pass aur outputs unchanged, 1 = kuch fail ya badla
 """
+import argparse
 import hashlib
 import subprocess
 import sys
@@ -21,11 +22,8 @@ OUTPUTS = [ROOT / "outputs" / "findings.json",
 TARGETS = [ROOT / "data" / "targets" / "steganography",
            ROOT / "data" / "targets" / "final-year-part1"]
 
-STEPS = [
-    ("1. Scan both targets (scanner + edge flags)", ["src/run_all.py"]),
-    ("2. Mapper + estimator -> risk report", ["generate_risk_report.py"]),
-    ("3. Test suite", ["run_tests.py"]),
-]
+sys.path.insert(0, str(ROOT))
+from src.pipeline_stages import PROJECT_CHOICES, build_steps  # noqa: E402
 
 
 def digest(path):
@@ -34,7 +32,12 @@ def digest(path):
     return hashlib.sha256(data).hexdigest()[:12]
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Run the whole pipeline")
+    parser.add_argument("--project", choices=PROJECT_CHOICES, default="both",
+                        help="project scored in the risk stage")
+    project = parser.parse_args(argv).project
+
     # Khali target folder se scan 0 findings dega aur sab chupchap toot jayega.
     missing = [t for t in TARGETS if not t.is_dir() or not any(t.iterdir())]
     if missing:
@@ -44,7 +47,7 @@ def main():
 
     before = {p: digest(p) for p in OUTPUTS if p.exists()}
 
-    for title, args in STEPS:
+    for title, args in build_steps(project):
         print(f"\n=== {title}")
         result = subprocess.run([sys.executable] + args, cwd=ROOT)
         if result.returncode != 0:
