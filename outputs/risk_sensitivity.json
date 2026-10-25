@@ -1,0 +1,208 @@
+{
+ "schema_version": 1,
+ "generated_by": "src/risk_sensitivity.py",
+ "code": {
+  "commit": "92b07c5",
+  "dirty": true
+ },
+ "weights_version": "v0.1",
+ "assumptions": {
+  "X": 5,
+  "Y": 2,
+  "Z": 10,
+  "Z_scenarios": [
+   5,
+   10,
+   20
+  ],
+  "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+ },
+ "seed_label": "risk_sensitivity_v0.1",
+ "seed": 944537184,
+ "limits": "Only the weights change. Thresholds, factor definitions and X, Y are not varied; Z is shown as 5, 10, 20. The layer is encryption (L1) only; the video project is partial.",
+ "cases": {
+  "image_before": {
+   "f1_kind": "shor",
+   "modulus_bits": 8,
+   "f4_level": "no_padding_deterministic",
+   "f6_kind": "keyless"
+  },
+  "image_after": {
+   "f1_kind": "nist_pqc",
+   "f4_level": "aead_or_oaep",
+   "f6_kind": "keyless"
+  },
+  "video_before": {
+   "f1_kind": "shor",
+   "modulus_bits": 2048,
+   "f4_level": "no_padding_deterministic",
+   "f6_kind": "keyed_bypassable"
+  },
+  "video_after": {
+   "f1_kind": "nist_pqc",
+   "f4_level": "aead_or_oaep",
+   "f6_kind": "keyed_bypassable"
+  }
+ },
+ "ranges": {
+  "image_before": [
+   {
+    "Z": 5,
+    "base": 100.0,
+    "min": 99.99999999999997,
+    "max": 100.00000000000003,
+    "bands_seen": [
+     "Critical"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 10,
+    "base": 95.5,
+    "min": 93.58279037493338,
+    "max": 96.93095418256279,
+    "bands_seen": [
+     "Critical"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 20,
+    "base": 90.25,
+    "min": 86.09604581235565,
+    "max": 93.35040072888603,
+    "bands_seen": [
+     "Critical"
+    ],
+    "band_changes": false
+   }
+  ],
+  "image_after": [
+   {
+    "Z": 5,
+    "base": 5.0,
+    "min": 4.999999999999998,
+    "max": 5.000000000000002,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 10,
+    "base": 4.699999999999999,
+    "min": 4.5847361609090616,
+    "max": 4.794997143272437,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 20,
+    "base": 4.35,
+    "min": 4.1002616819696325,
+    "max": 4.5558271437569475,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   }
+  ],
+  "video_before": [
+   {
+    "Z": 5,
+    "base": 76.33661040841749,
+    "min": 71.0092856084805,
+    "max": 81.12451256460503,
+    "bands_seen": [
+     "Critical",
+     "High"
+    ],
+    "band_changes": true
+   },
+   {
+    "Z": 10,
+    "base": 71.83661040841749,
+    "min": 67.131446124688,
+    "max": 77.09198845661513,
+    "bands_seen": [
+     "Critical",
+     "High"
+    ],
+    "band_changes": true
+   },
+   {
+    "Z": 20,
+    "base": 66.58661040841749,
+    "min": 61.60636042428529,
+    "max": 72.38737699729357,
+    "bands_seen": [
+     "High"
+    ],
+    "band_changes": false
+   }
+  ],
+  "video_after": [
+   {
+    "Z": 5,
+    "base": 4.9,
+    "min": 4.860576707968133,
+    "max": 4.933343937607667,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 10,
+    "base": 4.6,
+    "min": 4.49766548478847,
+    "max": 4.684267794027388,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   },
+   {
+    "Z": 20,
+    "base": 4.25,
+    "min": 4.013191005849041,
+    "max": 4.441550254424538,
+    "bands_seen": [
+     "Low"
+    ],
+    "band_changes": false
+   }
+  ]
+ },
+ "rankings": [
+  {
+   "ranking": "image_before > video_before",
+   "held": 3051,
+   "of": 3051,
+   "stable": true
+  },
+  {
+   "ranking": "image_before > image_after",
+   "held": 3051,
+   "of": 3051,
+   "stable": true
+  },
+  {
+   "ranking": "video_before > video_after",
+   "held": 3051,
+   "of": 3051,
+   "stable": true
+  }
+ ],
+ "weight_sets": 1017,
+ "one_at_a_time": 16,
+ "random_draws": 1000,
+ "delta": 0.2,
+ "Z_scenarios": [
+  5,
+  10,
+  20
+ ]
+}
