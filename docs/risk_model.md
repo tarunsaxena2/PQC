@@ -1,4 +1,4 @@
-# Risk model (Phase 2, draft v0.4, 24 October 2026)
+# Risk model (Phase 2, draft v0.5, 25 October 2026)
 
 Source: Team Task Plan v3, section 4 (design) and section 5 (assumptions). Code: `src/risk_score.py` (the engine) and `src/risk_pipeline.py` (findings to scores). Weights: `data/risk_weights.json` (version v0.1, frozen 24 October 2026). Layer facts: `data/risk_layer_facts.json`. Tests: `tests/test_risk_score.py`.
 
@@ -126,7 +126,17 @@ What these numbers say: the image project scores higher than the video project b
 
 - Reference order and monotonic tests: a bigger key or added padding never raises a score; RSA-512 without padding > RSA-1024 without padding > RSA-2048 with OAEP > ML-KEM-768 + AES-256-GCM.
 - Z scenarios 5, 10 and 20: a smaller Z never lowers a score.
-- Sensitivity (Week 2, Day 5): each weight changed by 20 percent, and random weight draws; report the score range and whether rankings stay the same.
+- Sensitivity (`python -m src.risk_sensitivity`, output `outputs/risk_sensitivity.json`): each weight changed by 20 percent one at a time (16 sets), plus 1000 random draws where every weight is multiplied by a random number between 0.8 and 1.2; each set is scored at Z = 5, 10, 20. Weights v0.1, provisional assumptions. Results for the encryption layer (overall %, lowest .. highest over all weight sets):
+
+| Case | Z = 5 | Z = 10 | Z = 20 |
+|---|---|---|---|
+| Image, before | 100.0 .. 100.0 | 93.6 .. 96.9 (base 95.5) | 86.1 .. 93.4 |
+| Video, before | 71.0 .. 81.1 | 67.1 .. 77.1 (base 71.8) | 61.6 .. 72.4 |
+| Image, after (ML-KEM-768 + AES-256-GCM) | 5.0 .. 5.0 | 4.6 .. 4.8 | 4.1 .. 4.6 |
+| Video, after | 4.9 .. 4.9 | 4.5 .. 4.7 | 4.0 .. 4.4 |
+
+  All three rankings held in every weight set and every Z (3051 of 3051): image before > video before, image before > image after, video before > video after. The band of the video layer is not stable: it is High at the base weights but Critical in some weight sets at Z = 5 and Z = 10 (the range crosses 75). Both migrated cases stay Low in every set.
+  What this does not cover: only the weights change. Thresholds, factor definitions and X, Y are not varied, and Z is shown as three scenarios. Only the encryption layer is scored, and the video project is partial.
 - Consistency with attacks (Week 2): layers we really broke must score higher than layers we did not.
 - Before and after (Week 3): the same engine scores the migrated prototypes.
 
@@ -138,4 +148,5 @@ What these numbers say: the image project scores higher than the video project b
 - Layer rules depend on file names and on what the scanner can detect.
 - The first scores cover L1 only. The video project's frame key and CRC32 are not scored yet, so its project score is partial.
 - The worst-case rule for several sizes is our choice; scoring the 256-bit path alone would give 91.9 for the image project.
+- The "after" cases are the encryption layer replaced by ML-KEM-768 + AES-256-GCM with the same exposure kind. They are not yet scored from the prototypes (Week 3).
 - Quantum runs show that the algorithm works at toy size. They are not evidence that RSA-1024 or RSA-2048 can be broken today.
