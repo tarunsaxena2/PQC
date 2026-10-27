@@ -41,3 +41,11 @@ Classical code only chooses the constants the algorithm is given: a * 2^i mod N,
 - Simulation only, toy size. Gate counts here are for the circuits as built, before any transpilation; Q4 measures the transpiled counts.
 - Not done: the register-plus-register QFT adder (only the constant adder is built, which is the one Beauregard's circuit needs), the iterative phase estimation with one control qubit and mid-circuit measurement, and Shor's algorithm at gate level for N = 15, 21 and 35. Those are Week 3.
 - Simulation time grows quickly: a full exponent register for N = 21 needs 17 qubits. Time one iteration before committing (plan v3).
+
+## Shor at gate level (Week 3, Day 1)
+
+`src/q2_circuit.py` builds the order-finding circuit from `modexp_circuit()` (Beauregard): H on the exponent register, gate-level modular exponentiation, inverse QFT, measurement. No matrix oracle. `src/q2_shor.py` runs it on Aer and writes an evidence record (`experiment: q2_shor`).
+
+    python -m src.q2_shor --n 15        (a = 7, 4 counting qubits, 14 qubits in total)
+
+Measured on qiskit 2.6.1, qiskit-aer 0.18.0 (Aer simulator, toy size): factors 3 and 5 found from the counts only; success rate within the chi-square range of theory (0.5). N = 21 is Day 2: check the run time first (it needs more qubits). The builder is scanned by the static guard. Cross-review by Vaibhav is still needed.
