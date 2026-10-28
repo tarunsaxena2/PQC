@@ -6,7 +6,7 @@ import pytest
 from src.static_guard import scan_files, scan_source
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py", "src/q2_circuit.py"]      # add new circuit builders here
+BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py", "src/q2_circuit.py", "src/q3_circuit.py"]      # add new circuit builders here
 
 
 def test_the_circuit_builders_are_clean():
@@ -77,3 +77,26 @@ def test_a_shortcut_added_to_a_real_builder_would_be_caught():
     source = (ROOT / "src/q2_arith.py").read_text(encoding="utf-8")
     assert scan_source(source) == []
     assert scan_source(source + "\nperiod = classical_order(7, 15)\n") != []
+
+
+# ----------------------------------------------------------------------------- Q3: the Grover oracle must be built from the cipher gates
+@pytest.mark.parametrize("snippet", [
+    "from .q3_cipher import encrypt",
+    "from .q3_cipher import solutions",
+    "from .q3_cipher import make_instance",
+    "ct = encrypt(key, 3)",
+    "keys = solutions(pairs)",
+    "marked = secret_key",
+    "x = optimal_iterations(1)",
+])
+def test_an_oracle_that_knows_a_key_is_caught(snippet):
+    assert scan_source(snippet) != []
+
+
+def test_the_sbox_table_and_sizes_may_be_imported():
+    assert scan_source("from .q3_cipher import BLOCK_BITS, KEY_BITS, SBOX") == []
+
+
+def test_the_classical_runners_would_be_caught_if_they_were_builders():
+    for runner in ("src/q2_shor.py", "src/q3_run.py", "src/q3_cipher.py"):
+        assert scan_files([ROOT / runner]) != [], runner

@@ -6,22 +6,44 @@
         "f6_kind": "keyless",
         "source": "Plan v3 section 4: ciphertext extractable without a secret (keyless embedding), F6 = 100"
       },
-      "frame_key": {"status": "not_present", "source": "Plan v3 section 4 layer table: none (keyless embedding)"},
-      "integrity": {"status": "not_present", "source": "Plan v3 section 4 layer table: none"}
+      "frame_key": {
+        "status": "not_present",
+        "source": "Plan v3 section 4 layer table: none (keyless embedding)"
+      },
+      "integrity": {
+        "status": "not_present",
+        "source": "Plan v3 section 4 layer table: none"
+      }
     },
     "Secure-Video-Steganography": {
       "encryption": {
         "f6_kind": "keyed_bypassable",
-        "size_scenarios": [1024, 2048, 3072],
+        "size_scenarios": [
+          1024,
+          2048,
+          3072
+        ],
         "source": "Plan v3 section 4: keyed but bypassable (the video header scan), F6 = 90. Sizes: the UI offers 1024, 2048, 3072; the function default is 1024."
       },
       "frame_key": {
-        "status": "pending",
-        "reason": "SHA-256 of a passphrase. Its F4 and F6 inputs are set in Week 3, Day 1 with the other video layers."
+        "status": "present",
+        "provisional": true,
+        "f1_kind": "grover",
+        "effective_bits": 128,
+        "f4_level": "deterministic_framing_or_key_check_oracle",
+        "f6_kind": "keyed_bypassable",
+        "rationale": "SHA-256 of a passphrase: Grover on a 256-bit hash leaves 128 effective bits (F1 = 10). The frame pattern is fully determined by the passphrase with no salt, and the digest only reaches frames 0 to 255 (deterministic framing, F4 = 80). The video header scan finds the data without the key (F6 = 90).",
+        "source": "Inputs proposed by Tarun, 25 October 2026; plan v3 section 4 names the layer but not its F4 and F6. To be confirmed with sir."
       },
       "integrity": {
-        "status": "pending",
-        "reason": "CRC32 is not cryptography and gives no scanner finding. It is declared in Week 3, Day 1."
+        "status": "present",
+        "provisional": true,
+        "declared_not_scanned": true,
+        "f1_kind": "non_crypto",
+        "f4_level": "deterministic_framing_or_key_check_oracle",
+        "f6_kind": "keyed_bypassable",
+        "rationale": "CRC32 is a checksum, not cryptography: no quantum attack applies (F1 = 0), and it works as a key-check oracle (plan v3 section 4, F4 = 80). The CRC is stored with the hidden data, so the header scan reaches it (F6 = 90). The scanner produces no finding for it: it is a declared fact.",
+        "source": "Plan v3 section 4 (CRC32 as a key-check oracle); F1, F4 and F6 values proposed by Tarun, 25 October 2026. To be confirmed with sir."
       }
     }
   }

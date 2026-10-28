@@ -14,6 +14,7 @@ This module needs no quantum library.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -58,9 +59,11 @@ def make_record(experiment: str, problem: dict, run: dict, circuit_info: dict, r
     diagram_path is the circuit diagram file of this run (relative to the repository root).
     """
     now = now or datetime.now(timezone.utc)
+    tag = hashlib.sha1(json.dumps(problem, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:6]
     return {
         "schema_version": SCHEMA_VERSION,
-        "id": f"{experiment}-{now:%Y%m%dT%H%M%SZ}",
+        # experiment, second, and a short hash of the question: runs of different questions never share an id
+        "id": f"{experiment}-{now:%Y%m%dT%H%M%SZ}-{tag}",
         "experiment": experiment,
         "timestamp_utc": now.isoformat(timespec="seconds"),
         "label": run["label"],

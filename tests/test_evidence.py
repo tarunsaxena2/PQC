@@ -147,3 +147,15 @@ def test_code_version_ignores_evidence_files_but_sees_code_changes(tmp_path):
 
 def test_code_version_outside_a_repository_is_unknown(tmp_path):
     assert code_version(tmp_path) == {"commit": "unknown", "dirty": None}
+
+
+def test_the_id_names_the_experiment_the_second_and_a_hash_of_the_question():
+    a = make_record("unit_test", {"kind": "test", "n": 1}, copy.deepcopy(RUN), {"qubits": 2}, {"ok": True}, DIAGRAM)
+    b = make_record("unit_test", {"kind": "test", "n": 2}, copy.deepcopy(RUN), {"qubits": 2}, {"ok": True}, DIAGRAM)
+    assert a["id"].startswith("unit_test-") and len(a["id"].split("-")[-1]) == 6
+    from datetime import datetime, timezone
+    now = datetime(2026, 10, 25, 12, 0, 0, tzinfo=timezone.utc)
+    same_second = [make_record("unit_test", {"n": n}, copy.deepcopy(RUN), {}, {}, DIAGRAM, now=now)["id"] for n in (1, 2)]
+    assert same_second[0] != same_second[1]
+    again = make_record("unit_test", {"n": 1}, copy.deepcopy(RUN), {}, {}, DIAGRAM, now=now)["id"]
+    assert again == make_record("unit_test", {"n": 1}, copy.deepcopy(RUN), {}, {}, DIAGRAM, now=now)["id"]

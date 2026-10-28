@@ -15,7 +15,7 @@ A factor that does not apply to a layer is left out and the other weights of its
 (F2 and F3 apply only to Shor-broken public-key layers; if F3 does not apply, F6_eff uses F4 alone).
 
 Layer input (a dict):
-    f1_kind        "shor" | "grover" | "nist_pqc"
+    f1_kind        "shor" | "grover" | "nist_pqc" | "non_crypto" (a checksum such as CRC32: no quantum attack applies)
     modulus_bits   key or modulus size n, required for "shor" layers, ignored otherwise
     effective_bits security left after Grover (key bits // 2 for AES, preimage bits // 2 for a hash);
                    required for "grover"
@@ -31,7 +31,7 @@ import math
 from pathlib import Path
 
 WEIGHTS_PATH = Path(__file__).resolve().parents[1] / "data" / "risk_weights.json"
-F1_KINDS = ("shor", "grover", "nist_pqc")
+F1_KINDS = ("shor", "grover", "nist_pqc", "non_crypto")
 _GROUPS = ("quantum", "classical", "overall", "project")
 _cache: dict = {}
 
@@ -47,7 +47,7 @@ def validate_weights(w: dict) -> None:
     if thresholds != sorted(thresholds, reverse=True) or thresholds[-1] != 0:
         raise ValueError("bands must go from the highest limit down and end at 0")
     scores = list(w["f4"].values()) + list(w["f6"].values()) + [w["f1"]["shor_broken"], w["f1"]["nist_pqc"],
-             w["f1"]["grover_below"], w["f3"]["otherwise"]] + [s for _, s in w["f1"]["grover_effective_bits"]] \
+             w["f1"]["grover_below"], w["f1"]["non_crypto"], w["f3"]["otherwise"]] + [s for _, s in w["f1"]["grover_effective_bits"]] \
              + [s for _, s in w["f3"]["upper_exclusive"]]
     if any(not 0 <= s <= 100 for s in scores):
         raise ValueError("every factor score in the weights file must be between 0 and 100")
@@ -81,6 +81,8 @@ def f1(kind: str, effective_bits: int | None = None, w: dict | None = None) -> f
         return float(w["f1"]["shor_broken"])
     if kind == "nist_pqc":
         return float(w["f1"]["nist_pqc"])
+    if kind == "non_crypto":
+        return float(w["f1"]["non_crypto"])
     if kind == "grover":
         if effective_bits is None:
             raise ValueError("a grover layer needs effective_bits")

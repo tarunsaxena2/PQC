@@ -1,31 +1,105 @@
 {
-  "version": "v0.1",
-  "status": "v0.1, frozen 24 October 2026 (Week 1 Day 5). Values are those of Team Task Plan v3, section 4. They change only if the sensitivity study shows an unstable ranking; each change gets a new version number and a note in docs/risk_model.md. tests/test_weights_frozen.py guards them.",
-  "quantum": {"F1": 0.50, "F2": 0.25, "F5": 0.25},
-  "classical": {"F3": 0.40, "F4": 0.30, "F6": 0.30},
-  "overall": {"quantum": 0.60, "classical": 0.40},
-  "project": {"worst_layer": 0.70, "average_layers": 0.30},
-  "bands": [[75, "Critical"], [50, "High"], [25, "Moderate"], [0, "Low"]],
+  "version": "v1.0",
+  "status": "v1.0, frozen 25 October 2026 (Week 3 Day 5). tests/test_weights_frozen.py guards every value. A change needs a new version number and a note in docs/risk_model.md.",
+  "changelog": [
+    "v0.1 (24 Oct 2026): values of Team Task Plan v3 section 4.",
+    "v1.0 (25 Oct 2026): added f1.non_crypto = 0 for checksums such as CRC32 (needed to score the video integrity layer). No existing weight, threshold or band changed; the sensitivity study found the rankings stable, so nothing else was changed."
+  ],
+  "quantum": {
+    "F1": 0.5,
+    "F2": 0.25,
+    "F5": 0.25
+  },
+  "classical": {
+    "F3": 0.4,
+    "F4": 0.3,
+    "F6": 0.3
+  },
+  "overall": {
+    "quantum": 0.6,
+    "classical": 0.4
+  },
+  "project": {
+    "worst_layer": 0.7,
+    "average_layers": 0.3
+  },
+  "bands": [
+    [
+      75,
+      "Critical"
+    ],
+    [
+      50,
+      "High"
+    ],
+    [
+      25,
+      "Moderate"
+    ],
+    [
+      0,
+      "Low"
+    ]
+  ],
   "f1": {
     "shor_broken": 100,
-    "grover_effective_bits": [[128, 10], [112, 30]],
+    "grover_effective_bits": [
+      [
+        128,
+        10
+      ],
+      [
+        112,
+        30
+      ]
+    ],
     "grover_below": 60,
-    "nist_pqc": 5
+    "nist_pqc": 5,
+    "non_crypto": 0
   },
-  "f2": {"offset": 2, "span": 3, "min": 20, "max": 100},
-  "f3": {"upper_exclusive": [[513, 100], [1024, 80], [2048, 50]], "otherwise": 10},
+  "f2": {
+    "offset": 2,
+    "span": 3,
+    "min": 20,
+    "max": 100
+  },
+  "f3": {
+    "upper_exclusive": [
+      [
+        513,
+        100
+      ],
+      [
+        1024,
+        80
+      ],
+      [
+        2048,
+        50
+      ]
+    ],
+    "otherwise": 10
+  },
   "f4": {
     "no_padding_deterministic": 100,
     "deterministic_framing_or_key_check_oracle": 80,
     "padding_without_aead": 40,
     "aead_or_oaep": 5
   },
-  "f6": {"keyless": 100, "keyed_bypassable": 90, "keyed_not_bypassable": 30},
+  "f6": {
+    "keyless": 100,
+    "keyed_bypassable": 90,
+    "keyed_not_bypassable": 30
+  },
   "assumptions": {
     "X": 5,
     "Y": 2,
     "Z": 10,
-    "Z_scenarios": [5, 10, 20],
+    "Z_scenarios": [
+      5,
+      10,
+      20
+    ],
     "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
   }
 }
