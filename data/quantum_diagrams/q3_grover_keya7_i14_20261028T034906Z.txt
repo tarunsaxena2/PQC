@@ -1,0 +1,14 @@
+Grover search on a toy cipher, 14 iteration(s), 16 qubits
+registers: key q0..q7 | state 1 q8..q11 | state 2 q12..q15
+construction: toy 2-round cipher (PRESENT S-box, 8-bit key, 4-bit block); oracle built as reversible gates from the cipher with two known plaintext pairs; diffusion operator; 16 qubits
+known pairs (plaintext, ciphertext): [[0, 10], [3, 12]]
+
+start: H on the 8 key qubits
+each iteration: oracle (429 gates) then diffusion (33 gates)
+  oracle: compute E_k(p1) and E_k(p2) into the state registers (xor ka, S-box, xor kb, S-box, xor ka),
+          flip the state bits where the ciphertext bit is 0, multi-controlled Z on the 8 state qubits,
+          undo the flips, uncompute the cipher
+  diffusion: H, X, multi-controlled Z, X, H on the key qubits
+end: measure the 8 key qubits
+
+gates before transpilation: 6476 (plus measurement)

@@ -1,0 +1,191 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "schema_version": 1,
+   "id": "q4_metrics-n4-20261028T035531Z",
+   "experiment": "q4_metrics",
+   "timestamp_utc": "2026-10-28T03:55:31+00:00",
+   "label": "Qiskit transpiler, toy size (compiled circuit metrics, no simulation)",
+   "problem": {
+    "kind": "circuit_metrics",
+    "n": 4,
+    "N": 15,
+    "a": 7,
+    "block": "one controlled modular multiplication (the repeated unit of iterative phase estimation)"
+   },
+   "seed_transpiler": 922908084,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "transpile_settings": {
+    "basis_gates": [
+     "cx",
+     "u"
+    ],
+    "optimization_level": 1
+   },
+   "before": {
+    "qubits": 11,
+    "formula_2n_plus_3": 11,
+    "matches_formula": true,
+    "gates": 770,
+    "ops": {
+     "h": 180,
+     "cp": 400,
+     "mcp": 114,
+     "p": 40,
+     "cx": 16,
+     "x": 16,
+     "cswap": 4
+    }
+   },
+   "after": {
+    "depth": 2186,
+    "size": 3579,
+    "cx": 1532,
+    "ops": {
+     "u": 2047,
+     "cx": 1532
+    }
+   },
+   "estimate": {
+    "label": "ESTIMATE: a full Shor run has 2n rounds, each about one block; this is not a measurement of the full circuit",
+    "rounds": 8,
+    "cx_total": 12256,
+    "depth_total": 17488
+   },
+   "code": {
+    "commit": "dd9a174",
+    "dirty": false
+   },
+   "notes": "Compiled circuit metrics for the Q2 arithmetic, not a simulation. They depend on the Qiskit version and settings stored here."
+  },
+  {
+   "schema_version": 1,
+   "id": "q4_metrics-n5-20261028T035532Z",
+   "experiment": "q4_metrics",
+   "timestamp_utc": "2026-10-28T03:55:32+00:00",
+   "label": "Qiskit transpiler, toy size (compiled circuit metrics, no simulation)",
+   "problem": {
+    "kind": "circuit_metrics",
+    "n": 5,
+    "N": 21,
+    "a": 2,
+    "block": "one controlled modular multiplication (the repeated unit of iterative phase estimation)"
+   },
+   "seed_transpiler": 1755021092,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "transpile_settings": {
+    "basis_gates": [
+     "cx",
+     "u"
+    ],
+    "optimization_level": 1
+   },
+   "before": {
+    "qubits": 13,
+    "formula_2n_plus_3": 13,
+    "matches_formula": true,
+    "gates": 1221,
+    "ops": {
+     "h": 264,
+     "cp": 720,
+     "mcp": 132,
+     "p": 60,
+     "cx": 20,
+     "x": 20,
+     "cswap": 5
+    }
+   },
+   "after": {
+    "depth": 2866,
+    "size": 5437,
+    "cx": 2292,
+    "ops": {
+     "u": 3145,
+     "cx": 2292
+    }
+   },
+   "estimate": {
+    "label": "ESTIMATE: a full Shor run has 2n rounds, each about one block; this is not a measurement of the full circuit",
+    "rounds": 10,
+    "cx_total": 22920,
+    "depth_total": 28660
+   },
+   "code": {
+    "commit": "dd9a174",
+    "dirty": false
+   },
+   "notes": "Compiled circuit metrics for the Q2 arithmetic, not a simulation. They depend on the Qiskit version and settings stored here."
+  },
+  {
+   "schema_version": 1,
+   "id": "q4_metrics-n6-20261028T035534Z",
+   "experiment": "q4_metrics",
+   "timestamp_utc": "2026-10-28T03:55:34+00:00",
+   "label": "Qiskit transpiler, toy size (compiled circuit metrics, no simulation)",
+   "problem": {
+    "kind": "circuit_metrics",
+    "n": 6,
+    "N": 35,
+    "a": 2,
+    "block": "one controlled modular multiplication (the repeated unit of iterative phase estimation)"
+   },
+   "seed_transpiler": 1830699216,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "transpile_settings": {
+    "basis_gates": [
+     "cx",
+     "u"
+    ],
+    "optimization_level": 1
+   },
+   "before": {
+    "qubits": 15,
+    "formula_2n_plus_3": 15,
+    "matches_formula": true,
+    "gates": 1852,
+    "ops": {
+     "h": 364,
+     "cp": 1176,
+     "mcp": 174,
+     "p": 84,
+     "cx": 24,
+     "x": 24,
+     "cswap": 6
+    }
+   },
+   "after": {
+    "depth": 3922,
+    "size": 8287,
+    "cx": 3468,
+    "ops": {
+     "u": 4819,
+     "cx": 3468
+    }
+   },
+   "estimate": {
+    "label": "ESTIMATE: a full Shor run has 2n rounds, each about one block; this is not a measurement of the full circuit",
+    "rounds": 12,
+    "cx_total": 41616,
+    "depth_total": 47064
+   },
+   "code": {
+    "commit": "dd9a174",
+    "dirty": false
+   },
+   "notes": "Compiled circuit metrics for the Q2 arithmetic, not a simulation. They depend on the Qiskit version and settings stored here."
+  }
+ ]
+}
