@@ -33,7 +33,7 @@ REQUIRED_KEYS = ("schema_version", "id", "experiment", "timestamp_utc", "label",
 REQUIRED_VERSION_KEYS = ("python", "qiskit", "qiskit_aer")
 
 
-EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams")      # outputs of runs, not code
+EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams", "data/quantum_metrics.json")      # outputs of runs, not code
 
 
 def code_version(root: Path = ROOT, exclude: tuple = EVIDENCE_PATHS) -> dict:
