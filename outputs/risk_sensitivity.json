@@ -2,7 +2,7 @@
  "schema_version": 1,
  "generated_by": "src/risk_sensitivity.py",
  "code": {
-  "commit": "372be80",
+  "commit": "c87874c",
   "dirty": false
  },
  "weights_version": "v1.0",
@@ -19,7 +19,7 @@
  },
  "seed_label": "risk_sensitivity_v0.1",
  "seed": 944537184,
- "limits": "Only the weights change. Thresholds, factor definitions and X, Y are not varied; Z is shown as 5, 10, 20. The layer is encryption (L1) only; the video project is partial.",
+ "limits": "Only the weights change. Thresholds, factor definitions and X, Y are not varied; Z is shown as 5, 10, 20. Only the encryption layer (L1) is varied; the frame-key and integrity layers are not in the sensitivity study.",
  "cases": {
   "image_before": {
    "f1_kind": "shor",
