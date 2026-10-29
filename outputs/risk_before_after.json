@@ -1,0 +1,165 @@
+{
+ "schema_version": 1,
+ "generated_by": "src/risk_before_after.py",
+ "code": {
+  "commit": "372be80",
+  "dirty": false
+ },
+ "weights_version": "v1.0",
+ "assumptions": {
+  "X": 5,
+  "Y": 2,
+  "Z": 10,
+  "Z_scenarios": [
+   5,
+   10,
+   20
+  ],
+  "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+ },
+ "label": "Same engine, provisional assumptions. The migrated layers are scored, not measured on running prototypes; a floor remains because F1 is 5 to 10 after migration.",
+ "projects": [
+  {
+   "project": "Final-Year-project-part1",
+   "layers": {
+    "encryption": {
+     "replacement": "ML-KEM-768 + AES-256-GCM, HKDF between them",
+     "before": {
+      "quantum": 92.5,
+      "classical": 100.0,
+      "overall": 95.5,
+      "band": "Critical"
+     },
+     "after": {
+      "quantum": 4.5,
+      "classical": 5.0,
+      "overall": 4.699999999999999,
+      "band": "Low"
+     },
+     "after_factors": {
+      "F1": 5.0,
+      "F2": null,
+      "F3": null,
+      "F4": 5.0,
+      "F5": 70.0,
+      "F5_eff": 3.5,
+      "F6": 100.0,
+      "F6_eff": 5.0
+     },
+     "drop": 90.8
+    }
+   },
+   "before": {
+    "quantum": 92.5,
+    "classical": 100.0,
+    "overall": 95.5,
+    "band": "Critical"
+   },
+   "after": {
+    "quantum": 4.5,
+    "classical": 5.0,
+    "overall": 4.699999999999999,
+    "band": "Low"
+   },
+   "drop": 90.8,
+   "partial": false
+  },
+  {
+   "project": "Secure-Video-Steganography",
+   "layers": {
+    "encryption": {
+     "replacement": "ML-KEM-768 + AES-256-GCM, HKDF between them",
+     "before": {
+      "quantum": 79.06101734736248,
+      "classical": 61.0,
+      "overall": 71.83661040841749,
+      "band": "High"
+     },
+     "after": {
+      "quantum": 4.5,
+      "classical": 4.75,
+      "overall": 4.6,
+      "band": "Low"
+     },
+     "after_factors": {
+      "F1": 5.0,
+      "F2": null,
+      "F3": null,
+      "F4": 5.0,
+      "F5": 70.0,
+      "F5_eff": 3.5,
+      "F6": 90.0,
+      "F6_eff": 4.5
+     },
+     "drop": 67.23661040841749
+    },
+    "frame_key": {
+     "replacement": "256-bit random key, HKDF/HMAC-SHA-256 over all frames",
+     "before": {
+      "quantum": 9.0,
+      "classical": 76.0,
+      "overall": 35.800000000000004,
+      "band": "Moderate"
+     },
+     "after": {
+      "quantum": 9.0,
+      "classical": 4.75,
+      "overall": 7.3,
+      "band": "Low"
+     },
+     "after_factors": {
+      "F1": 10.0,
+      "F2": null,
+      "F3": null,
+      "F4": 5.0,
+      "F5": 70.0,
+      "F5_eff": 7.0,
+      "F6": 90.0,
+      "F6_eff": 4.5
+     },
+     "drop": 28.500000000000004
+    },
+    "integrity": {
+     "replacement": "AES-256-GCM tag instead of CRC32",
+     "before": {
+      "quantum": 0.0,
+      "classical": 76.0,
+      "overall": 30.400000000000002,
+      "band": "Moderate"
+     },
+     "after": {
+      "quantum": 9.0,
+      "classical": 4.75,
+      "overall": 7.3,
+      "band": "Low"
+     },
+     "after_factors": {
+      "F1": 10.0,
+      "F2": null,
+      "F3": null,
+      "F4": 5.0,
+      "F5": 70.0,
+      "F5_eff": 7.0,
+      "F6": 90.0,
+      "F6_eff": 4.5
+     },
+     "drop": 23.1
+    }
+   },
+   "before": {
+    "quantum": 64.14881387788998,
+    "classical": 74.5,
+    "overall": 64.08928832673399,
+    "band": "High"
+   },
+   "after": {
+    "quantum": 8.55,
+    "classical": 4.75,
+    "overall": 7.029999999999999,
+    "band": "Low"
+   },
+   "drop": 57.05928832673399,
+   "partial": false
+  }
+ ]
+}

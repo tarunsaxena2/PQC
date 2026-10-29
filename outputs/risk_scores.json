@@ -2,10 +2,10 @@
  "schema_version": 1,
  "generated_by": "src/risk_pipeline.py",
  "code": {
-  "commit": "875f1ac",
+  "commit": "372be80",
   "dirty": false
  },
- "weights_version": "v0.1",
+ "weights_version": "v1.0",
  "assumptions": {
   "X": 5,
   "Y": 2,
@@ -293,28 +293,140 @@
      ]
     },
     "frame_key": {
-     "status": "pending",
-     "reason": "SHA-256 of a passphrase. Its F4 and F6 inputs are set in Week 3, Day 1 with the other video layers.",
-     "findings_in_layer": 1
+     "status": "scored",
+     "inputs": {
+      "f1_kind": "grover",
+      "f4_level": "deterministic_framing_or_key_check_oracle",
+      "f6_kind": "keyed_bypassable",
+      "effective_bits": 128,
+      "assumptions": {
+       "X": 5,
+       "Y": 2,
+       "Z": 10,
+       "Z_scenarios": [
+        5,
+        10,
+        20
+       ],
+       "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+      }
+     },
+     "declared_not_scanned": false,
+     "provisional_inputs": true,
+     "rationale": "SHA-256 of a passphrase: Grover on a 256-bit hash leaves 128 effective bits (F1 = 10). The frame pattern is fully determined by the passphrase with no salt, and the digest only reaches frames 0 to 255 (deterministic framing, F4 = 80). The video header scan finds the data without the key (F6 = 90).",
+     "source": "Inputs proposed by Tarun, 25 October 2026; plan v3 section 4 names the layer but not its F4 and F6. To be confirmed with sir.",
+     "findings_in_layer": 1,
+     "quantum": 9.0,
+     "classical": 76.0,
+     "overall": 35.800000000000004,
+     "band": "Moderate",
+     "factors": {
+      "F1": 10.0,
+      "F2": null,
+      "F3": null,
+      "F4": 80.0,
+      "F5": 70.0,
+      "F5_eff": 7.0,
+      "F6": 90.0,
+      "F6_eff": 72.0
+     },
+     "z_scenarios": [
+      {
+       "Z": 5,
+       "quantum": 10.0,
+       "classical": 76.0,
+       "overall": 36.400000000000006,
+       "band": "Moderate"
+      },
+      {
+       "Z": 10,
+       "quantum": 9.0,
+       "classical": 76.0,
+       "overall": 35.800000000000004,
+       "band": "Moderate"
+      },
+      {
+       "Z": 20,
+       "quantum": 7.833333333333333,
+       "classical": 76.0,
+       "overall": 35.1,
+       "band": "Moderate"
+      }
+     ]
     },
     "integrity": {
-     "status": "pending",
-     "reason": "CRC32 is not cryptography and gives no scanner finding. It is declared in Week 3, Day 1.",
-     "findings_in_layer": 0
+     "status": "scored",
+     "inputs": {
+      "f1_kind": "non_crypto",
+      "f4_level": "deterministic_framing_or_key_check_oracle",
+      "f6_kind": "keyed_bypassable",
+      "assumptions": {
+       "X": 5,
+       "Y": 2,
+       "Z": 10,
+       "Z_scenarios": [
+        5,
+        10,
+        20
+       ],
+       "status": "provisional: proposals from Team Task Plan v3 section 5, not yet agreed with sir"
+      }
+     },
+     "declared_not_scanned": true,
+     "provisional_inputs": true,
+     "rationale": "CRC32 is a checksum, not cryptography: no quantum attack applies (F1 = 0), and it works as a key-check oracle (plan v3 section 4, F4 = 80). The CRC is stored with the hidden data, so the header scan reaches it (F6 = 90). The scanner produces no finding for it: it is a declared fact.",
+     "source": "Plan v3 section 4 (CRC32 as a key-check oracle); F1, F4 and F6 values proposed by Tarun, 25 October 2026. To be confirmed with sir.",
+     "findings_in_layer": 0,
+     "quantum": 0.0,
+     "classical": 76.0,
+     "overall": 30.400000000000002,
+     "band": "Moderate",
+     "factors": {
+      "F1": 0.0,
+      "F2": null,
+      "F3": null,
+      "F4": 80.0,
+      "F5": 70.0,
+      "F5_eff": 0.0,
+      "F6": 90.0,
+      "F6_eff": 72.0
+     },
+     "z_scenarios": [
+      {
+       "Z": 5,
+       "quantum": 0.0,
+       "classical": 76.0,
+       "overall": 30.400000000000002,
+       "band": "Moderate"
+      },
+      {
+       "Z": 10,
+       "quantum": 0.0,
+       "classical": 76.0,
+       "overall": 30.400000000000002,
+       "band": "Moderate"
+      },
+      {
+       "Z": 20,
+       "quantum": 0.0,
+       "classical": 76.0,
+       "overall": 30.400000000000002,
+       "band": "Moderate"
+      }
+     ]
     }
    },
    "layers_scored": [
-    "encryption"
+    "encryption",
+    "frame_key",
+    "integrity"
    ],
-   "layers_not_scored": {
-    "frame_key": "pending",
-    "integrity": "pending"
-   },
-   "partial": true,
+   "layers_not_scored": {},
+   "partial": false,
    "project_score": {
-    "quantum": 79.06101734736248,
-    "classical": 61.0,
-    "overall": 71.83661040841749,
+    "quantum": 64.14881387788998,
+    "classical": 74.5,
+    "overall": 64.08928832673399,
     "band": "High"
    },
    "unassigned_findings": 0
