@@ -129,7 +129,7 @@ def run(scores: dict, draws: int = DEFAULT_DRAWS) -> dict:
             "weights_version": w["version"], "assumptions": scores.get("assumptions", w["assumptions"]),
             "seed_label": SEED_LABEL, "seed": derive_seed(SEED_LABEL),
             "limits": "Only the weights change. Thresholds, factor definitions and X, Y are not varied; Z is shown as 5, 10, 20. "
-                      "The layer is encryption (L1) only; the video project is partial.", **result}
+                      "Only the encryption layer (L1) is varied; the frame-key and integrity layers are not in the sensitivity study.", **result}
 
 
 def format_report(result: dict) -> str:
