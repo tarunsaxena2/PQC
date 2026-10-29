@@ -17,6 +17,7 @@ pages = {
         st.Page("src/pqcweb/page_findings.py", title="Findings", icon="📋"),
         st.Page("src/pqcweb/page_cbom.py", title="CBOM", icon="🧾"),
         st.Page("src/pqcweb/page_roadmap.py", title="Risk Roadmap", icon="🗺️"),
+        st.Page("src/pqcweb/page_risk_score.py", title="Risk Score (Phase 2)", icon="📊"),
         st.Page("src/pqcweb/page_patches.py", title="Migration Patches", icon="🛠️"),
         st.Page("src/pqcweb/page_shor.py", title="Shor's Demo & Qubit Calculator", icon="⚛️"),
         st.Page("src/pqcweb/page_about.py", title="About & Limits", icon="ℹ️"),
