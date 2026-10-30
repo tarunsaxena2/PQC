@@ -5,8 +5,14 @@ sized so Shor's algorithm can factor N on a simulator.
 Each ASCII char is split into two base-N digits (each < N), each digit is
 RSA-encrypted, and the results are hidden with the project's LSB routine.
 
-Usage:
-  python src/stego_attack_toy.py --project "<path>" --n 21
+--shor replaces the classical factor_n() with the Q1 Shor circuit (src/q1_shor.py, Aer simulator,
+toy size). The factors then come only from measured counts; nothing is factored classically. Each
+Shor attempt is saved as an evidence record in data/quantum_runs.json unless --no-save is given.
+Shor succeeds in about half of the runs for these N, so up to --attempts runs are made.
+
+Usage (from the repo root; also works from inside extras/):
+  python extras/stego_attack_toy.py --project data/targets/final-year-part1 --n 15
+  python extras/stego_attack_toy.py --project data/targets/final-year-part1 --n 21 --shor
 """
 import argparse
 import os
@@ -14,7 +20,11 @@ import sys
 from math import gcd
 from pathlib import Path
 
-from stego_attack_image import factor_n, hex_width  # swap factor_n for Shor later
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))                 # stego_attack_image lives next to this file
+sys.path.insert(0, str(HERE.parent))          # src.q1_shor lives in the repo root
+
+from stego_attack_image import factor_n, hex_width  # noqa: E402  classical path (default)
 
 TOY_PRIMES = {15: (3, 5), 21: (3, 7)}
 
@@ -44,11 +54,37 @@ def decode(digits, n):
                    for i in range(0, len(digits), 2))
 
 
+def shor_factor_n(n, attempts=8, save=True, shots=1024):
+    """Factor toy N with the Q1 Shor circuit only. Returns (p, q, attempts_used, record_ids).
+
+    Raises RuntimeError if no attempt gives factors. Never calls a classical factoring routine.
+    """
+    from src.q1_shor import run_q1, save_run
+    ids = []
+    for attempt in range(1, attempts + 1):
+        record, diagram = run_q1(n, shots=shots)
+        if save:
+            save_run(record, diagram)
+        ids.append(record["id"])
+        found = record["result"]["factors_found"]
+        if found:
+            best = max(found, key=lambda item: item["shots"])["factors"]
+            p, q = sorted(best)
+            if p * q != n:                       # the circuit result is checked, not trusted
+                raise RuntimeError(f"Shor result {p} x {q} does not multiply to {n}")
+            return p, q, attempt, ids
+    raise RuntimeError(f"Shor found no factors of {n} in {attempts} attempts")
+
+
 def main():
     """Run the toy-RSA stego attack for N = 15 or 21."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True)
     ap.add_argument("--n", type=int, default=21, choices=[15, 21])
+    ap.add_argument("--shor", action="store_true", help="factor N with the Q1 Shor circuit (Aer simulator)")
+    ap.add_argument("--attempts", type=int, default=8, help="max Shor attempts with --shor")
+    ap.add_argument("--no-save", action="store_true", help="with --shor: do not write evidence records")
+    ap.add_argument("--out", default="outputs", help="folder for the demo images")
     args = ap.parse_args()
 
     sys.path.insert(0, args.project)
@@ -56,7 +92,7 @@ def main():
     from PIL import Image
 
     n = args.n
-    out = Path("outputs")
+    out = Path(args.out)
     out.mkdir(exist_ok=True)
     cover, stego = str(out / "toy_cover.png"), str(out / "toy_stego.png")
     Image.frombytes("RGB", (200, 200), os.urandom(200 * 200 * 3)).save(cover)
@@ -73,10 +109,15 @@ def main():
     hex_str = extract_lsb(stego)
     blocks = [int(hex_str[i:i + w], 16) for i in range(0, len(hex_str), w)]
     print(f"[attacker] extracted {len(blocks)} ciphertext blocks")
-    p, q = factor_n(n)   # <-- Shor's circuit replaces this call
+    if args.shor:
+        p, q, used, ids = shor_factor_n(n, args.attempts, save=not args.no_save)
+        how = f"Shor circuit (Aer simulator, toy size), attempt {used}, records {ids}"
+    else:
+        p, q = factor_n(n)
+        how = "classical factoring"
     d = pow(pub[0], -1, (p - 1) * (q - 1))
     text = decode([pow(c, d, n) for c in blocks], n)
-    print(f"[attacker] factored N = {p} x {q}, recovered d = {d}")
+    print(f"[attacker] factored N = {p} x {q} by {how}, recovered d = {d}")
     print(f"[attacker] DECRYPTED MESSAGE: {text}")
     print("BREAK SUCCESSFUL" if text == secret else "BREAK FAILED")
 
