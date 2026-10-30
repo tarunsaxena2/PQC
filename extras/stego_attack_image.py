@@ -3,14 +3,23 @@ stego_attack_image.py - Break the RSA + LSB image stego:
 extract ciphertext -> factor n -> recover d -> decrypt.
 factor_n() is classical for now; Shor's replaces it later (Issue #9).
 
-Usage:
-  python src/stego_attack_image.py --project "<path to stego project>" --demo
+--bits N sets the RSA modulus size of the toy key in bits (default 32, allowed 16 to 96).
+The pinned project calls generate_keypair(bits=B), which makes two B-bit primes, so the
+modulus has about 2*B bits; this script passes B = N // 2. Every result printed here is
+for the toy size you chose, not for the key size the project uses in its app.
+
+Usage (from the repo root):
+  python extras/stego_attack_image.py --project data/targets/final-year-part1 --demo --bits 32
 """
 import argparse
 import os
 import sys
 import time
 from pathlib import Path
+
+
+MIN_BITS = 16   # below this a printable character may not fit under n
+MAX_BITS = 96   # classical factoring (sympy) finishes in seconds up to about here
 
 
 def factor_n(n):
@@ -54,7 +63,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", required=True, help="path to stego project")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--bits", type=int, default=32,
+                    help="toy RSA modulus size in bits (16 to 96, default 32)")
+    ap.add_argument("--out", default="outputs", help="folder for the demo images")
     args = ap.parse_args()
+    if not MIN_BITS <= args.bits <= MAX_BITS:
+        ap.error(f"--bits must be between {MIN_BITS} and {MAX_BITS}")
 
     sys.path.insert(0, args.project)
     from rsa_utils import generate_keypair
@@ -62,17 +76,18 @@ def main():
     from lsb_stego import extract_lsb
     from PIL import Image
 
-    out = Path("outputs")
+    out = Path(args.out)
     out.mkdir(exist_ok=True)
     cover = str(out / "demo_cover.png")
     stego = str(out / "demo_stego.png")
 
     # 1. Sender side (simulated)
     Image.frombytes("RGB", (200, 200), os.urandom(200 * 200 * 3)).save(cover)
-    pub, priv = generate_keypair()
+    pub, priv = generate_keypair(bits=args.bits // 2)
     secret = "HELLO QUANTUM"
     rsa_lsb_embed(cover, secret, stego, pub)
-    print(f"[sender]   public key  e={pub[0]}  n={pub[1]} ({pub[1].bit_length()} bits)")
+    print(f"[sender]   requested --bits {args.bits}; actual modulus {pub[1].bit_length()} bits (toy size)")
+    print(f"[sender]   public key  e={pub[0]}  n={pub[1]}")
     print(f"[sender]   hid secret in {stego}")
 
     # 2. Attacker side: uses ONLY the stego image and the public key

@@ -6,7 +6,7 @@ import pytest
 from src.static_guard import scan_files, scan_source
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py"]      # add new circuit builders here
+BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py", "src/q2_circuit.py"]      # add new circuit builders here
 
 
 def test_the_circuit_builders_are_clean():

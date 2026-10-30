@@ -1,0 +1,112 @@
+{
+  "_readme": "Vaibhav, Phase 2 Week 1 (Days 3-4). Per-layer PQC recommendations used by src/pqc_advisor.py. Edit here, not in the code. Sizes are in bytes and were measured with kyber-py and dilithium-py (tests/test_pqc_advisor.py checks them again). Layers are the ones in src/layers.py. A layer the project does not have has status not_present and nothing to migrate. Nothing here is a measurement of the pinned projects except the 'current' fields, which come from the scanner and data/manual_facts.json.",
+  "version": "0.1",
+  "date": "2026-10-29",
+  "sources": {
+    "FIPS 203": "ML-KEM (final, August 2024)",
+    "FIPS 204": "ML-DSA (final, August 2024)",
+    "FIPS 205": "SLH-DSA (final, August 2024)",
+    "NIST IR 8547": "Transition to Post-Quantum Cryptography Standards. Initial public draft, 12 November 2024. Proposes: quantum-vulnerable public-key algorithms with 112-bit security (RSA-2048, ECC P-256) deprecated after 2030; all quantum-vulnerable public-key algorithms disallowed after 2035. Check status on csrc.nist.gov before quoting it as final.",
+    "SP 800-38D": "AES-GCM",
+    "RFC 5869": "HKDF"
+  },
+  "sizes_bytes": {
+    "ML-KEM-512":  {"standard": "FIPS 203", "security_category": 1, "public_key": 800,  "secret_key": 1632, "ciphertext": 768,  "shared_secret": 32, "measured": true},
+    "ML-KEM-768":  {"standard": "FIPS 203", "security_category": 3, "public_key": 1184, "secret_key": 2400, "ciphertext": 1088, "shared_secret": 32, "measured": true},
+    "ML-KEM-1024": {"standard": "FIPS 203", "security_category": 5, "public_key": 1568, "secret_key": 3168, "ciphertext": 1568, "shared_secret": 32, "measured": true},
+    "ML-DSA-44":   {"standard": "FIPS 204", "security_category": 2, "public_key": 1312, "secret_key": 2560, "signature": 2420, "measured": true},
+    "ML-DSA-65":   {"standard": "FIPS 204", "security_category": 3, "public_key": 1952, "secret_key": 4032, "signature": 3309, "measured": true},
+    "ML-DSA-87":   {"standard": "FIPS 204", "security_category": 5, "public_key": 2592, "secret_key": 4896, "signature": 4627, "measured": true},
+    "SLH-DSA-SHA2-128s": {"standard": "FIPS 205", "security_category": 1, "public_key": 32, "secret_key": 64, "signature": 7856, "measured": false},
+    "AES-256-GCM": {"standard": "SP 800-38D", "key": 32, "nonce": 12, "tag": 16, "measured": false},
+    "HKDF-SHA256": {"standard": "RFC 5869", "output_max": 8160, "hash_output": 32, "measured": false},
+    "HMAC-SHA256": {"standard": "FIPS 198-1", "key": 32, "tag": 32, "measured": false}
+  },
+  "hybrid_blob": {
+    "description": "What the sender hides in the cover: ML-KEM ciphertext, then AES-GCM nonce, then AES-GCM ciphertext+tag. The receiver keeps the ML-KEM secret key and never hides it.",
+    "layout": ["kem_ciphertext", "gcm_nonce", "gcm_ciphertext_and_tag"],
+    "fixed_overhead_formula": "kem_ciphertext + gcm_nonce + gcm_tag",
+    "parameter_set": "ML-KEM-768"
+  },
+  "projects": {
+    "image": {
+      "project_name": "Final-Year-project-part1",
+      "pinned_commit": "bb6d944c17c964acab98a10dad0071eb26633e79",
+      "layers": {
+        "encryption": {
+          "status": "present",
+          "current": "Textbook RSA (no padding). generate_keypair(bits=128) gives a 256-bit modulus in app.py and main.py; the R-channel module uses n < 256, at most 8 bits.",
+          "technique": "Hybrid: ML-KEM-768 key encapsulation, HKDF-SHA256, AES-256-GCM",
+          "parameter_set": "ML-KEM-768",
+          "symmetric": "AES-256-GCM",
+          "sizes_keys": ["ML-KEM-768", "AES-256-GCM"],
+          "standard": "FIPS 203 (ML-KEM), SP 800-38D (AES-GCM)",
+          "reason": "Shor's algorithm breaks RSA at any size, and the project's moduli are far below 2048 bits, so they are breakable today on an ordinary computer. ML-KEM only agrees a shared secret, so the message itself is encrypted with AES-256-GCM, which also adds a tag that detects tampering. ML-KEM-768 is the middle parameter set (security category 3).",
+          "priority": "fix now"
+        },
+        "frame_key": {
+          "status": "not_present",
+          "current": "None. The embedding is keyless: anyone can read the LSBs.",
+          "technique": "Nothing to migrate",
+          "parameter_set": null,
+          "symmetric": null,
+          "sizes_keys": [],
+          "standard": null,
+          "reason": "A layer that does not exist cannot be migrated. Adding a keyed position choice would be a new feature, not a migration, and is not part of the Must items.",
+          "priority": "none"
+        },
+        "integrity": {
+          "status": "not_present",
+          "current": "None.",
+          "technique": "AES-256-GCM tag (comes with the hybrid scheme)",
+          "parameter_set": null,
+          "symmetric": "AES-256-GCM",
+          "sizes_keys": ["AES-256-GCM"],
+          "standard": "SP 800-38D",
+          "reason": "The project has no integrity layer today. The hybrid scheme adds one for free: a changed payload fails the GCM tag check and decryption stops.",
+          "priority": "comes with encryption"
+        }
+      }
+    },
+    "video": {
+      "project_name": "Secure-Video-Steganography",
+      "pinned_commit": "45148063f99577e3064e3ef45392e2ecbd8c0e45",
+      "layers": {
+        "encryption": {
+          "status": "present",
+          "current": "Textbook RSA in rsa_crypto.py. Function default 1024 bits; the UI offers 1024, 2048 and 3072 with 2048 as the UI default. One RSA block only, so the message length is limited by the key size.",
+          "technique": "Hybrid: ML-KEM-768 key encapsulation, HKDF-SHA256, AES-256-GCM, blob split across the selected frames",
+          "parameter_set": "ML-KEM-768",
+          "symmetric": "AES-256-GCM",
+          "sizes_keys": ["ML-KEM-768", "AES-256-GCM"],
+          "standard": "FIPS 203 (ML-KEM), SP 800-38D (AES-GCM)",
+          "reason": "RSA-2048 is broken by Shor's algorithm on a large quantum computer, and data hidden today can be recorded and decrypted later. ML-KEM-768 with AES-256-GCM removes the Shor exposure and also removes the one-block message limit, because AES-GCM handles messages of any length.",
+          "priority": "migrate"
+        },
+        "frame_key": {
+          "status": "present",
+          "current": "frame_selector.py: SHA-256 of a passphrase; the set bits of the 256-bit digest give frame indices, so only frames 0 to 255 can ever be chosen.",
+          "technique": "frame_select_v2: 256-bit random key, HKDF-SHA256 to derive a key, HMAC-SHA256 over every frame index",
+          "parameter_set": null,
+          "symmetric": "HMAC-SHA256",
+          "sizes_keys": ["HMAC-SHA256", "HKDF-SHA256"],
+          "standard": "RFC 5869 (HKDF), FIPS 198-1 (HMAC)",
+          "reason": "SHA-256 itself is not the quantum problem: Grover's algorithm only halves its security to about 128 bits. The weaknesses are classical: the key is a human passphrase, and frames after index 255 are unreachable. A 256-bit random key with HMAC over all frames fixes both. Whether every position becomes reachable is shown by the Week 3 tests, not claimed here.",
+          "priority": "migrate"
+        },
+        "integrity": {
+          "status": "present",
+          "current": "CRC32 in rsa_crypto.py (lines 137 and 180). CRC32 is not cryptography: it detects accidents, not an attacker, and its result is not found by the scanner.",
+          "technique": "AES-256-GCM tag with the frame header as associated data",
+          "parameter_set": null,
+          "symmetric": "AES-256-GCM",
+          "sizes_keys": ["AES-256-GCM"],
+          "standard": "SP 800-38D",
+          "reason": "A 16-byte GCM tag replaces the 4-byte CRC32 and detects deliberate changes. Optional extra, not scored: ML-DSA-65 signature (FIPS 204) if sender authenticity is also wanted.",
+          "priority": "migrate",
+          "optional_extra": {"technique": "ML-DSA-65 signature over the hybrid blob", "parameter_set": "ML-DSA-65", "sizes_keys": ["ML-DSA-65"], "note": "Optional and not scored (roadmap, removed items)."}
+        }
+      }
+    }
+  }
+}
