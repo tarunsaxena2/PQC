@@ -2,6 +2,7 @@
 
 scan_source() / scan_files() read the SOURCE of a circuit-builder module and report:
     - imports of sympy, or of src.shor_core (the module with order finding, factoring and theory helpers)
+    - imports or uses of cipher helpers that know a key (encrypt, solutions, make_instance): the Grover oracle is built from gates
     - uses of order-finding, factoring or primality helpers (factorint, n_order, classical_order, gcd, ...)
     - continued-fraction post-processing (Fraction, limit_denominator): that belongs after the measurement
     - a period search: a comparison of pow(...) with 1, the way "find r with a^r = 1" is written
@@ -26,6 +27,10 @@ FORBIDDEN_NAMES = {
     "theory_distribution": "theory curve (belongs in the tests)", "theory_success_rate": "theory curve (belongs in the tests)",
     "gcd": "factoring step (belongs in post-processing)", "lcm": "number-theory shortcut",
     "Fraction": "continued fractions (post-processing)", "limit_denominator": "continued fractions (post-processing)",
+    "encrypt": "forward encryption with a known key (the oracle is built from the cipher gates)",
+    "solutions": "result of a key search", "make_instance": "test-instance maker (it knows the secret key)",
+    "theory_success": "theory curve (belongs in the tests)", "optimal_iterations": "theory (belongs in the runner)",
+    "secret": "the oracle must not know a key", "secret_key": "the oracle must not know a key",
 }
 
 
@@ -50,6 +55,9 @@ def scan_source(source: str, filename: str = "<source>") -> list:
             names = set((node.module or "").split(".")) | {alias.name for alias in node.names}
             if FORBIDDEN_IMPORTS & names:
                 problems.append(f"{filename}:{line}: forbidden import from {node.module or '.'}")
+            for alias in node.names:
+                if alias.name in FORBIDDEN_NAMES:
+                    problems.append(f"{filename}:{line}: imports {alias.name}, a {FORBIDDEN_NAMES[alias.name]}")
         elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
             problems.append(f"{filename}:{line}: {node.id} is a {FORBIDDEN_NAMES[node.id]}")
         elif isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_NAMES:

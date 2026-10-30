@@ -14,6 +14,7 @@ This module needs no quantum library.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import subprocess
@@ -32,7 +33,7 @@ REQUIRED_KEYS = ("schema_version", "id", "experiment", "timestamp_utc", "label",
 REQUIRED_VERSION_KEYS = ("python", "qiskit", "qiskit_aer")
 
 
-EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams")      # outputs of runs, not code
+EVIDENCE_PATHS = ("data/quantum_runs.json", "data/quantum_diagrams", "data/quantum_metrics.json")      # outputs of runs, not code
 
 
 def code_version(root: Path = ROOT, exclude: tuple = EVIDENCE_PATHS) -> dict:
@@ -58,9 +59,11 @@ def make_record(experiment: str, problem: dict, run: dict, circuit_info: dict, r
     diagram_path is the circuit diagram file of this run (relative to the repository root).
     """
     now = now or datetime.now(timezone.utc)
+    tag = hashlib.sha1(json.dumps(problem, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:6]
     return {
         "schema_version": SCHEMA_VERSION,
-        "id": f"{experiment}-{now:%Y%m%dT%H%M%SZ}",
+        # experiment, second, and a short hash of the question: runs of different questions never share an id
+        "id": f"{experiment}-{now:%Y%m%dT%H%M%SZ}-{tag}",
         "experiment": experiment,
         "timestamp_utc": now.isoformat(timespec="seconds"),
         "label": run["label"],

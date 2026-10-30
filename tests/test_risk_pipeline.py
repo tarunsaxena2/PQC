@@ -84,15 +84,24 @@ def test_z_scenarios_are_5_10_20_and_a_smaller_z_never_lowers_the_score():
 def test_layers_without_inputs_are_listed_not_guessed():
     image, video = _project(_run(), IMAGE), _project(_run(), VIDEO)
     assert image["layers"]["frame_key"]["status"] == "not_present" and image["partial"] is False
-    assert video["layers"]["frame_key"]["status"] == "pending" and video["layers"]["integrity"]["status"] == "pending"
-    assert video["partial"] is True and set(video["layers_not_scored"]) == {"frame_key", "integrity"}
-    assert video["layers_scored"] == ["encryption"]
+    assert video["layers_scored"] == ["encryption", "frame_key", "integrity"] and video["partial"] is False
+    assert video["layers_not_scored"] == {}
+
+
+def test_a_layer_still_pending_in_the_facts_is_not_scored_and_makes_the_project_partial():
+    facts = _layer_facts()
+    facts["projects"][VIDEO]["frame_key"] = {"status": "pending", "reason": "to be decided"}
+    result = rp.run([VIDEO], _findings(), _facts(), facts, PLAN, rs.load_weights())
+    video = _project(result, VIDEO)
+    assert video["partial"] is True and video["layers_not_scored"] == {"frame_key": "pending"} and "frame_key" not in video["layers_scored"]
 
 
 def test_project_score_follows_the_weakest_link_rule():
     for project in _run()["projects"]:
-        assert project["project_score"]["overall"] == pytest.approx(project["layers"]["encryption"]["overall"])
-        assert project["project_score"]["band"] == project["layers"]["encryption"]["band"]
+        overall = [project["layers"][name]["overall"] for name in project["layers_scored"]]
+        assert project["project_score"]["overall"] == pytest.approx(0.7 * max(overall) + 0.3 * sum(overall) / len(overall))
+    image = _project(_run(), IMAGE)
+    assert image["project_score"]["overall"] == pytest.approx(image["layers"]["encryption"]["overall"])
 
 
 def test_no_finding_is_unassigned_and_counts_match():
@@ -104,7 +113,7 @@ def test_no_finding_is_unassigned_and_counts_match():
 
 def test_result_names_its_versions_and_is_json():
     result = _run()
-    assert result["weights_version"] == "v0.1" and result["assumptions"]["Z"] == 10
+    assert result["weights_version"] == "v1.0" and result["assumptions"]["Z"] == 10
     assert "not a probability" in result["label"] and "commit" in result["code"]
     assert "part1-rchannel-8bit" in result["size_overrides_applied"]
     json.dumps(result)
@@ -165,7 +174,8 @@ def test_write_scores_round_trips_and_leaves_no_temp_file(tmp_path):
 
 def test_report_text_states_the_limits():
     text = rp.format_report(_run())
-    assert "not a probability" in text and "PARTIAL" in text and "Critical" in text and "High" in text
+    assert "not a probability" in text and "Critical" in text and "High" in text and "Moderate" in text
+    assert "provisional" in text and "declared (no scanner finding)" in text and "PARTIAL" not in text
 
 
 def test_command_line_prints_without_saving(tmp_path, capsys):
@@ -174,3 +184,38 @@ def test_command_line_prints_without_saving(tmp_path, capsys):
     assert rp.main(["--project", "video", "--findings", str(findings), "--no-save"]) == 0
     out = capsys.readouterr().out
     assert VIDEO in out and IMAGE not in out and "not saved" in out
+
+
+# ----------------------------------------------------------------------------- the video frame key and CRC32 (weights v1.0)
+def test_video_frame_key_is_scored_from_its_declared_inputs():
+    layer = _project(_run(), VIDEO)["layers"]["frame_key"]
+    assert layer["status"] == "scored" and layer["provisional_inputs"] is True and layer["declared_not_scanned"] is False
+    assert layer["inputs"]["f1_kind"] == "grover" and layer["inputs"]["effective_bits"] == 128
+    assert layer["factors"]["F1"] == 10 and layer["factors"]["F2"] is None and layer["factors"]["F3"] is None
+    assert layer["overall"] == pytest.approx(35.8, abs=0.05) and layer["band"] == "Moderate"
+    assert layer["findings_in_layer"] == 1                                     # the SHA-256 in frame_selector.py
+
+
+def test_video_crc32_is_a_declared_layer_with_no_quantum_score():
+    layer = _project(_run(), VIDEO)["layers"]["integrity"]
+    assert layer["status"] == "scored" and layer["declared_not_scanned"] is True and layer["findings_in_layer"] == 0
+    assert layer["quantum"] == 0 and layer["overall"] == pytest.approx(30.4, abs=0.05) and layer["band"] == "Moderate"
+    assert layer["inputs"]["f1_kind"] == "non_crypto"
+
+
+def test_the_declared_layers_give_their_rationale_and_source():
+    for name in ("frame_key", "integrity"):
+        layer = _project(_run(), VIDEO)["layers"][name]
+        assert layer["rationale"] and "Tarun" in layer["source"] and "sir" in layer["source"]
+
+
+def test_the_video_project_score_now_covers_three_layers():
+    video = _project(_run(), VIDEO)
+    assert video["project_score"]["overall"] == pytest.approx(64.1, abs=0.1) and video["project_score"]["band"] == "High"
+    assert video["project_score"]["overall"] < video["layers"]["encryption"]["overall"]
+
+
+def test_declared_layers_follow_the_z_scenarios_too():
+    for name in ("frame_key", "integrity"):
+        rows = _project(_run(), VIDEO)["layers"][name]["z_scenarios"]
+        assert [r["Z"] for r in rows] == [5, 10, 20] and rows[0]["overall"] >= rows[2]["overall"]

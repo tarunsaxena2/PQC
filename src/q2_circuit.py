@@ -1,46 +1,87 @@
-"""q2_circuit.py - Shor's order finding with gate-level modular arithmetic (Q2, Week 3 Day 1). Builder only.
+"""q2_circuit.py - the circuit of Shor's order finding with iterative phase estimation (Q2). Builder only.
 
-Same algorithm as Q1 (src/q1_circuit.py), but the controlled multiplications are NOT matrices built from pow():
-they come from src/q2_arith.py (Beauregard 2003): QFT adders, modular adders, controlled multipliers, all made of
-H, X, CX, SWAP, CSWAP and controlled-phase gates.
+One control qubit is used again and again. Every round: H, controlled multiplication by a^(2^m) mod N (Beauregard's gate-level
+arithmetic from src/q2_arith.py), a phase correction that depends on the bits measured so far (classical control), H,
+measurement into a classical bit, reset. The register count is 2n + 3, as in Beauregard's circuit.
 
-    exponent (counting) register   n_count qubits, each starts in H; qubit k controls multiplication by a^(2^k) mod N
-    work register                  |1>, becomes |a^e mod N>
-    helper registers               overflow qubit and flag, returned to 0
-    then                           inverse QFT on the counting register and measurement
+    round r (r = 0 .. t-1) uses the exponent 2^(t-1-r) and measures classical bit r;
+    the result y = sum of bit_r * 2^r is the phase estimate y / 2^t.
 
-Nothing here computes the period or the factors; they come only from the measured outcomes (post-processing is in
-src/q2_shor.py). This module is scanned by src/static_guard.py.
-
-Honest label for reports: "gate-level modular arithmetic (Beauregard), Aer simulator, toy size".
+This module only builds the circuit. It does not run it and does not know the period, the factors or the theory: those come
+from the measured counts, after the measurement (src/q2_shor.py, src/shor_core.py). The static guard (plan v3 rule 8) scans it.
 """
 from __future__ import annotations
 
-from qiskit import QuantumCircuit
+import math
+from dataclasses import dataclass
 
 from .gatelist import GateList
-from .q1_circuit import qft_dagger
-from .q2_arith import modexp_circuit
+from .q2_arith import controlled_mult_inplace
 
-CONSTRUCTION = "gate-level modular arithmetic (Beauregard 2003, src/q2_arith.py); inverse QFT from H, CP, SWAP"
-
-
-def total_qubits(n_mod: int, n_count: int) -> int:
-    """Qubits of the whole circuit: counting register + x (n) + b (n + 1) + flag = n_count + 2n + 2."""
-    return n_count + 2 * n_mod.bit_length() + 2
+CONSTRUCTION = ("gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control "
+                "qubit, mid-circuit measurement and reset")
 
 
-def build_shor_gate_circuit(a: int, n: int, n_count: int) -> QuantumCircuit:
-    """Build the order-finding circuit for modulus n and base a (not run)."""
-    if not 1 < a < n:
-        raise ValueError(f"a must satisfy 1 < a < N (a={a}, N={n})")
-    modexp, layout = modexp_circuit(a, n, n_count)             # rejects an a that is not invertible mod n
-    gates = GateList(layout.total)
-    for qubit in layout.exponent:
-        gates.h(qubit)
-    gates.extend(modexp)
-    circuit = QuantumCircuit(layout.total, n_count)
-    circuit.compose(gates.to_qiskit(), inplace=True)
-    circuit.append(qft_dagger(n_count), list(layout.exponent))
-    circuit.measure(list(layout.exponent), range(n_count))
-    return circuit
+@dataclass(frozen=True)
+class IterLayout:
+    """Qubit positions of the iterative circuit."""
+    n_mod: int
+    n: int
+    control: int
+    x: tuple
+    b: tuple
+    flag: int
+    total: int
+    n_count: int
+
+
+def iterative_layout(n_mod: int, n_count: int) -> IterLayout:
+    n = n_mod.bit_length()
+    return IterLayout(n_mod, n, 0, tuple(range(1, 1 + n)), tuple(range(1 + n, 2 + 2 * n)), 2 + 2 * n, 3 + 2 * n, n_count)
+
+
+def shor_iterative_circuit(a: int, n_mod: int, n_count: int):
+    """Build the circuit. Returns (GateList, IterLayout, rounds) where rounds describes every round."""
+    if not 1 < a < n_mod:
+        raise ValueError(f"a must satisfy 1 < a < N (a={a}, N={n_mod})")
+    try:
+        pow(a, -1, n_mod)
+    except ValueError:
+        raise ValueError(f"a={a} is not invertible mod {n_mod}; the factors are already known") from None
+    layout = iterative_layout(n_mod, n_count)
+    gl = GateList(layout.total, n_count)
+    gl.x(layout.x[0])                                            # the work register starts as |1>
+    rounds = []
+    for r in range(n_count):
+        exponent = n_count - 1 - r
+        multiplier = pow(a, 2 ** exponent, n_mod)                # constant a^(2^m) mod N, given to the algorithm
+        start = len(gl)
+        gl.h(layout.control)
+        if multiplier != 1:                                      # multiplying by 1 changes nothing
+            controlled_mult_inplace(gl, layout.control, list(layout.x), list(layout.b), layout.flag, multiplier, n_mod)
+        for j in range(r):                                       # feed-forward: undo the bits already measured
+            gl.cphase_if(j, layout.control, -2 * math.pi / 2 ** (r - j + 1))
+        gl.h(layout.control)
+        gl.measure(layout.control, r)
+        if r < n_count - 1:
+            gl.reset(layout.control)
+        rounds.append({"round": r, "exponent": exponent, "multiplier": multiplier, "gates": len(gl) - start})
+    return gl, layout, rounds
+
+
+def describe_circuit(gl: GateList, layout: IterLayout, a: int, rounds: list) -> str:
+    """Text description of the circuit structure (a full gate listing would be tens of thousands of lines)."""
+    lines = [f"Shor order finding, N = {layout.n_mod}, a = {a}, {layout.n_count} rounds, iterative phase estimation",
+             f"qubits {layout.total} = 2n + 3 (n = {layout.n}); classical bits {layout.n_count}",
+             f"registers: control q{layout.control} | x q{layout.x[0]}..q{layout.x[-1]} | b q{layout.b[0]}..q{layout.b[-1]} "
+             f"(accumulator, one overflow qubit) | flag q{layout.flag}",
+             f"construction: {CONSTRUCTION}", "", "start: X on x[0]  (work register = 1)"]
+    for info in rounds:
+        r = info["round"]
+        correction = ", ".join(f"-2pi/{2 ** (r - j + 1)} if c{j}" for j in range(r)) or "none"
+        multiplier = ("controlled x" + str(info["multiplier"]) + f" mod {layout.n_mod} (Beauregard arithmetic)"
+                      if info["multiplier"] != 1 else "no multiplier (a^(2^m) = 1 mod N)")
+        lines.append(f"round {r}: H q0 | {multiplier} | phase correction: {correction} | H q0 | measure q0 -> c{r}"
+                     f"{' | reset q0' if r < layout.n_count - 1 else ''}   [{info['gates']} gates]")
+    lines += ["", f"total gates before transpilation: {len(gl)}", f"gate counts: {gl.count_ops()}"]
+    return "\n".join(lines)

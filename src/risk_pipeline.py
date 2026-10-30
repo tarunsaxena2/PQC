@@ -119,6 +119,21 @@ def score_encryption(project: str, findings: list, facts: dict, layer_facts: dic
     return result
 
 
+def score_declared(info: dict, findings_in_layer: int, assumptions: dict, w: dict) -> dict:
+    """Score a layer whose inputs are written in data/risk_layer_facts.json (no size or padding to read from findings)."""
+    layer = {"f1_kind": info["f1_kind"], "f4_level": info["f4_level"], "f6_kind": info["f6_kind"]}
+    if "effective_bits" in info:
+        layer["effective_bits"] = info["effective_bits"]
+    return {
+        "status": "scored", "inputs": {**layer, "assumptions": dict(assumptions)},
+        "declared_not_scanned": bool(info.get("declared_not_scanned")), "provisional_inputs": bool(info.get("provisional")),
+        "rationale": info.get("rationale"), "source": info.get("source"), "findings_in_layer": findings_in_layer,
+        **_scored(layer, assumptions, w),
+        "z_scenarios": [{"Z": r["Z"], "quantum": r["quantum"], "classical": r["classical"], "overall": r["overall"],
+                         "band": r["band"]} for r in rs.score_over_z(layer, None, assumptions, w)],
+    }
+
+
 # ----------------------------------------------------------------------------- one project
 def score_project_layers(project: str, findings: list, facts: dict, all_layer_facts: dict, assumptions: dict,
                          w: dict) -> dict:
@@ -130,6 +145,8 @@ def score_project_layers(project: str, findings: list, facts: dict, all_layer_fa
     for name in LAYER_ORDER:
         if name == "encryption":
             layers[name] = score_encryption(project, groups[name], facts, layer_facts["encryption"], assumptions, w)
+        elif layer_facts[name].get("status") == "present":
+            layers[name] = score_declared(layer_facts[name], len(groups[name]), assumptions, w)
         else:
             info = layer_facts[name]
             layers[name] = {"status": info["status"], "reason": info.get("reason") or info.get("source"),
@@ -196,9 +213,12 @@ def format_report(result: dict) -> str:
         for name in LAYER_ORDER:
             layer = proj["layers"][name]
             if layer["status"] == "scored":
+                detail = (f"modulus {layer['modulus_bits_used']} bits, worst case of {len(layer['sizes_considered'])} size(s)"
+                          if "modulus_bits_used" in layer else
+                          "inputs from layer facts" + (", provisional" if layer.get("provisional_inputs") else "")
+                          + (", declared (no scanner finding)" if layer.get("declared_not_scanned") else ""))
                 lines.append(f"  {name:<11} quantum {layer['quantum']:5.1f}  classical {layer['classical']:5.1f}  "
-                             f"overall {layer['overall']:5.1f}  {layer['band']:<8} (modulus {layer['modulus_bits_used']} bits, "
-                             f"worst case of {len(layer['sizes_considered'])} size(s))")
+                             f"overall {layer['overall']:5.1f}  {layer['band']:<8} ({detail})")
                 lines.append("              Z = " + ", ".join(f"{z['Z']}: {z['overall']:.1f}" for z in layer["z_scenarios"]))
                 if "size_scenarios" in layer:
                     lines.append("              sizes = " + ", ".join(f"{s['modulus_bits']}: {s['overall']:.1f}"

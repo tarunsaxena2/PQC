@@ -23,7 +23,7 @@ MLKEM = {"f1_kind": "nist_pqc", "f4_level": "aead_or_oaep", "f6_kind": "keyless"
 # ----------------------------------------------------------------------------- weights file
 def test_weights_file_loads_and_is_valid():
     w = load_weights()
-    assert w["version"] == "v0.1" and w["quantum"] == {"F1": 0.5, "F2": 0.25, "F5": 0.25}
+    assert w["version"] == "v1.0" and w["quantum"] == {"F1": 0.5, "F2": 0.25, "F5": 0.25}
     assert w["classical"] == {"F3": 0.4, "F4": 0.3, "F6": 0.3} and w["overall"] == {"quantum": 0.6, "classical": 0.4}
 
 
@@ -279,3 +279,35 @@ def test_replacing_the_weak_layer_lowers_the_project_score():
     before = score_project([score_layer(rsa(256, "no_padding_deterministic"), PLAN)])
     after = score_project([score_layer(MLKEM, PLAN)])
     assert after["overall"] < before["overall"] and after["band"] == "Low"
+
+
+# ----------------------------------------------------------------------------- non-crypto layers (weights v1.0): CRC32
+CHECKSUM = {"f1_kind": "non_crypto", "f4_level": "deterministic_framing_or_key_check_oracle", "f6_kind": "keyed_bypassable"}
+
+
+def test_f1_of_a_checksum_is_zero():
+    assert f1("non_crypto") == 0
+
+
+def test_a_checksum_layer_has_no_quantum_score_only_a_classical_one():
+    s = score_layer(CHECKSUM, PLAN)
+    assert s["quantum"] == 0 and s["factors"]["F2"] is None and s["factors"]["F3"] is None and s["factors"]["F5_eff"] == 0
+    assert s["classical"] == pytest.approx(76.0)                     # (0.3 x 80 + 0.3 x 72) / 0.6, F6_eff = 90 x 80 / 100
+    assert s["overall"] == pytest.approx(30.4) and s["band"] == "Moderate"
+
+
+def test_a_checksum_cannot_score_above_its_classical_weakness():
+    assert score_layer(CHECKSUM, PLAN)["overall"] <= 0.4 * 100
+
+
+def test_the_non_crypto_weight_must_be_in_range():
+    w = copy.deepcopy(load_weights())
+    w["f1"]["non_crypto"] = 150
+    with pytest.raises(ValueError):
+        validate_weights(w)
+
+
+def test_a_symmetric_layer_with_a_random_256_bit_key_and_a_sound_construction_scores_low():
+    layer = {"f1_kind": "grover", "effective_bits": grover_effective_bits(256), "f4_level": "aead_or_oaep", "f6_kind": "keyed_bypassable"}
+    s = score_layer(layer, PLAN)
+    assert s["band"] == "Low" and s["overall"] == pytest.approx(7.3, abs=0.05)
