@@ -207,6 +207,83 @@
     "dirty": false
    },
    "notes": "Aer simulator, toy size. Matrix oracle from pow(a, x, N). Success = the measured value gives a period from which gcd finds two factors of N."
+  },
+  {
+   "schema_version": 1,
+   "id": "q2_shor-20261027T174927Z",
+   "experiment": "q2_shor",
+   "timestamp_utc": "2026-10-27T17:49:27+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor",
+    "N": 15,
+    "a": 7,
+    "n_count": 4
+   },
+   "shots": 1024,
+   "seed": 554606546,
+   "seed_simulator": 554606546,
+   "seed_transpiler": 554606546,
+   "seed_label": "q2_shor_n15_a7",
+   "run_time_seconds": 2.616,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "0000": 273,
+    "0100": 232,
+    "1000": 260,
+    "1100": 259
+   },
+   "circuit": {
+    "qubits": 14,
+    "clbits": 4,
+    "depth": 1599,
+    "ops": {
+     "cp": 1600,
+     "h": 724,
+     "mcphase": 366,
+     "p": 160,
+     "x": 65,
+     "cx": 64,
+     "cswap": 16,
+     "measure": 4,
+     "QFT_dagger": 1
+    },
+    "construction": "gate-level modular arithmetic (Beauregard 2003, src/q2_arith.py); inverse QFT from H, CP, SWAP"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q2_shor_n15_a7_20261027T174927Z.txt",
+   "result": {
+    "true_period": 4,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       5
+      ],
+      "shots": 491
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 491,
+    "success_rate": 0.4794921875,
+    "theory_success_rate": 0.5,
+    "chi_square_vs_theory": {
+     "chi_square": 3.4765625,
+     "dof": 3,
+     "p_value": 0.32381463227628743,
+     "cells": 4,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "c1255e1",
+    "dirty": true
+   },
+   "notes": "Aer simulator, toy size. Gate-level modular arithmetic (Beauregard), no matrix oracle. Success = the measured value gives a period from which gcd finds two factors of N."
   }
  ]
 }
