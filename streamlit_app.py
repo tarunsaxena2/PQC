@@ -18,6 +18,7 @@ pages = {
         st.Page("src/pqcweb/page_cbom.py", title="CBOM", icon="🧾"),
         st.Page("src/pqcweb/page_roadmap.py", title="Risk Roadmap", icon="🗺️"),
         st.Page("src/pqcweb/page_risk_score.py", title="Risk Score (Phase 2)", icon="📊"),
+        st.Page("src/pqcweb/page_quantum_lab.py", title="Quantum Lab", icon="🔬"),
         st.Page("src/pqcweb/page_advisor.py", title="PQC Advisor", icon="🧭"),
         st.Page("src/pqcweb/page_before_after.py", title="Before and After", icon="📉"),
         st.Page("src/pqcweb/page_patches.py", title="Migration Patches", icon="🛠️"),
