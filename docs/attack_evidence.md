@@ -2,7 +2,7 @@
 
 Author: Vaibhav Gautam. Started Week 2, Day 3; finished in Week 3, Day 5 (video attacks, versions, what we did not show).
 Pinned targets: image `bb6d944c17c964acab98a10dad0071eb26633e79`, video `45148063f99577e3064e3ef45392e2ecbd8c0e45`.
-Measured on: sections 1 to 4 were measured with Python 3.12.3 on Linux (qiskit 2.6.1, qiskit-aer 0.18.0, kyber-py 1.2.0, cryptography 46.0.6, sympy 1.14.0, Pillow 12.1.1, numpy 2.4.4) and have not been re-run on the Windows machine; the commit of their scripts was not recorded. Sections 5 and 6 were measured with Python 3.14.5 on Windows (kyber-py 1.2.0, cryptography 47.0.0) at repo commit 246f0d5. Every quantum result is Aer simulator, toy size.
+Measured on: Python 3.14.5 on Windows; qiskit 2.5.2, qiskit-aer 0.17.2, kyber-py 1.2.0, cryptography 47.0.0, sympy 1.14.0, Pillow 12.3.0, numpy 2.5.3. All sections were re-run on this machine at repo commit 246f0d5. Note: requirements.txt pins qiskit 2.6.1 and qiskit-aer 0.18.0, but qiskit 2.5.2 and qiskit-aer 0.17.2 were installed here. Every quantum result is Aer simulator, toy size.
 
 ## 1. R-channel module of the image project (the real key size)
 
@@ -46,7 +46,7 @@ This does not show that ML-KEM-768 is secure. It shows that the attack route use
 
 ## 4. Is the larger PQC payload easier to detect? (measured, not concluded)
 
-Same 13-character message, same 200 x 200 random-noise cover (120000 colour values), one run each: the toy RSA payload changed 403 colour values; the PQC payload changed 9063 (7.55 %). So the PQC payload changes about 22 times more values, because the blob adds 1116 bytes and hex text doubles the size. **No steganalysis test (chi-square, RS) was run**, and a random-noise cover is not a natural image, so this shows the size of the change, not whether it can be detected. The Week 4 analyzer is where detection is tested.
+Same 13-character message, same 200 x 200 random-noise cover (120000 colour values), one run each: the toy RSA payload changed 426 colour values; the PQC payload changed 9080 (7.57 %). So the PQC payload changes about 21 times more values, because the blob adds 1116 bytes and hex text doubles the size. **No steganalysis test (chi-square, RS) was run**, and a random-noise cover is not a natural image, so this shows the size of the change, not whether it can be detected. The Week 4 analyzer is where detection is tested.
 
 ## 5. PQC video variant (ML-KEM-768 + AES-256-GCM, 256-bit frame key)
 
