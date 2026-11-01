@@ -63,8 +63,11 @@ def _summarise(counts: dict, shots: int, a: int, n_mod: int, n_count: int) -> di
 
 
 def run_q2(n_mod: int, a: int | None = None, shots: int | None = None, n_count: int | None = None,
-           now: datetime | None = None):
-    """Run the iterative Shor circuit on Aer. Returns (evidence record, circuit description); nothing is written."""
+           now: datetime | None = None, context: str | None = None):
+    """Run the iterative Shor circuit on Aer. Returns (evidence record, circuit description); nothing is written.
+
+    context: optional name of the caller (for example stego_analyzer); it is stored in the record's problem block.
+    """
     if not 4 <= n_mod <= MAX_TOY_N:
         raise ValueError(f"toy size only: N must be between 4 and {MAX_TOY_N}")
     a = a if a is not None else DEFAULT_A.get(n_mod, 2)
@@ -84,7 +87,8 @@ def run_q2(n_mod: int, a: int | None = None, shots: int | None = None, n_count: 
     info = {"qubits": layout.total, "clbits": n_count, "depth": depth, "ops": gl.count_ops(),
             "gates": len(gl), "rounds": rounds, "construction": CONSTRUCTION}
     path = f"{DIAGRAM_DIR}/q2_shor_n{n_mod}_a{a}_{now:%Y%m%dT%H%M%SZ}.txt"
-    record = make_record("q2_shor", {"kind": "shor_iterative", "N": n_mod, "a": a, "n_count": n_count}, run, info, result,
+    record = make_record("q2_shor", {"kind": "shor_iterative", "N": n_mod, "a": a, "n_count": n_count,
+                                    **({"context": context} if context else {})}, run, info, result,
                          path, notes="Aer simulator, toy size. Gate-level arithmetic, iterative phase estimation. Success = the "
                                      "measured value gives a period from which gcd finds two factors of N.", now=now)
     return record, describe_circuit(gl, layout, a, rounds)

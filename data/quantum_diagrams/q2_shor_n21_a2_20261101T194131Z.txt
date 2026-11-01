@@ -1,0 +1,15 @@
+Shor order finding, N = 21, a = 2, 6 rounds, iterative phase estimation
+qubits 13 = 2n + 3 (n = 5); classical bits 6
+registers: control q0 | x q1..q5 | b q6..q11 (accumulator, one overflow qubit) | flag q12
+construction: gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control qubit, mid-circuit measurement and reset
+
+start: X on x[0]  (work register = 1)
+round 0: H q0 | controlled x4 mod 21 (Beauregard arithmetic) | phase correction: none | H q0 | measure q0 -> c0 | reset q0   [1225 gates]
+round 1: H q0 | controlled x16 mod 21 (Beauregard arithmetic) | phase correction: -2pi/4 if c0 | H q0 | measure q0 -> c1 | reset q0   [1226 gates]
+round 2: H q0 | controlled x4 mod 21 (Beauregard arithmetic) | phase correction: -2pi/8 if c0, -2pi/4 if c1 | H q0 | measure q0 -> c2 | reset q0   [1227 gates]
+round 3: H q0 | controlled x16 mod 21 (Beauregard arithmetic) | phase correction: -2pi/16 if c0, -2pi/8 if c1, -2pi/4 if c2 | H q0 | measure q0 -> c3 | reset q0   [1228 gates]
+round 4: H q0 | controlled x4 mod 21 (Beauregard arithmetic) | phase correction: -2pi/32 if c0, -2pi/16 if c1, -2pi/8 if c2, -2pi/4 if c3 | H q0 | measure q0 -> c4 | reset q0   [1229 gates]
+round 5: H q0 | controlled x2 mod 21 (Beauregard arithmetic) | phase correction: -2pi/64 if c0, -2pi/32 if c1, -2pi/16 if c2, -2pi/8 if c3, -2pi/4 if c4 | H q0 | measure q0 -> c5   [1229 gates]
+
+total gates before transpilation: 7365
+gate counts: {'x': 121, 'h': 1596, 'cp': 4320, 'mcp': 792, 'p': 360, 'cx': 120, 'cswap': 30, 'measure': 6, 'reset': 5, 'cphase_if': 15}
