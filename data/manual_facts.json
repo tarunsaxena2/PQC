@@ -1,5 +1,19 @@
 {
   "_readme": "Facts the scanner cannot see. size_overrides change the modulus size only when 'confirmed' is true. 'projects' holds per-project facts used by the CBOM. 'experiments' are results from local small-key copies, which are NOT the projects of record and are never attached to a CBOM entry.",
+  "assumptions": {
+    "_readme": "Values for the risk score. PROVISIONAL until sir confirms them in the Day 1 meeting: then set agreed to true and fill agreed_by, agreed_on and sir_said. Source of the proposals: docs/risk_model.md section 4 (plan v3 section 5).",
+    "agreed": false,
+    "agreed_by": null,
+    "agreed_on": null,
+    "sir_said": null,
+    "X_secrecy_years": {"proposed": 5, "also_test": [2, 10]},
+    "Y_migration_years": {"proposed": 2},
+    "Z_years_to_quantum_computer": {"proposed": 10, "range": [5, 10, 20]},
+    "exposure": {"proposed": "public", "meaning": "anyone can obtain the stego file"},
+    "attacker_has": "stego file and public key, no secret",
+    "analyzer_scope": "our own image formats only (LSB and XOR-LSB from the two pinned projects); other formats are reported as unrecognised",
+    "deadline": null
+  },
   "size_overrides": [
     {
       "id": "part1-keygen-256",

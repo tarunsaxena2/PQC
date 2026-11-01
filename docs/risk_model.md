@@ -17,7 +17,7 @@ Each result is reported as **quantum %**, **classical %** and **overall %**, per
 | Final-Year-project-part1 (image) | bb6d944 | 21 |
 | Secure-Video-Steganography (video) | 4514806 | 10 |
 
-Source of the counts: `outputs/findings.json`, scanner version 0.4.0 (schema 1.1). Plan v3 says to regenerate these from code on Week 1 Day 5 and name the commit; until then they are unverified.
+Source of the counts: `outputs/findings.json`, scanner version 0.4.0 (schema 1.1). Checked on 29 October 2026: `python run_pipeline.py --project both` was run on the two pinned commits above (full hashes in `docs/day1_setup.md`), the output was UNCHANGED, and the per-project counts in `findings.json` are 21 and 10 (31 in total). `tests/test_week1_docs.py` compares this table with `findings.json` on every test run.
 
 ## 3. Layers
 
