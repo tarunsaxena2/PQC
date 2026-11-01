@@ -91,7 +91,7 @@
           "symmetric": "HMAC-SHA256",
           "sizes_keys": ["HMAC-SHA256", "HKDF-SHA256"],
           "standard": "RFC 5869 (HKDF), FIPS 198-1 (HMAC)",
-          "reason": "SHA-256 itself is not the quantum problem: Grover's algorithm only halves its security to about 128 bits. The weaknesses are classical: the key is a human passphrase, and frames after index 255 are unreachable. A 256-bit random key with HMAC over all frames fixes both. Whether every position becomes reachable is shown by the Week 3 tests, not claimed here.",
+          "reason": "SHA-256 itself is not the quantum problem: Grover's algorithm only halves its security to about 128 bits. The weaknesses are classical: the key is a human passphrase, and frames after index 255 are unreachable. A 256-bit random key with HMAC over all frames fixes both. Reachability of every position is checked by tests/test_frame_select_v2.py. The selection does not hide the data from a scan of the frame headers (extras/attack_pqc_video.py), so the exposure stays keyed_bypassable.",
           "priority": "migrate"
         },
         "integrity": {
