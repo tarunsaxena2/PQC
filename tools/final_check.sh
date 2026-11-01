@@ -17,6 +17,8 @@ python -m venv "$WORK/venv"
 # shellcheck disable=SC1091
 source "$WORK/venv/bin/activate" 2>/dev/null || source "$WORK/venv/Scripts/activate"
 pip install --quiet -r requirements-dev.txt
+# the JavaScript patch checks need node_modules (the CI does the same)
+if command -v npm >/dev/null 2>&1; then npm ci --silent; else echo "WARNING: npm not found, JavaScript checks will be Syntax-verified only"; fi
 
 echo "== fast tests"
 python -m pytest -q
