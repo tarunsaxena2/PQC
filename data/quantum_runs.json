@@ -4664,6 +4664,355 @@
     "dirty": false
    },
    "notes": "Aer simulator, toy size. Gate-level arithmetic, iterative phase estimation. Success = the measured value gives a period from which gcd finds two factors of N."
+  },
+  {
+   "schema_version": 1,
+   "id": "q2_shor-20261101T205148Z-a94179",
+   "experiment": "q2_shor",
+   "timestamp_utc": "2026-11-01T20:51:48+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor_iterative",
+    "N": 15,
+    "a": 2,
+    "n_count": 4,
+    "context": "stego_analyzer"
+   },
+   "shots": 1024,
+   "seed": 510876315,
+   "seed_simulator": 510876315,
+   "seed_transpiler": 510876315,
+   "seed_label": "q2_shor_n15_a2",
+   "run_time_seconds": 7.268,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "0000": 238,
+    "0100": 266,
+    "1000": 276,
+    "1100": 244
+   },
+   "circuit": {
+    "qubits": 11,
+    "clbits": 4,
+    "depth": 784,
+    "ops": {
+     "x": 33,
+     "h": 368,
+     "measure": 4,
+     "reset": 3,
+     "cphase_if": 6,
+     "cp": 800,
+     "mcp": 168,
+     "p": 80,
+     "cx": 32,
+     "cswap": 8
+    },
+    "gates": 1502,
+    "rounds": [
+     {
+      "round": 0,
+      "exponent": 3,
+      "multiplier": 1,
+      "gates": 4
+     },
+     {
+      "round": 1,
+      "exponent": 2,
+      "multiplier": 1,
+      "gates": 5
+     },
+     {
+      "round": 2,
+      "exponent": 1,
+      "multiplier": 4,
+      "gates": 746
+     },
+     {
+      "round": 3,
+      "exponent": 0,
+      "multiplier": 2,
+      "gates": 746
+     }
+    ],
+    "construction": "gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control qubit, mid-circuit measurement and reset"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q2_shor_n15_a2_20261101T205148Z.txt",
+   "result": {
+    "true_period": 4,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       5
+      ],
+      "shots": 510
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 510,
+    "success_rate": 0.498046875,
+    "theory_success_rate": 0.5,
+    "chi_square_vs_theory": {
+     "chi_square": 3.78125,
+     "dof": 3,
+     "p_value": 0.2860746160382431,
+     "cells": 4,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "a4d170e",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Gate-level arithmetic, iterative phase estimation. Success = the measured value gives a period from which gcd finds two factors of N."
+  },
+  {
+   "schema_version": 1,
+   "id": "q2_shor-20261101T205201Z-a94179",
+   "experiment": "q2_shor",
+   "timestamp_utc": "2026-11-01T20:52:01+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor_iterative",
+    "N": 15,
+    "a": 2,
+    "n_count": 4,
+    "context": "stego_analyzer"
+   },
+   "shots": 1024,
+   "seed": 510876315,
+   "seed_simulator": 510876315,
+   "seed_transpiler": 510876315,
+   "seed_label": "q2_shor_n15_a2",
+   "run_time_seconds": 8.034,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "0000": 238,
+    "0100": 266,
+    "1000": 276,
+    "1100": 244
+   },
+   "circuit": {
+    "qubits": 11,
+    "clbits": 4,
+    "depth": 784,
+    "ops": {
+     "x": 33,
+     "h": 368,
+     "measure": 4,
+     "reset": 3,
+     "cphase_if": 6,
+     "cp": 800,
+     "mcp": 168,
+     "p": 80,
+     "cx": 32,
+     "cswap": 8
+    },
+    "gates": 1502,
+    "rounds": [
+     {
+      "round": 0,
+      "exponent": 3,
+      "multiplier": 1,
+      "gates": 4
+     },
+     {
+      "round": 1,
+      "exponent": 2,
+      "multiplier": 1,
+      "gates": 5
+     },
+     {
+      "round": 2,
+      "exponent": 1,
+      "multiplier": 4,
+      "gates": 746
+     },
+     {
+      "round": 3,
+      "exponent": 0,
+      "multiplier": 2,
+      "gates": 746
+     }
+    ],
+    "construction": "gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control qubit, mid-circuit measurement and reset"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q2_shor_n15_a2_20261101T205201Z.txt",
+   "result": {
+    "true_period": 4,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       5
+      ],
+      "shots": 510
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 510,
+    "success_rate": 0.498046875,
+    "theory_success_rate": 0.5,
+    "chi_square_vs_theory": {
+     "chi_square": 3.78125,
+     "dof": 3,
+     "p_value": 0.2860746160382431,
+     "cells": 4,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "a4d170e",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Gate-level arithmetic, iterative phase estimation. Success = the measured value gives a period from which gcd finds two factors of N."
+  },
+  {
+   "schema_version": 1,
+   "id": "q2_shor-20261101T205209Z-fb0e11",
+   "experiment": "q2_shor",
+   "timestamp_utc": "2026-11-01T20:52:09+00:00",
+   "label": "Aer simulator, toy size",
+   "backend": "AerSimulator",
+   "problem": {
+    "kind": "shor_iterative",
+    "N": 21,
+    "a": 2,
+    "n_count": 6,
+    "context": "stego_analyzer"
+   },
+   "shots": 256,
+   "seed": 1142448458,
+   "seed_simulator": 1142448458,
+   "seed_transpiler": 1142448458,
+   "seed_label": "q2_shor_n21_a2",
+   "run_time_seconds": 34.854,
+   "versions": {
+    "python": "3.14.0",
+    "qiskit": "2.6.1",
+    "qiskit_aer": "0.18.0"
+   },
+   "counts": {
+    "000000": 47,
+    "000001": 1,
+    "001001": 2,
+    "001010": 6,
+    "001011": 31,
+    "001100": 1,
+    "001101": 1,
+    "001111": 1,
+    "010011": 1,
+    "010101": 30,
+    "010110": 7,
+    "010111": 1,
+    "011000": 1,
+    "011100": 1,
+    "100000": 45,
+    "100111": 1,
+    "101010": 11,
+    "101011": 24,
+    "101100": 3,
+    "110100": 2,
+    "110101": 29,
+    "110110": 9,
+    "111000": 1
+   },
+   "circuit": {
+    "qubits": 13,
+    "clbits": 6,
+    "depth": 3476,
+    "ops": {
+     "x": 121,
+     "h": 1596,
+     "cp": 4320,
+     "mcp": 792,
+     "p": 360,
+     "cx": 120,
+     "cswap": 30,
+     "measure": 6,
+     "reset": 5,
+     "cphase_if": 15
+    },
+    "gates": 7365,
+    "rounds": [
+     {
+      "round": 0,
+      "exponent": 5,
+      "multiplier": 4,
+      "gates": 1225
+     },
+     {
+      "round": 1,
+      "exponent": 4,
+      "multiplier": 16,
+      "gates": 1226
+     },
+     {
+      "round": 2,
+      "exponent": 3,
+      "multiplier": 4,
+      "gates": 1227
+     },
+     {
+      "round": 3,
+      "exponent": 2,
+      "multiplier": 16,
+      "gates": 1228
+     },
+     {
+      "round": 4,
+      "exponent": 1,
+      "multiplier": 4,
+      "gates": 1229
+     },
+     {
+      "round": 5,
+      "exponent": 0,
+      "multiplier": 2,
+      "gates": 1229
+     }
+    ],
+    "construction": "gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control qubit, mid-circuit measurement and reset"
+   },
+   "circuit_diagram": "data/quantum_diagrams/q2_shor_n21_a2_20261101T205209Z.txt",
+   "result": {
+    "true_period": 6,
+    "factors_found": [
+     {
+      "factors": [
+       3,
+       7
+      ],
+      "shots": 1
+     }
+    ],
+    "factors_multiply_to_n": true,
+    "success_shots": 1,
+    "success_rate": 0.00390625,
+    "theory_success_rate": 0.005142862951141847,
+    "chi_square_vs_theory": {
+     "chi_square": 6.196430127592716,
+     "dof": 10,
+     "p_value": 0.7984988015201272,
+     "cells": 11,
+     "impossible_outcome_shots": 0
+    }
+   },
+   "code": {
+    "commit": "a4d170e",
+    "dirty": false
+   },
+   "notes": "Aer simulator, toy size. Gate-level arithmetic, iterative phase estimation. Success = the measured value gives a period from which gcd finds two factors of N."
   }
  ]
 }
