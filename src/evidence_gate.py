@@ -27,7 +27,7 @@ from .q3_cipher import encrypt, optimal_iterations, solutions
 from .shor_core import factors_from_bitstring
 from .static_guard import scan_files
 
-BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py", "src/q2_circuit.py", "src/q3_circuit.py"]
+BUILDERS = ["src/q1_circuit.py", "src/q2_arith.py", "src/gatelist.py", "src/q2_circuit.py", "src/q3_circuit.py", "stego_analyzer/quantum_stage.py"]
 REQUIRED_RUNS = [("q1_shor", {"N": 15}), ("q1_shor", {"N": 21}), ("q2_shor", {"N": 15})]
 OPTIONAL_RUNS = [("q2_shor", {"N": 21})]
 REQUIRED_GROVER_SECRETS = 2

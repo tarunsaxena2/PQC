@@ -1,0 +1,13 @@
+Shor order finding, N = 15, a = 2, 4 rounds, iterative phase estimation
+qubits 11 = 2n + 3 (n = 4); classical bits 4
+registers: control q0 | x q1..q4 | b q5..q9 (accumulator, one overflow qubit) | flag q10
+construction: gate-level modular arithmetic (Beauregard, 2n+3 qubits), iterative phase estimation with one control qubit, mid-circuit measurement and reset
+
+start: X on x[0]  (work register = 1)
+round 0: H q0 | no multiplier (a^(2^m) = 1 mod N) | phase correction: none | H q0 | measure q0 -> c0 | reset q0   [4 gates]
+round 1: H q0 | no multiplier (a^(2^m) = 1 mod N) | phase correction: -2pi/4 if c0 | H q0 | measure q0 -> c1 | reset q0   [5 gates]
+round 2: H q0 | controlled x4 mod 15 (Beauregard arithmetic) | phase correction: -2pi/8 if c0, -2pi/4 if c1 | H q0 | measure q0 -> c2 | reset q0   [746 gates]
+round 3: H q0 | controlled x2 mod 15 (Beauregard arithmetic) | phase correction: -2pi/16 if c0, -2pi/8 if c1, -2pi/4 if c2 | H q0 | measure q0 -> c3   [746 gates]
+
+total gates before transpilation: 1502
+gate counts: {'x': 33, 'h': 368, 'measure': 4, 'reset': 3, 'cphase_if': 6, 'cp': 800, 'mcp': 168, 'p': 80, 'cx': 32, 'cswap': 8}
