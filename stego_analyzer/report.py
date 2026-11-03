@@ -1,0 +1,213 @@
+"""report.py - the analyzer report: techniques, risk %, recommendation, CSV and PDF (Week 4, Day 3).
+
+The risk % comes from the SAME engine and weights as the risk page (src/risk_score.py). The layer inputs are:
+    RSA blocks       f1 = shor, modulus bits (exact with the public key, else every candidate size), f4 from the
+                     padding hint, f6 = keyless (anyone can read both embedding mechanisms)
+    ML-KEM hybrid    f1 = nist_pqc, f4 = aead_or_oaep, f6 = keyless (the same inputs as src/risk_before_after.py)
+    plain text, unrecognised, nothing found: not scored (no cipher to score)
+With no public key the modulus size is a list of candidates; the headline is the worst case and the range is shown.
+A heuristic from stated weights and assumptions, not a probability. Quantum results are Aer simulator, toy size.
+"""
+from __future__ import annotations
+
+import csv
+import datetime
+import io
+import re
+from xml.sax.saxutils import escape
+
+from src import pqc_advisor as adv
+from src import risk_score as rs
+
+SCHEMA_VERSION = 1
+LIMITS = [
+    "Only the two embedding formats of this project are understood (LSB of the image project, XOR-LSB of the video "
+    "project's embedder, both with a 32-bit length header and text payload). Anything else is reported as not recognised.",
+    "A result of 'nothing recognised' does not prove an image is clean.",
+    "The ML-KEM hybrid blob is recognised by size and entropy; its KEM ciphertext cannot be verified without the key.",
+    "Without the public key the RSA modulus size is an estimate from the block width (a list of candidates).",
+    "The risk % is a heuristic from stated weights and assumptions, not a probability.",
+    "Quantum results are Aer simulator, toy size; larger sizes are estimates (2n + 3 logical qubits), not runs.",
+]
+_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?$")
+
+
+def _r(x):
+    return None if x is None else round(float(x), 1)
+
+
+# ----------------------------------------------------------------------------------------------- risk
+def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None) -> dict | None:
+    """Score the identified cipher with src/risk_score.py. None when there is no cipher to score."""
+    kind = ident["kind"]
+    if kind not in ("rsa_blocks", "mlkem_hybrid"):
+        return None
+    w = w or rs.load_weights()
+    a = assumptions or w["assumptions"]
+    if kind == "mlkem_hybrid":
+        cases = [("ML-KEM-768 + AES-256-GCM", {"f1_kind": "nist_pqc", "f4_level": "aead_or_oaep", "f6_kind": "keyless"})]
+        basis = "inputs as in src/risk_before_after.py for the migrated layer"
+    else:
+        cands = ident["modulus_bits_candidates"]
+        cases = [(f"RSA {b} bits", {"f1_kind": "shor", "modulus_bits": b, "f4_level": ident["f4_level"], "f6_kind": "keyless"})
+                 for b in cands]
+        basis = ("exact modulus from the public key" if ident["modulus_source"] == "public key"
+                 else "estimate: scored over every candidate modulus size; the headline is the worst case")
+    scored = [(name, inputs, rs.score_layer(inputs, a, w)) for name, inputs in cases]
+    name, inputs, head = max(scored, key=lambda t: t[2]["overall"])
+    z = rs.score_over_z(inputs, assumptions=a, w=w)
+    overall = [s["overall"] for _, _, s in scored]
+    return {"basis": basis, "headline_case": name, "inputs": inputs, "assumptions": dict(a), "weights_version": w.get("version"),
+            "quantum": _r(head["quantum"]), "classical": _r(head["classical"]), "overall": _r(head["overall"]),
+            "band": head["band"], "range_overall": [_r(min(overall)), _r(max(overall))], "cases": len(scored),
+            "z_scenarios": [{"Z": s["Z"], "overall": _r(s["overall"]), "band": s["band"]} for s in z],
+            "factors": {k: _r(v) for k, v in head["factors"].items()}}
+
+
+def estimate_for(ident: dict) -> dict | None:
+    """Labelled estimate for non-toy RSA: 2n + 3 logical qubits for the headline (largest) candidate size."""
+    if ident["kind"] != "rsa_blocks":
+        return None
+    bits = max(ident["modulus_bits_candidates"])
+    return {"modulus_bits": bits, "logical_qubits": rs.logical_qubits(bits), "formula": "2n + 3 (Beauregard)",
+            "label": "estimate, not run: logical qubits only, no error-correction overhead"}
+
+
+def recommendation_for(ident: dict) -> dict | None:
+    kind = ident["kind"]
+    if kind == "rsa_blocks":
+        rec = adv.advise("image", "encryption")
+        return {"action": "migrate", "technique": rec["technique"], "parameter_set": rec["parameter_set"],
+                "reason": rec["reason"], "source": "src/pqc_advisor.py"}
+    if kind == "plaintext":
+        rec = adv.advise("image", "encryption")
+        return {"action": "encrypt first", "technique": rec["technique"], "parameter_set": rec["parameter_set"],
+                "reason": "The message is not encrypted at all: anyone who reads the image reads the message. Encrypt it "
+                          "before hiding it.", "source": "src/pqc_advisor.py"}
+    if kind == "mlkem_hybrid":
+        return {"action": "keep", "technique": "ML-KEM-768 + AES-256-GCM (already in use)", "parameter_set": "ML-KEM-768",
+                "reason": "The encryption is post-quantum. What remains: the embedding has no key, so anyone can extract the "
+                          "blob; kyber-py is an educational library, production needs liboqs.", "source": "analyzer"}
+    return None
+
+
+# ----------------------------------------------------------------------------------------------- report
+def build_report(file_info: dict, detection: dict | None, ident: dict | None, quantum: dict, error: dict | None = None,
+                 assumptions: dict | None = None) -> dict:
+    """Assemble the report. `error` ({"reason", "message"}) when the input could not be read at all."""
+    report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
+              "limits": LIMITS}
+    if error:
+        report.update(status="unrecognised", headline=f"Not analysed: {error['message']}", method=None, cipher=None,
+                      quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
+                      recommendation=None, error=error)
+        return report
+    method = {"name": detection["method"], "kind": detection["kind"], "damaged": detection["damaged"],
+              "hidden_bytes": detection["length"], "tried": detection["tried"], "stats": detection["stats"]}
+    report["method"] = method
+    if detection["method"] == "none":
+        report.update(status="unrecognised", headline="No hidden data recognised (this does not prove the image is clean)",
+                      cipher=None, quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
+                      recommendation=None)
+    elif detection["method"] == "ambiguous":
+        report.update(status="unrecognised", headline="Both mechanisms fit; the image is ambiguous", cipher=None,
+                      quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None, recommendation=None)
+    else:
+        report["cipher"] = ident
+        report["quantum"] = quantum
+        report["estimate"] = estimate_for(ident)
+        report["risk"] = risk_for(ident, assumptions)
+        report["recommendation"] = recommendation_for(ident)
+        recognised = ident["kind"] in ("rsa_blocks", "mlkem_hybrid", "plaintext")
+        report["status"] = "recognised" if recognised else "unrecognised"
+        report["headline"] = f"{detection['method'].upper()} embedding; payload: {ident['label']}"
+    return report
+
+
+def summary_rows(report: dict) -> list:
+    """Flat (field, value) rows for the CSV and the dashboard."""
+    rows = [("status", report["status"]), ("headline", report["headline"]),
+            ("file", report["input"].get("name")), ("format", report["input"].get("format")),
+            ("size", f"{report['input'].get('width')} x {report['input'].get('height')}" if report["input"].get("width") else None)]
+    if report.get("method"):
+        m = report["method"]
+        rows += [("method", m["name"]), ("hidden bytes", m["hidden_bytes"]), ("payload damaged", m["damaged"])]
+    if report.get("cipher"):
+        c = report["cipher"]
+        rows += [("cipher", c["label"]), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
+                                         (", ".join(map(str, c["modulus_bits_candidates"][:8])) or None)),
+                 ("modulus source", c["modulus_source"]), ("padding", c["padding_hint"])]
+    q = report.get("quantum")
+    if q:
+        rows += [("quantum stage", q["status"]), ("quantum label", q.get("label"))]
+        if q.get("factors"):
+            rows.append(("factors found", f"{q['factors'][0]} x {q['factors'][1]}"))
+        if q.get("message") is not None:
+            rows.append(("message recovered", q["message"]))
+    if report.get("estimate"):
+        e = report["estimate"]
+        rows += [("estimate", f"{e['logical_qubits']} logical qubits for a {e['modulus_bits']}-bit modulus ({e['label']})")]
+    if report.get("risk"):
+        r = report["risk"]
+        rows += [("risk quantum %", r["quantum"]), ("risk classical %", r["classical"]), ("risk overall %", r["overall"]),
+                 ("risk band", r["band"]), ("risk range overall %", f"{r['range_overall'][0]} to {r['range_overall'][1]}"),
+                 ("risk basis", r["basis"]), ("weights version", r["weights_version"])]
+        rows += [(f"risk overall % at Z={s['Z']}", s["overall"]) for s in r["z_scenarios"]]
+    if report.get("recommendation"):
+        rec = report["recommendation"]
+        rows += [("recommendation", f"{rec['action']}: {rec['technique']}"), ("recommendation reason", rec["reason"])]
+    return rows
+
+
+# ----------------------------------------------------------------------------------------------- export
+def csv_safe(value):
+    if value is None:
+        return ""
+    if isinstance(value, (bool, int, float)):
+        return str(value)
+    text = str(value)
+    if text.lstrip()[:1] in ("=", "+", "-", "@", "\t", "\r") and not _NUMBER.match(text.strip()):
+        return "'" + text
+    return text
+
+
+def to_csv_bytes(report: dict) -> bytes:
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\r\n")
+    writer.writerow(["field", "value"])
+    for field, value in summary_rows(report):
+        writer.writerow([csv_safe(field), csv_safe(value)])
+    return ("\ufeff" + out.getvalue()).encode("utf-8")
+
+
+def _pdf_text(value) -> str:
+    text = "" if value is None else str(value)
+    text = "".join(ch if ch in "\n\t" or ord(ch) >= 32 else " " for ch in text)
+    return text.encode("cp1252", "replace").decode("cp1252")
+
+
+def to_pdf_bytes(report: dict) -> bytes:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import cm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    base = getSampleStyleSheet()
+    body = ParagraphStyle("body", parent=base["BodyText"], fontName="Helvetica", fontSize=9.5, leading=13)
+    cell = ParagraphStyle("cell", parent=body, fontSize=8.5, leading=11)
+    h1 = ParagraphStyle("h1", parent=base["Title"], fontName="Helvetica-Bold", fontSize=17, leading=21, alignment=0)
+    h2 = ParagraphStyle("h2", parent=base["Heading2"], fontName="Helvetica-Bold", fontSize=11, leading=14, spaceBefore=8)
+
+    def P(text, style=body):
+        return Paragraph(escape(_pdf_text(text)), style)
+
+    story = [P("Stego analyzer report", h1), P(f"PQC Migration Advisor, Phase 2  |  generated {report['generated']}"), Spacer(1, 6),
+             P(report["headline"], h2)]
+    table = Table([[P(f, cell), P(v, cell)] for f, v in summary_rows(report)], colWidths=[5.2 * cm, 11.8 * cm])
+    table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+    story += [table, P("Limits", h2)] + [P("- " + t) for t in report["limits"]]
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4, leftMargin=1.8 * cm, rightMargin=1.8 * cm, topMargin=1.6 * cm, bottomMargin=1.6 * cm,
+                      title="Stego analyzer report", author="PQC Migration Advisor").build(story)
+    return buf.getvalue()

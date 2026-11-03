@@ -1,0 +1,60 @@
+# Stego analyzer: what it does and what it does not (Week 4)
+
+Code: `stego_analyzer/`. Page: Stego Analyzer in the dashboard. Command: `python -m stego_analyzer.pipeline --input IMAGE`.
+
+## Scope
+
+The analyzer reads **one image** made by our image project (LSB) or by the XOR-LSB embedder of our video project, finds what is hidden, says what the
+payload is, scores the risk with the same engine as the Risk Score page (`src/risk_score.py`, same weights file) and gives the migration
+recommendation from `src/pqc_advisor.py`.
+
+The input is the image and, optionally, the RSA public key `e,n`. An attacker who has a stego image normally also has the public key; with it the
+modulus size is exact and N can be sent to the Shor circuit. Without it the modulus size is an estimate.
+
+**Assumptions to agree with sir before the report is final** (these are proposals, not decisions):
+1. The public key is an allowed input.
+2. The analyzer covers the two mechanisms above only, with the image project's wire format (32-bit length, then hex or printable text).
+3. Real Shor runs only for N up to the toy limit of the Q1 circuit (35). Larger moduli get a labelled estimate (2n + 3 logical qubits), never a run.
+4. The risk uses the provisional X, Y, Z of the risk engine; they are shown in every report.
+
+## Stages
+
+| Stage | File | What it does |
+|---|---|---|
+| read | `extract.py` | opens the image like the pinned code does (RGB, flattened); empty, damaged, non-image and tiny files give a reason |
+| detect | `detect_method.py` | reads the 32-bit header and payload with the LSB rule and the XOR-LSB rule; a mechanism is accepted only if the header fits the image and the payload is hexadecimal or printable text |
+| identify | `cipher_identify.py` | RSA blocks, ML-KEM hybrid blob, plain text, or unrecognised |
+| quantum | `toy_attack.py` | toy N only: factors N with the real Q1 Shor circuit (Aer simulator); no classical factoring; no evidence records unless asked |
+| report | `report.py` | techniques, risk %, recommendation, limits; CSV and PDF |
+
+Detection is by structure, not by statistics: in a clean image the 32-bit header is random and fits the image with a probability near capacity / 2^32,
+and a random payload is text with a probability that falls by a factor of about 16 per byte. The share of 1s in the LSB plane is reported for
+information only and never decides the result.
+
+## How the cipher is identified
+
+- **With the public key:** the length must be a whole number of fixed-width blocks and every block must be below n. The modulus size is exact. A key
+  that fits only by chance (a modulus near a power of 256) is told from a blob by the whole-block check; the evidence line shows the probability.
+- **Without the key:** the block width is not in the image. A width counts only if more blocks repeat than chance gives (textbook RSA is
+  deterministic). The result is a list of candidate sizes; the risk is scored over the list and the worst case is the headline.
+- **ML-KEM blob:** at least 1116 bytes, bytes near-uniform, no significant repeated block. Recognised by size and entropy; the KEM ciphertext
+  cannot be checked without the receiver's key.
+- **Padding:** repeated blocks mean no random padding (textbook RSA). No repeated block among few blocks proves nothing, and the report says so.
+
+## Limits (all are stated in every report)
+
+- Only our two formats. Another tool's images, other layouts, other mechanisms (for example the R-channel method), JPEG-compressed images and
+  damaged images are reported as not recognised, never guessed.
+- "Nothing recognised" does not prove an image is clean.
+- Without the key, an RSA message whose characters are all different has no repeated block, so nothing can be said about its modulus (reported as
+  unrecognised). A long such message (more than 1116 bytes of ciphertext) is taken for an ML-KEM blob; with the key it is found exactly. This is
+  tested in `tests/test_stego_analyzer.py` so a change in behaviour is visible.
+- The risk % is a heuristic from stated weights and assumptions, not a probability. The engine has no factor for how the frames are chosen or for
+  key entropy.
+- Quantum results are Aer simulator, toy size. The test images are synthetic covers made by our own tools.
+- kyber-py and dilithium-py are educational libraries, not hardened.
+
+## Tests
+
+`tests/test_stego_analyzer.py` (the real-Shor tests are marked slow). The labelled test set is built by `extras/make_analyzer_testset.py` from the
+pinned embedders and checked by `extras/run_analyzer_testset.py`, which writes the measured result to `outputs/`.
