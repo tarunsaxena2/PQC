@@ -4,7 +4,7 @@ run_analyzer_testset.py - run the stego analyzer on the labelled test set and co
 For each image the analyzer is run WITH the public key (RSA cases) and checked on: status, method, cipher kind, damaged flag, exact
 modulus bits and the error reason. RSA images are also run WITHOUT the key: the kind must still be found and the true block width
 must be among the candidate modulus sizes. With --shor the two toy-key images are also attacked with the real Shor circuit
-(Aer simulator, toy size); no evidence records are written.
+(the project's quantum stage, Aer simulator, toy size; slow); no evidence records are written.
 
 The result is written to outputs/analyzer_testset_results.json and .md; every number in them is computed here, none is typed.
 
@@ -32,7 +32,7 @@ def answer(report: dict) -> dict:
             "error": report["error"]["reason"] if report.get("error") else None}
 
 
-def check_case(case: dict, folder: Path, shor: bool = False, attempts: int = 8) -> dict:
+def check_case(case: dict, folder: Path, shor: bool = False, bases: int = 3) -> dict:
     path = folder / case["file"]
     exp = case["expected"]
     key = tuple(case["public_key"]) if case.get("public_key") else None
@@ -48,15 +48,15 @@ def check_case(case: dict, folder: Path, shor: bool = False, attempts: int = 8) 
                               "true_size_among_candidates": any(true_bits <= c < true_bits + 8 for c in cand)}
         row["without_key"]["ok"] = row["without_key"]["kind"] == "rsa_blocks" and row["without_key"]["true_size_among_candidates"]
     if shor and case.get("toy"):
-        q = pipeline.analyze(path, key, shor=True, attempts=attempts)["quantum"]
+        q = pipeline.analyze(path, key, shor=True, max_bases=bases)["quantum"]
         row["shor"] = {"status": q["status"], "label": q.get("label"), "factors": q.get("factors"), "attempts": q.get("attempts"),
                        "message": q.get("message"), "ok": q["status"] == "run" and q.get("message") == case["message"]}
     return row
 
 
-def run(folder: Path, shor=False, attempts=8) -> dict:
+def run(folder: Path, shor=False, bases=3) -> dict:
     cases = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-    rows = [check_case(c, folder, shor, attempts) for c in cases]
+    rows = [check_case(c, folder, shor, bases) for c in cases]
     groups = {}
     for r in rows:
         g = groups.setdefault(r["group"], [0, 0])
@@ -90,8 +90,8 @@ def write_md(result: dict, path: Path) -> None:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--testset", default="outputs/analyzer_testset")
-    ap.add_argument("--shor", action="store_true", help="also attack the toy-key images with the real Shor circuit")
-    ap.add_argument("--attempts", type=int, default=8)
+    ap.add_argument("--shor", action="store_true", help="also attack the toy-key images with the real Shor circuit (slow: about a minute per toy key)")
+    ap.add_argument("--bases", type=int, default=3)
     ap.add_argument("--out", default="outputs/analyzer_testset_results")
     args = ap.parse_args()
     folder = Path(args.testset)
@@ -99,7 +99,7 @@ def main():
         from make_analyzer_testset import generate
         generate(folder)
         print(f"generated the test set in {folder}")
-    result = run(folder, args.shor, args.attempts)
+    result = run(folder, args.shor, args.bases)
     Path(args.out + ".json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     write_md(result, Path(args.out + ".md"))
     for r in result["rows"]:

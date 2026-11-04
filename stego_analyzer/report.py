@@ -18,6 +18,7 @@ from xml.sax.saxutils import escape
 
 from src import pqc_advisor as adv
 from src import risk_score as rs
+from stego_analyzer import estimate as est
 
 SCHEMA_VERSION = 1
 LIMITS = [
@@ -27,7 +28,8 @@ LIMITS = [
     "The ML-KEM hybrid blob is recognised by size and entropy; its KEM ciphertext cannot be verified without the key.",
     "Without the public key the RSA modulus size is an estimate from the block width (a list of candidates).",
     "The risk % is a heuristic from stated weights and assumptions, not a probability.",
-    "Quantum results are Aer simulator, toy size; larger sizes are estimates (2n + 3 logical qubits), not runs.",
+    "Quantum results are Aer simulator, toy size; larger sizes get a labelled estimate (stego_analyzer/estimate.py), never a run, "
+    "and no time to break a key is given. Published resource figures in the estimate must be checked before they are quoted.",
 ]
 _NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?$")
 
@@ -65,12 +67,19 @@ def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None
 
 
 def estimate_for(ident: dict) -> dict | None:
-    """Labelled estimate for non-toy RSA: 2n + 3 logical qubits for the headline (largest) candidate size."""
+    """The project's labelled estimate (stego_analyzer/estimate.py) for RSA. With the public key the modulus is exact (a toy
+    modulus gets no estimate: the Shor stage attacks it); without it the headline is the largest candidate size."""
     if ident["kind"] != "rsa_blocks":
         return None
-    bits = max(ident["modulus_bits_candidates"])
-    return {"modulus_bits": bits, "logical_qubits": rs.logical_qubits(bits), "formula": "2n + 3 (Beauregard)",
-            "label": "estimate, not run: logical qubits only, no error-correction overhead"}
+    if ident.get("modulus"):
+        out = dict(est.estimate_for_modulus(ident["modulus"]))
+        bits = ident["modulus_bits"]
+    else:
+        bits = max(ident["modulus_bits_candidates"])
+        out = dict(est.estimate_shor(bits))
+    out["modulus_bits"] = bits
+    out.setdefault("logical_qubits", out.get("logical_qubits_beauregard"))
+    return out
 
 
 def recommendation_for(ident: dict) -> dict | None:
@@ -146,7 +155,12 @@ def summary_rows(report: dict) -> list:
             rows.append(("message recovered", q["message"]))
     if report.get("estimate"):
         e = report["estimate"]
-        rows += [("estimate", f"{e['logical_qubits']} logical qubits for a {e['modulus_bits']}-bit modulus ({e['label']})")]
+        if e.get("state") == "toy_use_shor_stage":
+            rows.append(("estimate", e["label"]))
+        else:
+            rows += [("estimate", f"{e['logical_qubits_beauregard']} logical qubits (2n + 3) for a {e['modulus_bits']}-bit modulus; "
+                                  f"{e['logical_qubits_gidney_ekera']} by the Gidney-Ekera formula"),
+                     ("estimate label", e["label"])]
     if report.get("risk"):
         r = report["risk"]
         rows += [("risk quantum %", r["quantum"]), ("risk classical %", r["classical"]), ("risk overall %", r["overall"]),

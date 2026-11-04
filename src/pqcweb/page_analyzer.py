@@ -22,7 +22,7 @@ st.caption("It understands only the formats of this project and says 'not recogn
 
 upload = st.file_uploader("Stego image (PNG, BMP or TIFF keep the hidden data; JPEG usually destroys it)", key="sa_file")
 key_text = st.text_input("RSA public key as e,n (optional: gives the exact modulus size and lets Shor take N from it)", key="sa_key")
-shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35)", key="sa_shor")
+shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35). Slow: about a minute for N = 21", key="sa_shor")
 
 if upload is None:
     st.info("Choose an image to analyse. A test set can be made with `python extras/make_analyzer_testset.py`.")
@@ -33,7 +33,7 @@ except ValueError as err:
     st.error(f"The public key could not be read: {err}")
     st.stop()
 
-with st.spinner("Analysing..."):
+with st.spinner("Analysing... (the Shor circuit can take a minute)" if shor else "Analysing..."):
     report = pipeline.analyze(upload, public_key, shor=shor)
 
 {"recognised": st.success, "unrecognised": st.warning}[report["status"]](report["headline"])
@@ -54,7 +54,7 @@ if report.get("risk"):
     right.caption(f"{r['basis']}. Weights {r['weights_version']}. A heuristic, not a probability.")
 q = report.get("quantum") or {}
 if q.get("status") == "run":
-    right.success(f"{q['label']}: N = {q['factors'][0]} x {q['factors'][1]} found in {q['attempts']} attempt(s)"
+    right.success(f"{q['label']}: N = {q['factors'][0]} x {q['factors'][1]} from {q['attempts']} Shor run(s)"
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])

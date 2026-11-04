@@ -93,7 +93,7 @@ def _padding_hint(dups: int, blocks: int) -> tuple[str, str]:
 def _result(kind: str, label: str, **extra) -> dict:
     out = {"kind": kind, "label": label, "evidence": [], "modulus_bits": None, "modulus_bits_candidates": [],
            "modulus_source": None, "block_hex_width": None, "blocks": None, "duplicate_blocks": None,
-           "padding_hint": None, "f4_level": None, "key_matches": None, "payload_bytes": None,
+           "padding_hint": None, "f4_level": None, "key_matches": None, "modulus": None, "payload_bytes": None,
            "message_bytes": None, "is_post_quantum": False}
     out.update(extra)
     return out
@@ -144,7 +144,7 @@ def identify(payload, public_key=None, damaged: bool = False) -> dict:
                 fit_log10 = len(blocks) * (math.log10(n) - width * math.log10(16)) - math.log10(width / 2)
                 if dups > 0 or not mlkem_like or fit_log10 < KEY_FIT_CHANCE_LOG10:
                     hint, f4 = _padding_hint(dups, len(blocks))
-                    return _result("rsa_blocks", "RSA ciphertext blocks, key matches", modulus_bits=n.bit_length(),
+                    return _result("rsa_blocks", "RSA ciphertext blocks, key matches", modulus_bits=n.bit_length(), modulus=n,
                                    modulus_bits_candidates=[n.bit_length()], modulus_source="public key",
                                    block_hex_width=width, blocks=len(blocks), duplicate_blocks=dups,
                                    padding_hint=hint, f4_level=f4, key_matches=True, payload_bytes=nbytes,
