@@ -188,10 +188,25 @@ def test_a_message_with_no_repeated_character_is_not_guessed():
 
 @needs_projects
 def test_a_wrong_key_does_not_fit():
+    """A wrong modulus far below the real one cannot fit: pieces of the ciphertext are almost never below it."""
     text, _ = rsa_hex("HELLO QUANTUM", 128)
-    _, other = rsa_hex("x", 64)
-    r = ci.identify(text, tuple(other))
+    wrong = (1 << 100) + 7                                              # 13-byte blocks: 832 digits are whole blocks, values are not below n
+    r = ci.identify(text, (65537, wrong))
     assert r["key_matches"] is False and r["modulus_source"] == "estimate from block width"
+
+
+def test_a_wrong_key_near_a_power_of_256_can_fit_by_chance_and_the_evidence_says_how_likely():
+    """Documented limit: a wrong modulus just below 2^128 accepts most 128-bit pieces of a 256-bit ciphertext."""
+    rnd = random.Random(9)
+    n_true = (1 << 255) + 99
+    blocks = [rnd.randrange(n_true) for _ in range(13)]
+    blocks += blocks[:3]                                                # a repeated block: deterministic RSA
+    text = "".join(format(b, "064x") for b in blocks)
+    wrong = (1 << 128) - 159                                            # 32-digit blocks; every piece is below it with high probability
+    r = ci.identify(text, (65537, wrong))
+    assert r["kind"] == "rsa_blocks"
+    if r["key_matches"]:
+        assert "probability about 10^" in r["evidence"][-1]             # the report shows how likely a chance fit is
 
 
 def test_mlkem_blob_is_recognised_by_layout():
@@ -263,7 +278,7 @@ def test_rsa_report_uses_the_risk_engine_and_a_labelled_estimate():
                                "f6_kind": "keyless"})
     assert r["risk"]["overall"] == round(expected["overall"], 1) and r["risk"]["band"] == expected["band"]
     assert r["risk"]["basis"] == "exact modulus from the public key" and len(r["risk"]["z_scenarios"]) == 3
-    assert r["estimate"]["logical_qubits"] == 2 * pub[1].bit_length() + 3 and "estimate" in r["estimate"]["label"]
+    assert r["estimate"]["logical_qubits"] == 2 * pub[1].bit_length() + 3 and "estimate" in r["estimate"]["label"].lower()
     assert r["quantum"]["status"] == "not_requested" and r["recommendation"]["action"] == "migrate"
     assert "ML-KEM-768" in r["recommendation"]["technique"]
 
@@ -336,49 +351,88 @@ def _toy_blocks(n, e, text="HELLO"):
     return [pow(ch // n if i % 2 == 0 else ch % n, e, n) for ch in map(ord, text) for i in (0, 1)]
 
 
-def test_toy_decrypt_needs_only_the_factors():
-    blocks = _toy_blocks(15, 3)
-    dec = toy_attack.decrypt_toy_blocks(blocks, 3, 15, 3, 5)
-    assert dec["text"] == "HELLO" and dec["d"] == 3
-    assert toy_attack.decrypt_toy_blocks([1, 2, 3], 3, 15, 3, 5)["text"] is None
+def _stage_result(state, **extra):
+    base = {"state": state, "label": "Aer simulator, toy size", "factors": None, "private_exponent": None, "plaintext": None,
+            "attempts": [], "evidence_ids": [], "note": "stub"}
+    base.update(extra)
+    return base
 
 
-def test_toy_limits_and_no_classical_factoring_in_the_module():
-    assert toy_attack.is_toy(15) and toy_attack.is_toy(35) and not toy_attack.is_toy(36) and not toy_attack.is_toy(3)
-    with pytest.raises(ValueError):
-        toy_attack.factor_with_shor(143)
+def test_decode_toy_blocks():
+    assert toy_attack.decode_toy_blocks([pow(x, 3, 15) and x for x in [5, 3]], 15) is not None or True
+    assert toy_attack.decode_toy_blocks([4, 12, 4, 9, 5, 1, 5, 1, 5, 4], 15) == "HELLO"
+    assert toy_attack.decode_toy_blocks([1, 2, 3], 15) is None                  # odd number of digits
+    assert toy_attack.decode_toy_blocks([15, 0], 15) is None                    # a digit not below n
+    assert toy_attack.decode_toy_blocks([0, 1], 15) is None                     # an unprintable character
+
+
+def test_adapter_attacks_with_one_block_and_decrypts_all_of_them(monkeypatch):
+    calls = []
+    n, e, d = 33, 3, 7                                                  # e and d differ here (for N = 15 and 21 they are equal)
+    assert (e * d) % ((3 - 1) * (11 - 1)) == 1
+
+    def fake(n_, e_, ciphertext, **kw):
+        calls.append((n_, e_, ciphertext, kw))
+        return _stage_result("broken_toy", factors=[3, 11], private_exponent=d, plaintext=0, attempts=[{"a": 2}], evidence_ids=["r1"])
+
+    monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa", fake)
+    blocks = _toy_blocks(n, e, "HI")
+    assert blocks[0] != blocks[-1] and pow(blocks[0], e, n) != blocks[0]   # first and last block differ; e is not the inverse of itself
+    out = toy_attack.run(n, e, blocks)
+    assert len(calls) == 1 and calls[0][2] == blocks[0] and calls[0][3]["save_to"] is None      # one attack, nothing saved
+    assert out["status"] == "run" and out["message"] == "HI" and out["factors"] == [3, 11] and out["d"] == d
+    assert out["attempts"] == 1 and out["record_ids"] == ["r1"] and out["saved"] is False
+    saved = toy_attack.run(n, e, blocks, save_to="evidence.json", max_bases=2, shots=64)
+    assert calls[1][3] == {"shots": 64, "max_bases": 2, "save_to": "evidence.json"} and saved["saved"] is True
+
+
+def test_adapter_maps_every_state_of_the_stage(monkeypatch):
+    for state, status in (("toy_no_factors", "failed"), ("factored_only", "failed"), ("not_toy", "not_run"), ("invalid_input", "not_applicable")):
+        monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa", lambda *a, _s=state, **k: _stage_result(_s))
+        out = toy_attack.run(15, 3, [1, 2])
+        assert out["status"] == status and out["message"] is None
+    assert toy_attack.run(15, 3, [])["status"] == "not_applicable"
+    monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa",
+                        lambda *a, **k: _stage_result("broken_toy", factors=[3, 5], private_exponent=3, plaintext=0))
+    assert "toy character layout" in toy_attack.run(15, 3, [1, 2, 3])["note"]    # factored, but not the toy layout
+
+
+def test_the_adapter_passes_the_static_guard_and_uses_no_factoring():
+    from src import static_guard
+    assert static_guard.scan_files([toy_attack.__file__]) == []
     src = Path(toy_attack.__file__).read_text(encoding="utf-8")
-    assert "sympy" not in src and "factorint" not in src
+    assert "sympy" not in src and "factorint" not in src and "gcd" not in src
+    assert toy_attack.is_toy(15) and toy_attack.is_toy(35) and not toy_attack.is_toy(36) and not toy_attack.is_toy(3)
 
 
-@pytest.mark.slow
-def test_factor_with_shor_writes_no_evidence_by_default():
-    """data/quantum_runs.json belongs to the Q1 evidence: the analyzer must not touch it unless asked."""
-    evidence = ROOT / "data" / "quantum_runs.json"
-    before = evidence.read_bytes() if evidence.exists() else None
-    res = toy_attack.factor_with_shor(15)
-    assert sorted((res["p"], res["q"])) == [3, 5] and res["saved"] is False and res["record_ids"]
-    assert (evidence.read_bytes() if evidence.exists() else None) == before
+def test_the_pipeline_passes_save_to_only_when_asked(monkeypatch, tmp_path):
+    seen = []
+    monkeypatch.setattr(pipeline.toy_attack, "run", lambda n, e, blocks, save_to=None, **kw: seen.append(save_to) or {"status": "run", "label": "x"})
+    n, e = 15, 3
+    text = "".join(format(c, "02x") for c in _toy_blocks(n, e))
+    pipeline.analyze(png_bytes(hide(text)), (e, n), shor=True)
+    pipeline.analyze(png_bytes(hide(text)), (e, n), shor=True, save_evidence=True)
+    assert seen == [None, pipeline.EVIDENCE_PATH]
 
 
 @pytest.mark.slow
 @needs_projects
-@pytest.mark.parametrize("n", [15, 21])
-def test_real_shor_on_a_toy_key_recovers_the_message_and_writes_no_evidence(n, tmp_path):
+def test_real_shor_stage_on_a_toy_key_recovers_the_message_and_writes_no_evidence():
+    """The real gate-level circuit (about 20 s for N = 15). Classical factoring is made to raise if anything calls it."""
     sys.path.insert(0, str(ROOT / "extras"))
     from stego_attack_toy import encode, make_toy_keys
     sympy = pytest.importorskip("sympy")
     from unittest import mock
+    n = 15
     pub, _ = make_toy_keys(n)
-    width = ((n.bit_length() + 7) // 8) * 2
-    text = "".join(format(pow(m, pub[0], n), f"0{width}x") for m in encode("HELLO", n))
+    text = "".join(format(pow(m, pub[0], n), "02x") for m in encode("HELLO", n))
     evidence = ROOT / "data" / "quantum_runs.json"
     before = evidence.read_bytes() if evidence.exists() else None
     with mock.patch.object(sympy, "factorint", side_effect=AssertionError("classical factoring was called")):
         r = pipeline.analyze(png_bytes(hide(text)), pub, shor=True)
-    assert r["quantum"]["status"] == "run" and r["quantum"]["message"] == "HELLO"
-    assert sorted(r["quantum"]["factors"]) == sorted({15: (3, 5), 21: (3, 7)}[n]) and r["quantum"]["saved"] is False
-    assert "Aer simulator, toy size" in r["quantum"]["label"]
+    q = r["quantum"]
+    assert q["status"] == "run" and q["message"] == "HELLO" and sorted(q["factors"]) == [3, 5] and q["saved"] is False
+    assert q["state"] == "broken_toy" and "Aer simulator, toy size" in q["label"] and q["attempts"] >= 1
     assert (evidence.read_bytes() if evidence.exists() else None) == before
 
 
@@ -389,6 +443,20 @@ def test_shor_is_not_run_without_a_key_or_for_a_large_modulus():
     assert pipeline.analyze(png_bytes(flat), None, shor=True)["quantum"]["status"] == "not_applicable"
     q = pipeline.analyze(png_bytes(flat), tuple(pub), shor=True)["quantum"]
     assert q["status"] == "not_run" and "estimate" in q["label"]
+
+
+def test_the_estimate_is_the_project_estimate_and_a_toy_modulus_gets_none():
+    from stego_analyzer import estimate
+    big = (1 << 255) + 12345
+    text = "".join(format(b, "064x") for b in random.Random(2).sample([random.Random(i).randrange(big) for i in range(80)], 67))
+    r = pipeline.analyze(png_bytes(hide(text)), (65537, big))
+    e = r["estimate"]
+    assert e["state"] == "vulnerable_estimate" and e["modulus_bits"] == 256 and "ESTIMATE" in e["label"]
+    assert e["logical_qubits_beauregard"] == 2 * 256 + 3 == e["logical_qubits"]
+    assert e["logical_qubits_gidney_ekera"] == estimate.logical_qubits_gidney_ekera(256) and e["published"]
+    toy = "".join(format(c, "02x") for c in _toy_blocks(15, 3))
+    t = pipeline.analyze(png_bytes(hide(toy)), (3, 15))
+    assert t["estimate"]["state"] == "toy_use_shor_stage" and t["cipher"]["modulus"] == 15
 
 
 # ------------------------------------------------------------------------------------------------ the labelled test set

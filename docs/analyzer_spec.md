@@ -14,7 +14,7 @@ modulus size is exact and N can be sent to the Shor circuit. Without it the modu
 **Assumptions to agree with sir before the report is final** (these are proposals, not decisions):
 1. The public key is an allowed input.
 2. The analyzer covers the two mechanisms above only, with the image project's wire format (32-bit length, then hex or printable text).
-3. Real Shor runs only for N up to the toy limit of the Q1 circuit (35). Larger moduli get a labelled estimate (2n + 3 logical qubits), never a run.
+3. Real Shor runs only for N up to the toy limit of the Q2 circuit (35). Larger moduli get a labelled estimate (`estimate.py`), never a run.
 4. The risk uses the provisional X, Y, Z of the risk engine; they are shown in every report.
 
 ## Stages
@@ -24,7 +24,8 @@ modulus size is exact and N can be sent to the Shor circuit. Without it the modu
 | read | `extract.py` | opens the image like the pinned code does (RGB, flattened); empty, damaged, non-image and tiny files give a reason |
 | detect | `detect_method.py` | reads the 32-bit header and payload with the LSB rule and the XOR-LSB rule; a mechanism is accepted only if the header fits the image and the payload is hexadecimal or printable text |
 | identify | `cipher_identify.py` | RSA blocks, ML-KEM hybrid blob, plain text, or unrecognised |
-| quantum | `toy_attack.py` | toy N only: factors N with the real Q1 Shor circuit (Aer simulator); no classical factoring; no evidence records unless asked |
+| quantum | `toy_attack.py` -> `quantum_stage.py` | `toy_attack.py` only links the pipeline to the project's one Shor stage (`quantum_stage.attack_toy_rsa`, the real gate-level circuit on the Aer simulator, toy N only). The stage attacks the first block; the adapter decrypts every block with the measured exponent. No classical factoring; no evidence records unless `--save-evidence` is given. Slow: about a minute for N = 21 |
+| estimate | `estimate.py` | for a modulus above the toy limit: labelled logical-qubit estimates and published figures, never a run and never a time to break a key |
 | report | `report.py` | techniques, risk %, recommendation, limits; CSV and PDF |
 
 Detection is by structure, not by statistics: in a clean image the 32-bit header is random and fits the image with a probability near capacity / 2^32,
@@ -40,6 +41,8 @@ information only and never decides the result.
 - **ML-KEM blob:** at least 1116 bytes, bytes near-uniform, no significant repeated block. Recognised by size and entropy; the KEM ciphertext
   cannot be checked without the receiver's key.
 - **Padding:** repeated blocks mean no random padding (textbook RSA). No repeated block among few blocks proves nothing, and the report says so.
+- **A wrong key can fit by chance** when its modulus is just below a power of 256 (most pieces of the ciphertext are then below it). The evidence line
+  shows how likely a chance fit is; tested in `tests/test_stego_analyzer.py`.
 
 ## Limits (all are stated in every report)
 
@@ -51,7 +54,7 @@ information only and never decides the result.
   tested in `tests/test_stego_analyzer.py` so a change in behaviour is visible.
 - The risk % is a heuristic from stated weights and assumptions, not a probability. The engine has no factor for how the frames are chosen or for
   key entropy.
-- Quantum results are Aer simulator, toy size. The test images are synthetic covers made by our own tools.
+- Quantum results are Aer simulator, toy size, and slow (the gate-level circuit takes about a minute for N = 21). The test images are synthetic covers made by our own tools.
 - kyber-py and dilithium-py are educational libraries, not hardened.
 
 ## Tests
