@@ -54,11 +54,23 @@ def test_a_very_short_message_is_a_guess_and_says_so():
     assert any("best guess" in note for note in r["notes"])
 
 
+GIBBERISH = ["xK9#qz", "jjkk qqxx zzvv wwpp", "qzx kjv wqp# zz", "Zq!7Kp#xW9&m", "aaaa bbbb cccc dddd"]
+
+
 @pytest.mark.parametrize("n", [15, 21, 143, 247, 64507])
-def test_text_that_is_not_english_is_never_called_recovered_when_wrong(n):
-    blocks, width, _ = make("xK9#qz", n)
+@pytest.mark.parametrize("msg", GIBBERISH)
+def test_text_that_is_not_english_is_never_called_recovered_when_wrong(n, msg):
+    blocks, width, _ = make(msg, n)
     r = K.recover(blocks, width)
-    assert r["status"] != "recovered" or r["message"] == "xK9#qz"
+    assert r["status"] != "recovered" or r["message"] == msg
+
+
+def test_repeated_letters_in_a_wrong_key_do_not_pass_as_a_clear_result():
+    """Regression: for n = 143 'jjkk qqxx zzvv wwpp' once came back as 'PP99WEEUUWrrhhWXXpp', marked recovered."""
+    blocks, width, _ = make("jjkk qqxx zzvv wwpp", 143)
+    r = K.recover(blocks, width)
+    assert r["status"] == "ambiguous" and r["message"] == "jjkk qqxx zzvv wwpp"
+    assert K.odd_case_share("PP99WEEUUWrrhhWXXpp") > 0.5 and K.odd_case_share("Attack at dawn! HELLO World") == 0
 
 
 def test_the_16_bit_search_also_finds_the_public_exponent():

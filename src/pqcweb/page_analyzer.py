@@ -22,7 +22,10 @@ st.caption("It understands only the formats of this project and says 'not recogn
 
 upload = st.file_uploader("Stego image (PNG, BMP or TIFF keep the hidden data; JPEG usually destroys it)", key="sa_file")
 key_text = st.text_input("RSA public key as e,n (optional: gives the exact modulus size and lets Shor take N from it)", key="sa_key")
-shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35)", key="sa_shor")
+shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35; N = 15 takes about 20 s, N = 21 about a minute)",
+                   key="sa_shor")
+keyless = st.checkbox("No key? Try to read the message from the image alone (RSA blocks with a modulus of 16 bits or less; a classical search, "
+                      "not quantum)", value=True, key="sa_keyless")
 
 if upload is None:
     st.info("Choose an image to analyse. A test set can be made with `python extras/make_analyzer_testset.py`.")
@@ -34,7 +37,7 @@ except ValueError as err:
     st.stop()
 
 with st.spinner("Analysing..."):
-    report = pipeline.analyze(upload, public_key, shor=shor)
+    report = pipeline.analyze(upload, public_key, shor=shor, keyless=keyless)
 
 {"recognised": st.success, "unrecognised": st.warning}[report["status"]](report["headline"])
 if report["input"].get("note"):
@@ -58,6 +61,23 @@ if q.get("status") == "run":
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])
+kl = report.get("keyless")
+if kl:
+    if kl.get("message") is not None:
+        (right.success if kl["status"] == "recovered" else right.warning)(
+            f"Message {'read' if kl['status'] == 'recovered' else 'best guess'} without the key: {kl['message']!r}. {kl['label']}.")
+    else:
+        right.info(f"Key-free search: {kl['status']}. " + " ".join(kl.get("notes") or []))
+    qc = kl.get("quantum_confirmation")
+    if qc:
+        (right.success if qc["confirmed"] else right.warning)(
+            f"Shor confirmation ({qc.get('label')}): " + (f"factors {qc['factors'][0]} x {qc['factors'][1]} give the same key"
+                                                         if qc["confirmed"] else f"not confirmed ({qc['state']})"))
+    if kl.get("candidates"):
+        with right.expander("Candidate keys and texts found without the key"):
+            st.dataframe(pd.DataFrame([{"text": c["message"], "n": c["n"], "p x q": f"{c['p']} x {c['q']}", "e": c["e"],
+                                        "e exact": c["e_known"], "layout": c["layout"], "English score": round(c["score"], 2)}
+                                       for c in kl["candidates"]]), hide_index=True, width="stretch")
 with st.expander("How this was decided"):
     for mech, t in report["method"]["tried"].items() if report.get("method") else []:
         st.write(f"**{mech}**: {'accepted' if t['accepted'] else 'rejected'}: {t['why']}")

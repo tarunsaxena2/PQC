@@ -34,6 +34,11 @@ most about 25 s in the worst case, where every 16-bit modulus is a candidate.
     from stego_analyzer import keyless
     keyless.recover_hex(payload_hex, shor=quantum_stage.attack_toy_rsa, toy_limit=quantum_stage.MAX_TOY_N)
 
-## Wiring (still to do)
-The analyzer pipeline should call `keyless.recover_hex()` when the hidden data is RSA blocks and no public key was given, and show
-`status`, `message`, the candidate list and the label. Tests: `tests/test_keyless.py`.
+## Wiring (done)
+`stego_analyzer/pipeline.py` calls `keyless.recover_hex()` when the hidden data is RSA blocks and no usable public key was given
+(none, or one that does not fit). The result is `report["keyless"]` (status, message, up to 5 candidate keys and texts, label, notes and,
+with `--shor`, the Shor confirmation). It appears in the CSV, the PDF and on the Stego Analyzer page. Turn it off with `keyless=False`
+or `--no-keyless`. Tests: `tests/test_keyless.py`, `tests/test_analyzer_wiring.py`.
+
+There is one Shor route: `toy_attack.break_with_shor()` and the key-free confirmation both call `quantum_stage.attack_toy_rsa()` (gate-level
+Q2). The old Q1 route in `toy_attack.py` is gone. N = 15 takes about 20 seconds and N = 21 about a minute per base on the simulator.

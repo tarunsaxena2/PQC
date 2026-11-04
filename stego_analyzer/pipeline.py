@@ -1,12 +1,15 @@
 """pipeline.py - the whole analyzer: image in, report out (Week 4, Day 3).
 
-    analyze(source, public_key=None, shor=False, attempts=8, shots=1024, save_evidence=False, assumptions=None) -> report
+    analyze(source, public_key=None, shor=False, attempts=3, shots=None, save_evidence=False, assumptions=None, keyless=True) -> report
 
-    python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--json r.json] [--csv r.csv] [--pdf r.pdf]
+    python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--no-keyless] [--json r.json] [--csv r.csv] [--pdf r.pdf]
 
-source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the real Shor circuit (Aer simulator) only
-when the key is given, N is toy size (see toy_attack.py) and the payload is RSA blocks; evidence records are written only with
---save-evidence. Stages: extract -> detect_method -> cipher_identify -> (toy_attack) -> report.
+source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the real Shor circuit (Aer simulator, the
+Q2 gate-level stage in quantum_stage.py, the project's only Shor route) when the key is given, N is toy size (see toy_attack.py) and
+the payload is RSA blocks; evidence records are written only with --save-evidence.
+Without a usable public key and with RSA blocks, the key-free reader (keyless.py) tries to read the message from the image alone
+(a classical search over tiny moduli, labelled as such); with --shor a toy modulus it finds is confirmed by the Shor stage.
+Stages: extract -> detect_method -> cipher_identify -> (toy_attack | keyless) -> report.
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ import os
 import re
 import sys
 
-from . import cipher_identify, detect_method, extract, report as rpt, toy_attack
+from . import cipher_identify, detect_method, extract, keyless, quantum_stage, report as rpt, toy_attack
 
 
 def parse_public_key(value):
@@ -40,7 +43,7 @@ def parse_public_key(value):
     return e, n
 
 
-def _quantum_stage(ident: dict, key, shor: bool, attempts: int, shots: int, save: bool) -> dict:
+def _quantum_stage(ident: dict, key, shor: bool, attempts: int, shots, save: bool) -> dict:
     if ident["kind"] != "rsa_blocks":
         return {"status": "not_applicable", "label": "no RSA payload"}
     if not shor:
@@ -56,17 +59,32 @@ def _quantum_stage(ident: dict, key, shor: bool, attempts: int, shots: int, save
         text = ident["_hex"]
         width = ident["block_hex_width"]
         blocks = [int(text[i:i + width], 16) for i in range(0, len(text), width)]
-        shor_res = toy_attack.factor_with_shor(n, attempts=attempts, shots=shots, save=save)
+        res = toy_attack.break_with_shor(n, e, blocks, attempts=attempts, shots=shots, save=save)
     except RuntimeError as err:
         return {"status": "failed", "label": toy_attack.LABEL, "error": str(err)}
-    dec = toy_attack.decrypt_toy_blocks(blocks, e, n, shor_res["p"], shor_res["q"])
-    return {"status": "run", "label": toy_attack.LABEL, "factors": [shor_res["p"], shor_res["q"]], "d": dec["d"],
-            "attempts": shor_res["attempts"], "record_ids": shor_res["record_ids"], "saved": shor_res["saved"],
-            "message": dec["text"],
-            "note": None if dec["text"] is not None else "N was factored, but the blocks are not in the toy character layout"}
+    return {"status": "run", "label": toy_attack.LABEL, "factors": [res["p"], res["q"]], "d": res["d"],
+            "attempts": res["attempts"], "record_ids": res["record_ids"], "saved": res["saved"], "message": res["text"],
+            "note": None if res["text"] is not None else "N was factored, but the blocks are not in the toy character layout"}
 
 
-def analyze(source, public_key=None, shor=False, attempts=8, shots=1024, save_evidence=False, assumptions=None) -> dict:
+def _keyless_stage(ident: dict, key, shor: bool, shots, save: bool, time_budget: float):
+    """Read RSA blocks without the public key (keyless.py). None when it does not apply: no RSA blocks, or the key given fits."""
+    if ident["kind"] != "rsa_blocks" or ident.get("key_matches") is True:
+        return None
+    confirm = None
+    if shor:
+        def confirm(n, e, c):
+            return quantum_stage.attack_toy_rsa(n, e, c, shots=shots, save_to=toy_attack.RUNS_PATH if save else None)
+    res = keyless.recover_hex(ident["_hex"], shor=confirm, toy_limit=toy_attack.MAX_TOY_N, time_budget=time_budget)
+    keep = ("n", "p", "q", "e", "e_known", "layout", "score", "message")
+    return {"status": res["status"], "message": res["message"], "label": res["label"], "notes": res["notes"],
+            "width_hex": res["width_hex"], "candidates": [{k: c[k] for k in keep} for c in res["candidates"][:5]],
+            "quantum_confirmation": res["quantum_confirmation"]}
+
+
+def analyze(source, public_key=None, shor=False, attempts=toy_attack.MAX_BASES, shots=None, save_evidence=False, assumptions=None,
+            keyless=True, keyless_budget=30.0) -> dict:
+    keyless_on = keyless
     key = parse_public_key(public_key)
     name = os.path.basename(os.fspath(source)) if isinstance(source, (str, os.PathLike)) else getattr(source, "name", "<upload>")
     try:
@@ -76,16 +94,18 @@ def analyze(source, public_key=None, shor=False, attempts=8, shots=1024, save_ev
                                 assumptions=assumptions)
     info["name"] = name
     detection = detect_method.detect(flat)
-    ident, quantum = None, {"status": "not_applicable", "label": "no payload"}
+    ident, quantum, found = None, {"status": "not_applicable", "label": "no payload"}, None
     if detection["method"] in ("lsb", "xor_lsb"):
         ident = cipher_identify.identify(detection["payload"], key, detection["damaged"])
         if ident["kind"] == "rsa_blocks":
             ident["_hex"] = detection["payload"].decode("ascii")
         quantum = _quantum_stage(ident, key, shor, attempts, shots, save_evidence)
+        if keyless_on:
+            found = _keyless_stage(ident, key, shor, shots, save_evidence, keyless_budget)
         ident.pop("_hex", None)
         if info.get("lossy"):
             info["note"] = "the image is in a lossy format; hidden data usually does not survive it"
-    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions)
+    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions, keyless=found)
 
 
 def _print(report: dict) -> None:
@@ -100,12 +120,14 @@ def main(argv=None) -> int:
     ap.add_argument("--input", required=True, help="the image to analyse")
     ap.add_argument("--public-key", help="RSA public key as E,N (gives the exact modulus and takes N for Shor)")
     ap.add_argument("--shor", action="store_true", help="run the real Shor circuit (Aer simulator) for a toy N")
-    ap.add_argument("--attempts", type=int, default=8)
+    ap.add_argument("--attempts", type=int, default=toy_attack.MAX_BASES, help="Shor bases to try (at most %d)" % toy_attack.MAX_BASES)
+    ap.add_argument("--no-keyless", action="store_true", help="do not try to read the message without the public key")
     ap.add_argument("--save-evidence", action="store_true", help="write Shor evidence records (agree this with the file's owner)")
     ap.add_argument("--json"), ap.add_argument("--csv"), ap.add_argument("--pdf")
     args = ap.parse_args(argv)
     try:
-        report = analyze(args.input, args.public_key, shor=args.shor, attempts=args.attempts, save_evidence=args.save_evidence)
+        report = analyze(args.input, args.public_key, shor=args.shor, attempts=args.attempts, save_evidence=args.save_evidence,
+                         keyless=not args.no_keyless)
     except ValueError as err:
         print(f"error: {err}", file=sys.stderr)
         return 2

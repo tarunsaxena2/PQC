@@ -32,8 +32,8 @@ MIN_MEAN_LOGP = -5.6          # a candidate text must look at least this much li
 CLEAR_MARGIN = 0.3            # the best text must beat the next different text by this much to be called "recovered"
 CLEAR_LOGP = -5.0
 MIN_CLEAR_CHARS = 4           # shorter texts are always a guess
-LONG_CHARS = 10               # from this length the English-likeness alone is enough
-MIN_WORD_SHARE = 0.6          # below LONG_CHARS the text must mostly be common whole words
+LONG_CHARS = 25               # from this length the English-likeness alone is enough
+MIN_WORD_SHARE = 0.3          # below LONG_CHARS the text must contain common whole words (at least this share of its characters)
 
 # letters per English text, space included; capitals count 0.3 of their lower-case frequency
 _FREQ = {" ": .18, "e": .102, "t": .075, "a": .065, "o": .062, "i": .057, "n": .057, "s": .053, "h": .05, "r": .049, "d": .035,
@@ -64,7 +64,20 @@ def text_score(text: str) -> float:
     if not text:
         return -99.0
     base = float(np.mean([_LOGP[ord(c)] for c in text]))
-    return base + 1.5 * word_share(text)
+    return base + 1.5 * word_share(text) - 2.0 * odd_case_share(text)
+
+
+def odd_case_share(text: str) -> float:
+    """Share of the letters that sit in a word with an unnatural case mix. Natural words are all lower case, ALL CAPITALS or
+    Capitalised; a run like 'WEEUUWrrhhWXXpp' is not."""
+    letters = sum(c.isalpha() for c in text)
+    if not letters:
+        return 0.0
+    odd = 0
+    for run in re.findall(r"[A-Za-z]+", text):
+        if not (run.islower() or run.isupper() or (run[0].isupper() and run[1:].islower())):
+            odd += len(run)
+    return odd / letters
 
 
 def word_share(text: str) -> float:
