@@ -32,6 +32,13 @@ Detection is by structure, not by statistics: in a clean image the 32-bit header
 and a random payload is text with a probability that falls by a factor of about 16 per byte. The share of 1s in the LSB plane is reported for
 information only and never decides the result.
 
+## What the report shows of the hidden data
+
+The hidden data is shown **as found**, in the report, the CSV, the PDF and the page (with a download of the full text). A plain-text message is shown
+as the message. For RSA blocks and for a hybrid blob it is the encrypted text, not the message: the first RSA blocks are listed one per line. The
+message is recovered only when the Shor stage breaks a toy key; for a real-size key it cannot be read without the private key, and the page says so.
+The download holds at most 20000 characters; the report says when it was cut.
+
 ## How the cipher is identified
 
 - **With the public key:** the length must be a whole number of fixed-width blocks and every block must be below n. The modulus size is exact. A key

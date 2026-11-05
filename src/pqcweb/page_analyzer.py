@@ -58,6 +58,19 @@ if q.get("status") == "run":
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])
+if report.get("extracted"):
+    x = report["extracted"]
+    with st.expander(f"The hidden data as found ({x['bytes']} bytes, {x['kind']} text" + (", damaged" if x["damaged"] else "") + ")", expanded=True):
+        st.code(x["preview"] + (" ..." if x["preview_truncated"] else ""), language=None)
+        if x.get("blocks_preview"):
+            bp = x["blocks_preview"]
+            st.caption(f"RSA ciphertext: {bp['count']} blocks of {bp['hex_width']} hex digits; the first {len(bp['first'])} are:")
+            st.code("\n".join(bp["first"]), language=None)
+        if report["cipher"]["kind"] in ("rsa_blocks", "mlkem_hybrid"):
+            st.caption("This is the ENCRYPTED text. The message is readable only with the private key; "
+                       "the analyzer recovers it only for toy keys, with the Shor stage.")
+        st.download_button("Download the hidden data (.txt)", x["text"].encode("utf-8"), "hidden_data.txt", "text/plain",
+                           key="sa_hidden", on_click="ignore")
 with st.expander("How this was decided"):
     for mech, t in report["method"]["tried"].items() if report.get("method") else []:
         st.write(f"**{mech}**: {'accepted' if t['accepted'] else 'rejected'}: {t['why']}")

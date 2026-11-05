@@ -20,7 +20,9 @@ from src import pqc_advisor as adv
 from src import risk_score as rs
 from stego_analyzer import estimate as est
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+PREVIEW_CHARS = 160
+MAX_TEXT_CHARS = 20000
 LIMITS = [
     "Only the two embedding formats of this project are understood (LSB of the image project, XOR-LSB of the video "
     "project's embedder, both with a 32-bit length header and text payload). Anything else is reported as not recognised.",
@@ -82,6 +84,26 @@ def estimate_for(ident: dict) -> dict | None:
     return out
 
 
+def extracted_for(detection: dict, ident: dict | None) -> dict | None:
+    """The hidden data itself: a preview for the screen and the table, and the full text (up to MAX_TEXT_CHARS) for download.
+    For RSA blocks the first blocks are also listed one per line. The hidden data is shown as found: for ciphertext it is
+    the encrypted text, not the message (decrypting RSA without the private key would be breaking it, and is only done for
+    toy keys by the Shor stage)."""
+    payload = detection.get("payload")
+    if not payload:
+        return None
+    text = payload.decode("ascii", errors="replace")
+    out = {"bytes": len(payload), "kind": detection["kind"], "damaged": detection["damaged"],
+           "preview": text[:PREVIEW_CHARS], "preview_truncated": len(text) > PREVIEW_CHARS,
+           "text": text[:MAX_TEXT_CHARS], "text_truncated": len(text) > MAX_TEXT_CHARS, "blocks_preview": None}
+    width = (ident or {}).get("block_hex_width")
+    if ident and ident["kind"] == "rsa_blocks" and width:
+        count = len(text) // width
+        out["blocks_preview"] = {"hex_width": width, "count": count,
+                                 "first": [text[i:i + width] for i in range(0, min(count, 8) * width, width)]}
+    return out
+
+
 def recommendation_for(ident: dict) -> dict | None:
     kind = ident["kind"]
     if kind == "rsa_blocks":
@@ -107,7 +129,7 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
     report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
               "limits": LIMITS}
     if error:
-        report.update(status="unrecognised", headline=f"Not analysed: {error['message']}", method=None, cipher=None,
+        report.update(status="unrecognised", headline=f"Not analysed: {error['message']}", method=None, cipher=None, extracted=None,
                       quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
                       recommendation=None, error=error)
         return report
@@ -116,13 +138,14 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
     report["method"] = method
     if detection["method"] == "none":
         report.update(status="unrecognised", headline="No hidden data recognised (this does not prove the image is clean)",
-                      cipher=None, quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
-                      recommendation=None)
+                      cipher=None, extracted=None, quantum={"status": "not_applicable", "label": "no payload"}, estimate=None,
+                      risk=None, recommendation=None)
     elif detection["method"] == "ambiguous":
-        report.update(status="unrecognised", headline="Both mechanisms fit; the image is ambiguous", cipher=None,
+        report.update(status="unrecognised", headline="Both mechanisms fit; the image is ambiguous", cipher=None, extracted=None,
                       quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None, recommendation=None)
     else:
         report["cipher"] = ident
+        report["extracted"] = extracted_for(detection, ident)
         report["quantum"] = quantum
         report["estimate"] = estimate_for(ident)
         report["risk"] = risk_for(ident, assumptions)
@@ -141,6 +164,9 @@ def summary_rows(report: dict) -> list:
     if report.get("method"):
         m = report["method"]
         rows += [("method", m["name"]), ("hidden bytes", m["hidden_bytes"]), ("payload damaged", m["damaged"])]
+    if report.get("extracted"):
+        x = report["extracted"]
+        rows.append(("hidden data (as found)", x["preview"] + (" ..." if x["preview_truncated"] else "")))
     if report.get("cipher"):
         c = report["cipher"]
         rows += [("cipher", c["label"]), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else

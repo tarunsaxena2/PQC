@@ -313,6 +313,51 @@ def test_plaintext_and_unrecognised_are_not_scored():
     assert b["status"] == "unrecognised" and b["error"]["reason"] == "not_an_image" and b["risk"] is None
 
 
+def test_the_hidden_data_is_shown_as_found():
+    p = pipeline.analyze(png_bytes(hide("HELLO QUANTUM")))
+    x = p["extracted"]
+    assert x["text"] == "HELLO QUANTUM" and x["preview"] == "HELLO QUANTUM" and x["bytes"] == 13 and x["kind"] == "text"
+    assert x["preview_truncated"] is False and x["blocks_preview"] is None
+    assert ("hidden data (as found)", "HELLO QUANTUM") in rpt.summary_rows(p)
+    assert b"HELLO QUANTUM" in rpt.to_csv_bytes(p)
+
+
+def test_a_long_payload_is_previewed_but_kept_whole_for_download():
+    text = "ab" * 500
+    x = pipeline.analyze(png_bytes(hide(text)))["extracted"]
+    assert x["preview"] == text[:rpt.PREVIEW_CHARS] and x["preview_truncated"] is True
+    assert x["text"] == text and x["text_truncated"] is False and x["kind"] == "hex"
+
+
+def test_the_payload_is_cut_at_the_download_limit_and_says_so(monkeypatch):
+    monkeypatch.setattr(rpt, "MAX_TEXT_CHARS", 100)
+    x = pipeline.analyze(png_bytes(hide("ab" * 200)))["extracted"]
+    assert len(x["text"]) == 100 and x["text_truncated"] is True
+
+
+@needs_projects
+def test_rsa_blocks_are_listed_and_the_payload_is_the_ciphertext_not_the_message():
+    text, pub = rsa_hex("HELLO QUANTUM", 128)
+    r = pipeline.analyze(png_bytes(hide(text)), tuple(pub))
+    x = r["extracted"]
+    assert x["text"] == text and "HELLO" not in x["text"]
+    bp = x["blocks_preview"]
+    assert bp["hex_width"] == 64 and bp["count"] == 13 and bp["first"] == [text[i:i + 64] for i in range(0, 8 * 64, 64)]
+
+
+def test_a_damaged_payload_is_still_shown_and_marked_damaged():
+    flat = hide("ab" * 200)
+    flat[32 + np.random.default_rng(5).choice(8 * 400, size=16, replace=False)] ^= 1
+    x = pipeline.analyze(png_bytes(flat))["extracted"]
+    assert x["damaged"] is True and len(x["text"]) == 400
+
+
+def test_nothing_is_extracted_when_nothing_is_recognised():
+    n = pipeline.analyze(png_bytes(np.random.default_rng(2).integers(0, 256, 200 * 200 * 3, dtype=np.uint8)))
+    assert n["extracted"] is None and pipeline.analyze(b"junk")["extracted"] is None
+    assert not [f for f, _ in rpt.summary_rows(n) if f.startswith("hidden data")]
+
+
 def test_jpeg_is_flagged_as_lossy():
     buf = io.BytesIO()
     Image.fromarray(np.random.default_rng(1).integers(0, 256, (100, 100, 3), dtype=np.uint8)).save(buf, format="JPEG")
@@ -523,5 +568,7 @@ def test_page_shows_the_result_for_an_uploaded_image(monkeypatch):
     assert not at.exception, at.exception
     assert any("LSB embedding" in s.value for s in at.success)
     assert len(at.metric) == 3 and any(m.label == "Overall %" for m in at.metric)
+    shown = " ".join(c.value for c in at.code)
+    assert text[:64] in shown and "ENCRYPTED text" in " ".join(c.value for c in at.caption)
     at.text_input(key="sa_key").set_value("garbage").run()
     assert not at.exception and any("public key could not be read" in e.value for e in at.error)
