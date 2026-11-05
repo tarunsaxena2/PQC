@@ -40,7 +40,7 @@ Result on this machine: **23 of 23 correct with the public key given**.
 
 The exact moduli found with the key were 4 and 5 bits (the toy keys), 32, 256 and 511 bits (the 512-bit case produced a 511-bit modulus), and the XOR-LSB RSA image gave 256 bits.
 
-Without the key, the 6 RSA images were still identified as RSA and the true block width was among the candidate sizes in all 6. With the two toy keys, the real Shor stage (Aer simulator, toy size) recovered the message in 2 of 2 cases. No evidence record was written by these runs. The slow analyzer test ran the real circuit for N = 15 in 5 seconds on this machine.
+Without the key, the 6 RSA images were still identified as RSA and the true block width was among the candidate sizes in all 6. With the two toy keys, the real Shor stage (Aer simulator, toy size) recovered the message in 2 of 2 cases. No evidence record was written by these runs. The slow analyzer test ran the real circuit for N = 15 in 5 seconds on this machine. One command-line run for N = 21 (`--shor`, the 5-bit key) took 29.8 seconds from start to finish, including Python start-up (one run, not an average).
 
 The whole project suite (2261 passed, 9 skipped, 29 deselected; run on this machine) includes these tests. Two tests of the suite fail on this machine and are not from the analyzer: `test_patch_web.py::test_verify_all_updates_the_badges` (depends on the Node setup) and `test_quantum_env.py::test_installed_versions_match_the_pins_in_requirements` (the qiskit versions above).
 
