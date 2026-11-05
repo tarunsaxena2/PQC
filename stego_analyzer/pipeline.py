@@ -5,7 +5,7 @@
     python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--json r.json] [--csv r.csv] [--pdf r.pdf]
 
 source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the project's Shor stage (quantum_stage.py: the real
-gate-level circuit on the Aer simulator, about a minute for N = 21) only when the key is given, N is toy size and the payload is RSA
+gate-level circuit on the Aer simulator, about half a minute for N = 21) only when the key is given, N is toy size and the payload is RSA
 blocks; evidence records are written only with --save-evidence. Stages: extract -> detect_method -> cipher_identify ->
 (toy_attack, the link to quantum_stage) -> report.
 """

@@ -90,7 +90,7 @@ def write_md(result: dict, path: Path) -> None:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--testset", default="outputs/analyzer_testset")
-    ap.add_argument("--shor", action="store_true", help="also attack the toy-key images with the real Shor circuit (slow: about a minute per toy key)")
+    ap.add_argument("--shor", action="store_true", help="also attack the toy-key images with the real Shor circuit (slow: tens of seconds per toy key)")
     ap.add_argument("--bases", type=int, default=3)
     ap.add_argument("--out", default="outputs/analyzer_testset_results")
     args = ap.parse_args()

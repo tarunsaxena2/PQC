@@ -24,7 +24,7 @@ modulus size is exact and N can be sent to the Shor circuit. Without it the modu
 | read | `extract.py` | opens the image like the pinned code does (RGB, flattened); empty, damaged, non-image and tiny files give a reason |
 | detect | `detect_method.py` | reads the 32-bit header and payload with the LSB rule and the XOR-LSB rule; a mechanism is accepted only if the header fits the image and the payload is hexadecimal or printable text |
 | identify | `cipher_identify.py` | RSA blocks, ML-KEM hybrid blob, plain text, or unrecognised |
-| quantum | `toy_attack.py` -> `quantum_stage.py` | `toy_attack.py` only links the pipeline to the project's one Shor stage (`quantum_stage.attack_toy_rsa`, the real gate-level circuit on the Aer simulator, toy N only). The stage attacks the first block; the adapter decrypts every block with the measured exponent. No classical factoring; no evidence records unless `--save-evidence` is given. Slow: about a minute for N = 21 |
+| quantum | `toy_attack.py` -> `quantum_stage.py` | `toy_attack.py` only links the pipeline to the project's one Shor stage (`quantum_stage.attack_toy_rsa`, the real gate-level circuit on the Aer simulator, toy N only). The stage attacks the first block; the adapter decrypts every block with the measured exponent. No classical factoring; no evidence records unless `--save-evidence` is given. Slow: about half a minute for N = 21 (one run on the Windows development machine, including start-up; a slower machine takes longer) |
 | estimate | `estimate.py` | for a modulus above the toy limit: labelled logical-qubit estimates and published figures, never a run and never a time to break a key |
 | report | `report.py` | techniques, risk %, recommendation, limits; CSV and PDF |
 
@@ -54,7 +54,7 @@ information only and never decides the result.
   tested in `tests/test_stego_analyzer.py` so a change in behaviour is visible.
 - The risk % is a heuristic from stated weights and assumptions, not a probability. The engine has no factor for how the frames are chosen or for
   key entropy.
-- Quantum results are Aer simulator, toy size, and slow (the gate-level circuit takes about a minute for N = 21). The test images are synthetic covers made by our own tools.
+- Quantum results are Aer simulator, toy size, and slow (the gate-level circuit took about half a minute for N = 21 in one run on the Windows machine). The test images are synthetic covers made by our own tools.
 - kyber-py and dilithium-py are educational libraries, not hardened.
 
 ## Tests
