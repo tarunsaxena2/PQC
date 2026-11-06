@@ -80,6 +80,8 @@ def estimate_for(ident: dict) -> dict | None:
         bits = max(ident["modulus_bits_candidates"])
         out = dict(est.estimate_shor(bits))
     out["modulus_bits"] = bits
+    if not ident.get("modulus"):
+        out["candidate_basis"] = "the largest candidate modulus size (the most qubits)"
     out.setdefault("logical_qubits", out.get("logical_qubits_beauregard"))
     return out
 
@@ -169,7 +171,7 @@ def summary_rows(report: dict) -> list:
         rows.append(("hidden data (as found)", x["preview"] + (" ..." if x["preview_truncated"] else "")))
     if report.get("cipher"):
         c = report["cipher"]
-        rows += [("cipher", c["label"]), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
+        rows += [("cipher", c["label"]), ("confidence", c.get("confidence")), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
                                          (", ".join(map(str, c["modulus_bits_candidates"][:8])) or None)),
                  ("modulus source", c["modulus_source"]), ("padding", c["padding_hint"])]
     q = report.get("quantum")

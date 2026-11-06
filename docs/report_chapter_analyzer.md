@@ -21,7 +21,8 @@ Detection is by structure, not by statistics. The image is read like the pinned 
 The cipher is identified from the payload:
 
 - With the public key: the payload must be a whole number of fixed-width blocks, each below n. The modulus size is then exact. A key that fits only by chance is separated from a hybrid blob by the whole-block check, and the evidence line shows how likely a chance fit is.
-- Without the key: the block width is not stored in the image. A width counts only if more blocks repeat than chance would give (textbook RSA is deterministic). The result is a list of candidate modulus sizes; the risk is scored over the list and the worst case is the headline.
+- Without the key and with a repeated block: the block width is not stored in the image. A width counts only if more blocks repeat than chance would give (textbook RSA is deterministic). The result is a list of candidate modulus sizes; the risk is scored over the list and the worst case is the headline.
+- Without the key and without a repeated block (a short message, or one with all-different characters): the image project's app does not show the public key of an RSA + LSB image, so this case matters. A hex payload of at least 16 digits and under 1116 bytes is called *probable* RSA by elimination (this project writes only plain text, RSA hex blocks and the hybrid blob). The report says `confidence: by elimination`, lists every width that divides the payload as candidate sizes, and scores the padding as unknown, so the risk is a little lower than for confirmed textbook RSA.
 - A hybrid blob: at least 1116 bytes, near-uniform bytes, no significant repeated block. It is recognised by size and entropy; its KEM ciphertext cannot be checked without the receiver's key.
 
 ## 3. The labelled test set and the result
@@ -54,7 +55,7 @@ Two weaknesses were found while testing and fixed: a small-modulus estimate that
 
 - Only the two formats of this project are understood. Images from other tools, other layouts, the R-channel method, JPEG-compressed images and damaged images are reported as not recognised, never guessed. "Nothing recognised" does not prove an image is clean.
 - The XOR-LSB test images use the XOR mechanism of the video project's embedder with the image project's wire format (32-bit length and text). The video project's own per-frame format is not analysed.
-- Without the public key, an RSA message whose characters are all different has no repeated block, so nothing can be said about its modulus; it is reported as unrecognised. A long such message (more than 1116 bytes of ciphertext) is taken for a hybrid blob. With the key it is found exactly.
+- Without the public key, an RSA message whose characters are all different (or that is very short) has no repeated block to confirm RSA. Under 1116 bytes it is reported as probable RSA by elimination, not as confirmed; a hex payload that does not come from this project would be taken for probable RSA too. A long such message (1116 bytes or more) is taken for a hybrid blob. With the key it is found exactly.
 - A wrong key whose modulus is just below a power of 256 can fit a ciphertext by chance; the evidence line shows how likely that is.
 - The test images are synthetic covers made by our own tools, not photographs. The analyzer was not run on images from other steganography tools.
 - Real Shor runs only for N up to 35 on the simulator. Larger sizes get a labelled estimate. No result here says that RSA-1024 or RSA-2048 can be broken today.

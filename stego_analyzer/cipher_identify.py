@@ -16,6 +16,12 @@ How the modulus size is found
                           4 x W bits each); the risk is scored over that list. A message whose characters are all different
                           has no repeated block, so nothing can be said: the result is then "unrecognised", not a guess.
 
+    by elimination       With no key and no repeated block, a hex payload SHORTER than a hybrid blob (under 1116 bytes) is called
+                          "probable RSA": the formats this project writes are plain text, RSA hex blocks and the hybrid blob, and the
+                          first and the last are ruled out. This is a weaker claim than the two above; the label says "probable",
+                          the modulus size is a list of every width that divides the payload, and giving the public key confirms it.
+                          A hex payload that does not come from this project would be taken for RSA too: that is the cost of the rule.
+
 How an ML-KEM blob is told from RSA text: it is at least 1116 bytes, its bytes are near-uniform (entropy >= 7.5 bits per
 byte) and no block repeats significantly at any width of 8 hex digits or more. With the public key, a key that fits is
 conclusive when random bytes would fit it with a probability below 10 % (the length must be a whole number of blocks AND
@@ -37,6 +43,7 @@ MLKEM_MIN_BYTES = KEM_CT_BYTES + NONCE_BYTES + TAG_BYTES          # 1116
 ENTROPY_MLKEM = 7.5
 MAX_WIDTH = 1024
 SIGNIFICANCE = 1e-3
+ELIMINATION_MIN_HEX = 16                                            # 8 bytes: shorter hex is not called RSA at all
 KEY_FIT_CHANCE_LOG10 = -1.0
 MIN_BLOCKS = 3
 WIDE = 8                                                            # widths from 8 hex digits (32-bit modulus) up
@@ -93,7 +100,7 @@ def _padding_hint(dups: int, blocks: int) -> tuple[str, str]:
 def _result(kind: str, label: str, **extra) -> dict:
     out = {"kind": kind, "label": label, "evidence": [], "modulus_bits": None, "modulus_bits_candidates": [],
            "modulus_source": None, "block_hex_width": None, "blocks": None, "duplicate_blocks": None,
-           "padding_hint": None, "f4_level": None, "key_matches": None, "modulus": None, "payload_bytes": None,
+           "padding_hint": None, "f4_level": None, "key_matches": None, "modulus": None, "payload_bytes": None, "confidence": None,
            "message_bytes": None, "is_post_quantum": False}
     out.update(extra)
     return out
@@ -148,6 +155,7 @@ def identify(payload, public_key=None, damaged: bool = False) -> dict:
                                    modulus_bits_candidates=[n.bit_length()], modulus_source="public key",
                                    block_hex_width=width, blocks=len(blocks), duplicate_blocks=dups,
                                    padding_hint=hint, f4_level=f4, key_matches=True, payload_bytes=nbytes,
+                                   confidence="public key match",
                                    evidence=notes + [f"every one of {len(blocks)} blocks of {width} hex digits is below n "
                                          f"(random data would pass both checks with probability about 10^{fit_log10:.1f})"])
                 key_note = "the public key fits by chance, but the payload looks like a hybrid blob"
@@ -161,6 +169,7 @@ def identify(payload, public_key=None, damaged: bool = False) -> dict:
     if mlkem_like:
         return _result("mlkem_hybrid", "ML-KEM-768 + AES-256-GCM hybrid blob (recognised by size and entropy)",
                        payload_bytes=nbytes, message_bytes=nbytes - MLKEM_MIN_BYTES, is_post_quantum=True,
+                       confidence="size and entropy",
                        key_matches=False if public_key is not None else None,
                        evidence=notes + [f"{nbytes} bytes = 1088 KEM ciphertext + 12 nonce + {nbytes - MLKEM_MIN_BYTES} "
                                          f"message + 16 tag; no block repeats; the KEM ciphertext cannot be checked without the key"])
@@ -175,8 +184,24 @@ def identify(payload, public_key=None, damaged: bool = False) -> dict:
                        modulus_bits_candidates=[4 * w for w in rsa_widths], modulus_source="estimate from block width",
                        block_hex_width=best, blocks=len(blocks), duplicate_blocks=dup_at[best], padding_hint=hint,
                        f4_level=f4, key_matches=False if public_key is not None else None, payload_bytes=nbytes,
+                       confidence="repeated blocks",
                        evidence=notes + [f"more repeated blocks than chance at widths {rsa_widths} hex digits; candidate moduli of at most "
                                          f"{[4 * w for w in rsa_widths]} bits; give the public key for the exact size"])
+
+    # 4. by elimination: hex, too short for a hybrid blob, no repeated block to confirm RSA
+    if nbytes < MLKEM_MIN_BYTES and len(text) >= ELIMINATION_MIN_HEX:
+        wide = [w for w in range(WIDE, min(len(text), MAX_WIDTH) + 1, 2) if len(text) % w == 0]
+        if wide:
+            return _result("rsa_blocks", "RSA ciphertext blocks (probable, by elimination; modulus size not determined)",
+                           modulus_bits_candidates=[4 * w for w in wide],
+                           modulus_source="estimate: every block width that divides the payload (by elimination)",
+                           duplicate_blocks=0, padding_hint="no repeated block, so padding cannot be judged",
+                           f4_level="padding_without_aead", key_matches=False if public_key is not None else None,
+                           payload_bytes=nbytes, confidence="by elimination",
+                           evidence=notes + [f"no block repeats, but the payload is hexadecimal and {nbytes} bytes, shorter than a hybrid "
+                                             f"blob ({MLKEM_MIN_BYTES} bytes); this project writes only plain text, RSA blocks and "
+                                             f"hybrid blobs, so RSA is probable; candidate widths {wide} hex digits; give the public "
+                                             f"key to confirm it"])
 
     return _result("unrecognised", "hexadecimal data of unknown structure", payload_bytes=nbytes,
                    key_matches=False if public_key is not None else None,

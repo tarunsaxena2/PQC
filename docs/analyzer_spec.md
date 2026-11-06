@@ -43,6 +43,10 @@ The download holds at most 20000 characters; the report says when it was cut.
 
 - **With the public key:** the length must be a whole number of fixed-width blocks and every block must be below n. The modulus size is exact. A key
   that fits only by chance (a modulus near a power of 256) is told from a blob by the whole-block check; the evidence line shows the probability.
+- **Without the key, no repeat (probable):** the image project's app does not show the public key of an RSA + LSB image, and a short or all-different message has
+  no repeated block. A hex payload of at least 16 digits and under 1116 bytes is then called *probable* RSA by elimination: this project writes only plain text,
+  RSA hex blocks and the hybrid blob. The report says `confidence: by elimination`, lists every width that divides the payload as candidate sizes, and scores
+  the padding as unknown (the less severe level, so the risk is a little lower than for confirmed textbook RSA). The public key confirms it.
 - **Without the key:** the block width is not in the image. A width counts only if more blocks repeat than chance gives (textbook RSA is
   deterministic). The result is a list of candidate sizes; the risk is scored over the list and the worst case is the headline.
 - **ML-KEM blob:** at least 1116 bytes, bytes near-uniform, no significant repeated block. Recognised by size and entropy; the KEM ciphertext
@@ -56,8 +60,9 @@ The download holds at most 20000 characters; the report says when it was cut.
 - Only our two formats. Another tool's images, other layouts, other mechanisms (for example the R-channel method), JPEG-compressed images and
   damaged images are reported as not recognised, never guessed.
 - "Nothing recognised" does not prove an image is clean.
-- Without the key, an RSA message whose characters are all different has no repeated block, so nothing can be said about its modulus (reported as
-  unrecognised). A long such message (more than 1116 bytes of ciphertext) is taken for an ML-KEM blob; with the key it is found exactly. This is
+- Without the key, an RSA message whose characters are all different (or that is very short) has no repeated block to confirm RSA. Under 1116 bytes it is
+  reported as **probable** RSA by elimination, with a list of candidate sizes and padding unknown. A long such message (1116 bytes or more) is taken for an
+  ML-KEM blob. With the key it is found exactly. A hex payload that does not come from this project would also be taken for probable RSA. This is
   tested in `tests/test_stego_analyzer.py` so a change in behaviour is visible.
 - The risk % is a heuristic from stated weights and assumptions, not a probability. The engine has no factor for how the frames are chosen or for
   key entropy.

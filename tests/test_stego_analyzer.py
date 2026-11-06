@@ -179,11 +179,65 @@ def test_rsa_without_the_key_lists_candidates_that_contain_the_truth():
 
 
 @needs_projects
-def test_a_message_with_no_repeated_character_is_not_guessed():
-    text, pub = rsa_hex("abcdefgh", 128)
+@pytest.mark.parametrize("message", ["x", "Hi", "abc", "abcdefgh"])
+def test_short_or_all_different_messages_are_probable_rsa_by_elimination(message):
+    """The app never shows the public key of an RSA + LSB image, and a short message has no repeated block to confirm RSA."""
+    text, pub = rsa_hex(message, 128)
     r = ci.identify(text)
-    assert r["kind"] == "unrecognised"                                   # no repeat: nothing to see without the key
-    assert ci.identify(text, tuple(pub))["kind"] == "rsa_blocks"        # with the key it is exact
+    n = pub[1].bit_length()
+    assert r["kind"] == "rsa_blocks" and r["confidence"] == "by elimination" and "probable" in r["label"]
+    assert any(n <= c < n + 8 for c in r["modulus_bits_candidates"]) and r["modulus_bits"] is None
+    assert r["f4_level"] == "padding_without_aead" and r["key_matches"] is None and r["is_post_quantum"] is False
+    exact = ci.identify(text, tuple(pub))                               # with the key it is exact and confirmed
+    assert exact["kind"] == "rsa_blocks" and exact["confidence"] == "public key match" and exact["modulus_bits"] == n
+
+
+@needs_projects
+def test_repeated_blocks_outrank_elimination_and_every_branch_names_its_confidence():
+    text, pub = rsa_hex("HELLO QUANTUM", 128)
+    assert ci.identify(text)["confidence"] == "repeated blocks"
+    assert ci.identify(text, tuple(pub))["confidence"] == "public key match"
+    assert ci.identify("HELLO")["confidence"] is None and ci.identify("HELLO")["kind"] == "plaintext"
+    pytest.importorskip("kyber_py")
+    from pqc_stego import hybrid
+    ek, _ = hybrid.keygen()
+    assert ci.identify(hybrid.to_hex(hybrid.encrypt(ek, b"x")))["confidence"] == "size and entropy"
+
+
+def test_elimination_has_boundaries():
+    assert ci.identify("deadbeef")["kind"] == "unrecognised"                          # 4 bytes: too short to call anything
+    assert ci.identify("0123456789abcd")["kind"] == "unrecognised"                    # 14 hex digits, no repeated byte: below the limit
+    assert ci.identify("00" * 7)["confidence"] == "repeated blocks"                   # repeated bytes are a different, stronger signal
+    just = ci.identify(os.urandom(8).hex())                                           # 16 hex digits: the smallest payload called RSA
+    assert just["kind"] == "rsa_blocks" and just["confidence"] == "by elimination"
+    blob_sized = ci.identify(os.urandom(ci.MLKEM_MIN_BYTES + 5).hex())
+    assert blob_sized["kind"] == "mlkem_hybrid"                                       # elimination never applies to blob-sized data
+    # blob-sized, but its bytes are not near-uniform (entropy below 7.5) and nothing repeats significantly: not guessed
+    rnd = random.Random(1)
+    odd = bytes(rnd.choice(range(180)) for _ in range(1200))
+    assert len(set(odd)) > 150                                                          # not one repeated byte
+    assert ci.entropy_bits_per_byte(odd) < ci.ENTROPY_MLKEM
+    assert ci.identify(odd.hex())["kind"] == "unrecognised"
+    almost = ci.identify(os.urandom(ci.MLKEM_MIN_BYTES - 1).hex())
+    assert almost["kind"] == "rsa_blocks" and almost["confidence"] == "by elimination"
+
+
+@needs_projects
+def test_an_image_made_by_the_apps_rsa_plus_lsb_path_is_recognised_without_the_key(tmp_path):
+    """The same function the image project's app calls (rsa_lsb_embed); no public key is given to the analyzer."""
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_lsb_stego import rsa_lsb_embed
+    from rsa_utils import generate_keypair
+    cover = tmp_path / "c.png"
+    Image.fromarray(np.random.default_rng(1).integers(0, 256, (200, 200, 3), dtype=np.uint8)).save(cover)
+    for message in ("Hello", "Hi", "abc", "x"):
+        pub, _ = generate_keypair(bits=128)
+        stego = tmp_path / "s.png"
+        rsa_lsb_embed(str(cover), message, str(stego), pub)
+        r = pipeline.analyze(stego)
+        assert r["method"]["name"] == "lsb" and r["cipher"]["kind"] == "rsa_blocks", message
+        assert "RSA" in r["headline"] and r["risk"] is not None and r["recommendation"]["action"] == "migrate"
+        assert "estimate" in r["risk"]["basis"] and r["extracted"]["bytes"] == len(message) * (((pub[1].bit_length() + 7) // 8) * 2)
 
 
 @needs_projects
@@ -225,7 +279,7 @@ def test_plaintext_odd_hex_empty_damaged_and_binary():
     assert ci.identify("")["kind"] == "unrecognised"
     assert ci.identify("ab" * 40, damaged=True)["label"] == "damaged payload"
     assert ci.identify("abc\x01\x02")["kind"] == "unrecognised"
-    assert ci.identify(os.urandom(64).hex())["kind"] == "unrecognised"       # random hex that is too short for a blob
+    assert ci.identify("a1b2c3")["kind"] == "unrecognised"                   # hex too short to call anything
 
 
 @needs_projects
