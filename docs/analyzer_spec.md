@@ -37,7 +37,20 @@ information only and never decides the result.
 The hidden data is shown **as found**, in the report, the CSV, the PDF and the page (with a download of the full text). A plain-text message is shown
 as the message. For RSA blocks and for a hybrid blob it is the encrypted text, not the message: the first RSA blocks are listed one per line. The
 message is recovered only when the Shor stage breaks a toy key; for a real-size key it cannot be read without the private key, and the page says so.
-The download holds at most 20000 characters; the report says when it was cut.
+The page shows the first 6000 characters in a scrollable box; the download holds at most 20000 characters, and the report says when it was cut.
+
+## Owner mode: your own key (optional)
+
+If you made the image yourself and hold the RSA private key `d,n`, the exact message can be read back: `--private-key D,N` on the command line, or the
+password box on the page. It is **not an attack**: it only decrypts with the key you give, only for the image project's RSA + LSB layout (one block per
+character), and the key is used for this one analysis and never written into a report, the CSV, the PDF or the page state. A hybrid blob needs the
+receiver's decapsulation key and is not read. A key on the command line stays in your shell history; the page's box is safer.
+
+**Where the key comes from.** The image project's app keeps its RSA key pair only inside the running session; it is not shown and not saved. So for an
+image made in the app, the exact message can be read only by the app's own Extract tab in the same session. For images you make with a script that keeps
+the key, and for the test set made with `python extras/make_analyzer_testset.py --demo-keys` (throwaway keys in `demo_private_keys.json`), owner mode works.
+
+Without the private key the analyzer shows the hidden data as found, which for RSA is the encrypted text.
 
 ## How the cipher is identified
 

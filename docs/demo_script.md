@@ -14,6 +14,8 @@ Read every number off the screen; none is quoted here. Have the venv active and 
 6b. **An image made by the image project's own app.** In the app choose RSA (secure) + LSB and hide a SHORT message (for example `Hi`). The app does not show the public key, so upload
    the image here with the key box empty: it is reported as probable RSA by elimination, with candidate sizes and a risk range. Hide `Hello` instead and the repeated
    letter confirms RSA from the blocks alone.
+6c. **Owner mode.** `python extras/make_analyzer_testset.py --demo-keys`, then upload `lsb_rsa_256bit.png`, type its `d,n` from `demo_private_keys.json` into the private-key box: the page
+   returns the exact message. Say that this is not an attack, that the app's own keys are not shown anywhere, and that without the key only the encrypted text is available.
 7. **Post-quantum payload.** `lsb_mlkem.png`: recognised as an ML-KEM hybrid blob, recommendation "keep", low risk, and the remaining weakness
    (keyless embedding; educational library).
 8. **Other tools and damage.** `other_rchannel.png`, `other_jpeg_of_stego.jpg`, `clean_noise.png`, `broken_truncated.png`: all "not recognised". Say that

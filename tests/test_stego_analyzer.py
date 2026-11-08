@@ -16,7 +16,7 @@ import pytest
 from PIL import Image
 
 from stego_analyzer import cipher_identify as ci
-from stego_analyzer import detect_method, extract, pipeline, report as rpt, toy_attack
+from stego_analyzer import detect_method, extract, owner_mode, pipeline, report as rpt, toy_attack
 from src import risk_score as rs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +49,15 @@ def rsa_hex(msg: str, bits=128):
     pub, _ = generate_keypair(bits)
     width = ((pub[1].bit_length() + 7) // 8) * 2
     return "".join(format(c, f"0{width}x") for c in encrypt_text(msg, pub)), pub
+
+
+def rsa_full(msg: str, bits=128):
+    """(hex payload, public key (e, n), private key (d, n)) made with the pinned image project's own functions."""
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, priv = generate_keypair(bits)
+    width = ((pub[1].bit_length() + 7) // 8) * 2
+    return "".join(format(c, f"0{width}x") for c in encrypt_text(msg, pub)), pub, priv
 
 
 # ------------------------------------------------------------------------------------------------ extract
@@ -590,9 +599,119 @@ def test_the_test_set_has_no_private_key_and_covers_every_group(testset):
 
 
 @needs_projects
+def test_the_generator_writes_no_private_key_unless_asked_and_owner_mode_reads_the_test_images(testset, tmp_path):
+    assert not (testset / "demo_private_keys.json").exists()
+    sys.path.insert(0, str(ROOT / "extras"))
+    from make_analyzer_testset import generate
+    folder = tmp_path / "with_keys"
+    manifest = generate(folder, IMAGE_PROJECT, VIDEO_PROJECT, demo_keys=True)
+    keys = json.loads((folder / "demo_private_keys.json").read_text(encoding="utf-8"))
+    assert "THROWAWAY" in keys.pop("_warning") and set(keys) == {"lsb_rsa_32bit", "lsb_rsa_256bit", "lsb_rsa_512bit", "xor_rsa_256bit"}
+    for case in manifest:
+        if case["name"] in keys:
+            priv = (int(keys[case["name"]]["d"]), int(keys[case["name"]]["n"]))
+            r = pipeline.analyze(folder / case["file"], private_key=priv)
+            assert r["owner"]["status"] == "decrypted" and r["owner"]["message"] == case["message"], case["name"]
+            assert r["method"]["name"] == case["expected"]["method"]
+
+
+@needs_projects
 def test_the_pinned_projects_are_not_modified_by_the_generator(testset):
     for project in (IMAGE_PROJECT, VIDEO_PROJECT):
         assert not list(project.glob("*.png")), "the generator must write outside the pinned projects"
+
+
+# ------------------------------------------------------------------------------------------------ owner mode (your own key)
+def test_private_key_parsing():
+    assert owner_mode.parse_private_key("7,15") == (7, 15) and owner_mode.parse_private_key("7 15") == (7, 15)
+    assert owner_mode.parse_private_key('{"d": 7, "n": 15}') == (7, 15) and owner_mode.parse_private_key("") is None
+    for bad in ("12345", "1,2,3", "a,b", "0,15", "3,2"):
+        with pytest.raises(ValueError):
+            owner_mode.parse_private_key(bad)
+
+
+@needs_projects
+@pytest.mark.parametrize("message", ["Hi", "Hello, World! 123", "line one\nline two", "\u0928\u092e\u0938\u094d\u0924\u0947 caf\u00e9", "x" * 300])
+def test_owner_mode_returns_the_exact_message(message):
+    text, pub, priv = rsa_full(message)
+    out = owner_mode.decrypt_rsa_blocks(text, priv)
+    assert out["status"] == "decrypted" and out["message"] == message and "not an attack" in out["label"]
+
+
+@needs_projects
+def test_owner_mode_refuses_a_key_that_does_not_fit():
+    text, pub, (d, n) = rsa_full("Meet me at noon")
+    assert owner_mode.decrypt_rsa_blocks(text, (d + 2, n))["status"] == "key_does_not_fit"          # right n, wrong exponent
+    _, _, other = rsa_full("x", 64)
+    assert owner_mode.decrypt_rsa_blocks(text, other)["status"] == "key_does_not_fit"               # another key
+    assert owner_mode.decrypt_rsa_blocks(text[:-2], (d, n))["status"] == "key_does_not_fit"         # a cut payload
+    assert owner_mode.decrypt_rsa_blocks("", (d, n))["status"] == "key_does_not_fit"
+    assert all(owner_mode.decrypt_rsa_blocks(text, (d + k, n))["message"] is None for k in (1, 3, 5))
+
+
+@needs_projects
+def test_owner_mode_does_not_present_unreadable_characters_as_a_message():
+    """Valid code points that are control characters: the right key, but not a text message (for example the wrong payload kind)."""
+    _, pub, (d, n) = rsa_full("x")
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(pow(c, pub[0], n), f"0{width}x") for c in (1, 2, 3, 7))
+    out = owner_mode.decrypt_rsa_blocks(text, (d, n))
+    assert out["status"] == "key_does_not_fit" and out["message"] is None and "readable" in out["note"]
+    ok = "".join(format(pow(c, pub[0], n), f"0{width}x") for c in (72, 10, 105))                   # "H", newline, "i" are fine
+    assert owner_mode.decrypt_rsa_blocks(ok, (d, n))["message"] == "H\ni"
+
+
+@needs_projects
+@pytest.mark.parametrize("mechanism", ["lsb", "xor_lsb"])
+def test_the_pipeline_reads_the_owners_message_and_never_writes_the_private_key(mechanism):
+    message = "Meet me at the old bridge at noon, bring the documents."
+    text, pub, (d, n) = rsa_full(message)
+    png = png_bytes(hide(text, mechanism, size=300), 300)
+    r = pipeline.analyze(png, private_key=(d, n))
+    assert r["owner"]["status"] == "decrypted" and r["owner"]["message"] == message
+    assert r["cipher"]["modulus_bits"] == n.bit_length() and r["cipher"]["modulus_source"] == "private key you gave"
+    assert r["risk"]["basis"] == "exact modulus from the private key you gave"
+    assert r["extracted"]["text"] == text and message not in r["extracted"]["text"]                 # the extracted data stays the ciphertext
+    assert ("message (owner mode)", message) in rpt.summary_rows(r)
+    dump = json.dumps(r, default=str)
+    assert str(d) not in dump and hex(d)[2:] not in dump                                            # the private exponent is nowhere in the report
+    assert str(d).encode() not in rpt.to_csv_bytes(r)
+    assert pipeline.analyze(png, tuple(pub), private_key=(d, n))["owner"]["message"] == message     # both keys: they agree on n
+
+
+@needs_projects
+def test_owner_mode_edge_cases(tmp_path):
+    text, pub, (d, n) = rsa_full("Hello")
+    png = png_bytes(hide(text))
+    bad = pipeline.analyze(png, private_key=(d + 2, n))
+    assert bad["owner"]["status"] == "key_does_not_fit" and bad["owner"]["message"] is None and bad["status"] == "recognised"
+    with pytest.raises(ValueError, match="different n"):
+        pipeline.analyze(png, (65537, n + 2), private_key=(d, n))
+    plain = pipeline.analyze(png_bytes(hide("HELLO QUANTUM")), private_key=(d, n))
+    assert plain["owner"]["status"] == "not_applicable" and "not encrypted" in plain["owner"]["note"]
+    assert pipeline.analyze(png, private_key=None)["owner"] is None
+    junk = pipeline.analyze(b"not an image", private_key=(d, n))
+    assert junk["status"] == "unrecognised" and junk.get("owner") is None
+
+
+def test_owner_mode_is_not_offered_for_a_hybrid_blob():
+    pytest.importorskip("kyber_py")
+    from pqc_stego import hybrid
+    ek, _ = hybrid.keygen()
+    r = pipeline.analyze(png_bytes(hide(hybrid.to_hex(hybrid.encrypt(ek, b"x")), size=300), 300), private_key=(7, (1 << 255) + 99))
+    assert r["owner"]["status"] == "not_applicable" and "decapsulation key" in r["owner"]["note"]
+
+
+@needs_projects
+def test_cli_private_key_option(tmp_path, capsys):
+    text, pub, (d, n) = rsa_full("Hello there")
+    img = tmp_path / "s.png"
+    img.write_bytes(png_bytes(hide(text)))
+    assert pipeline.main(["--input", str(img), "--private-key", f"{d},{n}"]) == 0
+    out = capsys.readouterr().out
+    assert "message (owner mode)" in out and "Hello there" in out and str(d) not in out
+    assert pipeline.main(["--input", str(img), "--private-key", "oops"]) == 2
+    assert pipeline.main(["--input", str(img), "--public-key", f"65537,{n + 2}", "--private-key", f"{d},{n}"]) == 2
 
 
 # ------------------------------------------------------------------------------------------------ page
@@ -606,7 +725,7 @@ def _page():
 def test_page_asks_for_an_image_first():
     at = _page().run()
     assert not at.exception, at.exception
-    assert len(at.text_input) == 1 and len(at.checkbox) == 1 and any("Choose an image" in i.value for i in at.info)
+    assert len(at.text_input) == 2 and len(at.checkbox) == 1 and any("Choose an image" in i.value for i in at.info)
 
 
 @needs_projects
@@ -626,3 +745,30 @@ def test_page_shows_the_result_for_an_uploaded_image(monkeypatch):
     assert text[:64] in shown and "ENCRYPTED text" in " ".join(c.value for c in at.caption)
     at.text_input(key="sa_key").set_value("garbage").run()
     assert not at.exception and any("public key could not be read" in e.value for e in at.error)
+
+
+@needs_projects
+def test_page_shows_all_the_hidden_data_and_the_owners_message(monkeypatch):
+    import streamlit as st
+    message = "Meet me at the old bridge at noon, bring the documents and tell nobody about this plan."
+    text, pub, (d, n) = rsa_full(message)
+    upload = io.BytesIO(png_bytes(hide(text, size=300), 300))
+    upload.name = "app_like.png"
+    monkeypatch.setattr(st, "file_uploader", lambda *a, **k: upload)
+    at = _page()
+    at.run()
+    assert not at.exception, at.exception
+    assert at.text_area(key="sa_hidden_text").value == text and len(text) > 5000                    # every character, not a preview
+    assert not any("Owner mode" in s.value for s in at.success) and not at.error
+    assert any("ENCRYPTED text" in c.value for c in at.caption)
+    at.text_input(key="sa_priv").set_value(f"{d},{n}").run()
+    assert not at.exception and any("Owner mode: your message" in s.value for s in at.success)
+    assert any(c.value == message for c in at.code)
+    assert not any("ENCRYPTED text" in c.value for c in at.caption)                                 # the message is readable now
+    at.text_input(key="sa_priv").set_value(f"{d + 2},{n}").run()
+    assert any("could not read the message" in e.value for e in at.error)
+    at.text_input(key="sa_priv").set_value("garbage").run()
+    assert any("private key could not be read" in e.value for e in at.error)
+    at.text_input(key="sa_priv").set_value(f"{d},{n}").run()
+    at.text_input(key="sa_key").set_value(f"65537,{n + 2}").run()
+    assert any("different n" in e.value for e in at.error)

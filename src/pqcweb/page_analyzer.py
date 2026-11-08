@@ -13,7 +13,9 @@ import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
 from pqcweb import common  # noqa: E402
-from stego_analyzer import pipeline, report as rpt  # noqa: E402
+from stego_analyzer import owner_mode, pipeline, report as rpt  # noqa: E402
+
+INLINE_MAX = 6000
 
 common.header("Stego Analyzer", "Upload a stego image made by the image or the video project. The analyzer finds the hiding method, "
               "identifies the cipher, scores the risk with the same engine as the Risk Score page and recommends a migration.")
@@ -22,6 +24,8 @@ st.caption("It understands only the formats of this project and says 'not recogn
 
 upload = st.file_uploader("Stego image (PNG, BMP or TIFF keep the hidden data; JPEG usually destroys it)", key="sa_file")
 key_text = st.text_input("RSA public key as e,n (optional: gives the exact modulus size and lets Shor take N from it)", key="sa_key")
+private_text = st.text_input("Owner mode (optional): YOUR OWN private key as d,n, to read your own RSA message back. It is used for this one analysis only "
+                             "and is never stored or written into a report", type="password", key="sa_priv")
 shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35). Slow: about half a minute for N = 21", key="sa_shor")
 
 if upload is None:
@@ -33,8 +37,18 @@ except ValueError as err:
     st.error(f"The public key could not be read: {err}")
     st.stop()
 
+try:
+    private_key = owner_mode.parse_private_key(private_text)
+except ValueError as err:
+    st.error(f"The private key could not be read: {err}")
+    st.stop()
+
 with st.spinner("Analysing... (the Shor circuit can take a while)" if shor else "Analysing..."):
-    report = pipeline.analyze(upload, public_key, shor=shor)
+    try:
+        report = pipeline.analyze(upload, public_key, shor=shor, private_key=private_key)
+    except ValueError as err:
+        st.error(str(err))
+        st.stop()
 
 {"recognised": st.success, "unrecognised": st.warning}[report["status"]](report["headline"])
 if report["input"].get("note"):
@@ -58,17 +72,29 @@ if q.get("status") == "run":
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])
+owner = report.get("owner")
+if owner:
+    if owner["status"] == "decrypted":
+        st.success("Owner mode: your message, read with the private key you gave")
+        st.code(owner["message"], language=None)
+    else:
+        st.error(f"Owner mode could not read the message: {owner['note']}")
+
 if report.get("extracted"):
     x = report["extracted"]
+    shown = x["text"][:INLINE_MAX]
     with st.expander(f"The hidden data as found ({x['bytes']} bytes, {x['kind']} text" + (", damaged" if x["damaged"] else "") + ")", expanded=True):
-        st.code(x["preview"] + (" ..." if x["preview_truncated"] else ""), language=None)
+        st.text_area("Everything that was hidden in the image, exactly as extracted", value=shown, height=220, key="sa_hidden_text")
+        if len(x["text"]) > INLINE_MAX or x["text_truncated"]:
+            st.caption(f"Showing the first {len(shown)} of {x['bytes']} characters; the download holds "
+                       + ("the first %d characters." % len(x["text"]) if x["text_truncated"] else "all of it."))
         if x.get("blocks_preview"):
             bp = x["blocks_preview"]
             st.caption(f"RSA ciphertext: {bp['count']} blocks of {bp['hex_width']} hex digits; the first {len(bp['first'])} are:")
             st.code("\n".join(bp["first"]), language=None)
-        if report["cipher"]["kind"] in ("rsa_blocks", "mlkem_hybrid"):
-            st.caption("This is the ENCRYPTED text. The message is readable only with the private key; "
-                       "the analyzer recovers it only for toy keys, with the Shor stage.")
+        if report["cipher"]["kind"] in ("rsa_blocks", "mlkem_hybrid") and not (owner and owner["status"] == "decrypted"):
+            st.caption("This is the ENCRYPTED text. The message is readable only with the private key (owner mode, above); "
+                       "the analyzer recovers it on its own only for toy keys, with the Shor stage.")
         st.download_button("Download the hidden data (.txt)", x["text"].encode("utf-8"), "hidden_data.txt", "text/plain",
                            key="sa_hidden", on_click="ignore")
 with st.expander("How this was decided"):

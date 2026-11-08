@@ -55,7 +55,8 @@ def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None
         cands = ident["modulus_bits_candidates"]
         cases = [(f"RSA {b} bits", {"f1_kind": "shor", "modulus_bits": b, "f4_level": ident["f4_level"], "f6_kind": "keyless"})
                  for b in cands]
-        basis = ("exact modulus from the public key" if ident["modulus_source"] == "public key"
+        basis = (("exact modulus from the public key" if ident["modulus_source"] == "public key"
+                  else "exact modulus from the private key you gave") if ident.get("modulus")
                  else "estimate: scored over every candidate modulus size; the headline is the worst case")
     scored = [(name, inputs, rs.score_layer(inputs, a, w)) for name, inputs in cases]
     name, inputs, head = max(scored, key=lambda t: t[2]["overall"])
@@ -126,7 +127,7 @@ def recommendation_for(ident: dict) -> dict | None:
 
 # ----------------------------------------------------------------------------------------------- report
 def build_report(file_info: dict, detection: dict | None, ident: dict | None, quantum: dict, error: dict | None = None,
-                 assumptions: dict | None = None) -> dict:
+                 assumptions: dict | None = None, owner: dict | None = None) -> dict:
     """Assemble the report. `error` ({"reason", "message"}) when the input could not be read at all."""
     report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
               "limits": LIMITS}
@@ -149,6 +150,7 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
         report["cipher"] = ident
         report["extracted"] = extracted_for(detection, ident)
         report["quantum"] = quantum
+        report["owner"] = owner
         report["estimate"] = estimate_for(ident)
         report["risk"] = risk_for(ident, assumptions)
         report["recommendation"] = recommendation_for(ident)
@@ -174,6 +176,9 @@ def summary_rows(report: dict) -> list:
         rows += [("cipher", c["label"]), ("confidence", c.get("confidence")), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
                                          (", ".join(map(str, c["modulus_bits_candidates"][:8])) or None)),
                  ("modulus source", c["modulus_source"]), ("padding", c["padding_hint"])]
+    o = report.get("owner")
+    if o:
+        rows.append(("message (owner mode)", o["message"]) if o["status"] == "decrypted" else ("owner mode", o["note"]))
     q = report.get("quantum")
     if q:
         rows += [("quantum stage", q["status"]), ("quantum label", q.get("label"))]
