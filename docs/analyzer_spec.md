@@ -52,6 +52,20 @@ the key, and for the test set made with `python extras/make_analyzer_testset.py 
 
 Without the private key the analyzer shows the hidden data as found, which for RSA is the encrypted text.
 
+## Classical attack on small keys (optional, separate from the Shor stage)
+
+The project's finding is that its RSA moduli are far too small: below about 64 bits an ordinary computer breaks them in milliseconds. With
+`--classical` (or the page's checkbox), the public key `e,n` and RSA blocks, the analyzer factors `n` with Pollard's rho, rebuilds the private
+exponent and reads the message (the image project's layout: one block per character). The result is checked: the factors must multiply to `n` and
+every decrypted block must encrypt back to the block it came from. It is shown as "classical attack on an ordinary computer (not quantum)".
+
+Rules, so the two attacks never blur:
+- It is **not** the quantum stage. `quantum_stage.py` and `toy_attack.py` never call it (a test checks this), and a toy-size key (N up to 35) is refused
+  here: it is attacked by the real Shor circuit only, never classically and never as a fallback for Shor.
+- It is opt-in, needs the matching public key, and attempts nothing above 64 bits (that is where the quantum estimate applies). A step limit keeps it
+  short; "failed" there does not mean the key is safe.
+- A 256-bit key from the image project's app is far out of reach of this stage; only the encrypted text is shown for it.
+
 ## How the cipher is identified
 
 - **With the public key:** the length must be a whole number of fixed-width blocks and every block must be below n. The modulus size is exact. A key

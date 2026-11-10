@@ -16,6 +16,8 @@ Read every number off the screen; none is quoted here. Have the venv active and 
    letter confirms RSA from the blocks alone.
 6c. **Owner mode.** `python extras/make_analyzer_testset.py --demo-keys`, then upload `lsb_rsa_256bit.png`, type its `d,n` from `demo_private_keys.json` into the private-key box: the page
    returns the exact message. Say that this is not an attack, that the app's own keys are not shown anywhere, and that without the key only the encrypted text is available.
+6d. **A small key falls to an ordinary computer.** `lsb_rsa_32bit.png` with its public key from `manifest.json`: the page shows only the encrypted text and says the modulus is only 32 bits. Tick the
+   classical attack box: the message appears, with the factors and the time. Say that this stage is not quantum, that it refuses toy keys (those go to Shor only) and anything above 64 bits.
 7. **Post-quantum payload.** `lsb_mlkem.png`: recognised as an ML-KEM hybrid blob, recommendation "keep", low risk, and the remaining weakness
    (keyless embedding; educational library).
 8. **Other tools and damage.** `other_rchannel.png`, `other_jpeg_of_stego.jpg`, `clean_noise.png`, `broken_truncated.png`: all "not recognised". Say that

@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import cipher_identify, detect_method, extract, owner_mode, report as rpt, toy_attack
+from . import cipher_identify, classical_attack, detect_method, extract, owner_mode, report as rpt, toy_attack
 
 EVIDENCE_PATH = Path(__file__).resolve().parents[1] / "data" / "quantum_runs.json"
 
@@ -61,6 +61,18 @@ def _quantum_stage(ident: dict, key, shor: bool, max_bases: int, shots, save: bo
     return toy_attack.run(n, e, blocks, save_to=EVIDENCE_PATH if save else None, max_bases=max_bases, shots=shots)
 
 
+def _classical_stage(ident: dict, key, detection: dict, enabled: bool) -> dict:
+    """The opt-in classical demonstration for SMALL RSA keys. Separate from the Shor stage: never a fallback for it."""
+    base = {"label": classical_attack.LABEL, "factors": None, "message": None, "seconds": None, "bits": None}
+    if not enabled:
+        return {**base, "status": "not_requested", "note": "the classical attack was not requested"}
+    if ident["kind"] != "rsa_blocks":
+        return {**base, "status": "not_applicable", "note": "no RSA payload"}
+    if key is None or not ident["key_matches"]:
+        return {**base, "status": "not_applicable", "note": "the public key that fits the payload is needed"}
+    return classical_attack.attack(key[1], key[0], detection["payload"].decode("ascii"))
+
+
 def _owner_stage(ident: dict, detection: dict, priv) -> dict:
     if ident["kind"] == "plaintext":
         return {"status": "not_applicable", "label": owner_mode.LABEL, "message": None, "note": "the message is not encrypted: it is shown as found"}
@@ -71,7 +83,7 @@ def _owner_stage(ident: dict, detection: dict, priv) -> dict:
 
 
 def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_evidence=False, assumptions=None,
-            private_key=None) -> dict:
+            private_key=None, classical=False) -> dict:
     """private_key (d, n): owner mode, only to read your own RSA message back. It is never put into the report."""
     key = parse_public_key(public_key)
     priv = owner_mode.parse_private_key(private_key)
@@ -85,7 +97,7 @@ def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_e
                                 assumptions=assumptions)
     info["name"] = name
     detection = detect_method.detect(flat)
-    ident, quantum, owner = None, {"status": "not_applicable", "label": "no payload"}, None
+    ident, quantum, owner, classic = None, {"status": "not_applicable", "label": "no payload"}, None, None
     if detection["method"] in ("lsb", "xor_lsb"):
         ident_key = key or ((65537, priv[1]) if priv else None)             # the exact n may come from the private key (e is not used)
         ident = cipher_identify.identify(detection["payload"], ident_key, detection["damaged"])
@@ -97,9 +109,10 @@ def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_e
         ident.pop("_hex", None)
         if priv:
             owner = _owner_stage(ident, detection, priv)
+        classic = _classical_stage(ident, key, detection, classical)
         if info.get("lossy"):
             info["note"] = "the image is in a lossy format; hidden data usually does not survive it"
-    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions, owner=owner)
+    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions, owner=owner, classical=classic)
 
 
 def _print(report: dict) -> None:
@@ -116,12 +129,13 @@ def main(argv=None) -> int:
     ap.add_argument("--shor", action="store_true", help="run the Shor stage (real circuit, Aer simulator) for a toy N; slow")
     ap.add_argument("--bases", type=int, default=3, help="how many Shor bases the stage may try")
     ap.add_argument("--save-evidence", action="store_true", help="write Shor evidence records to data/quantum_runs.json (agree this with the file's owner)")
+    ap.add_argument("--classical", action="store_true", help="also try the ordinary-computer attack on a SMALL key (up to 64 bits, needs --public-key); not the quantum stage")
     ap.add_argument("--private-key", help="owner mode: YOUR OWN RSA private key as D,N, to read your own message back (visible in your shell history)")
     ap.add_argument("--json"), ap.add_argument("--csv"), ap.add_argument("--pdf")
     args = ap.parse_args(argv)
     try:
         report = analyze(args.input, args.public_key, shor=args.shor, max_bases=args.bases, save_evidence=args.save_evidence,
-                         private_key=args.private_key)
+                         private_key=args.private_key, classical=args.classical)
     except ValueError as err:
         print(f"error: {err}", file=sys.stderr)
         return 2

@@ -26,6 +26,8 @@ upload = st.file_uploader("Stego image (PNG, BMP or TIFF keep the hidden data; J
 key_text = st.text_input("RSA public key as e,n (optional: gives the exact modulus size and lets Shor take N from it)", key="sa_key")
 private_text = st.text_input("Owner mode (optional): YOUR OWN private key as d,n, to read your own RSA message back. It is used for this one analysis only "
                              "and is never stored or written into a report", type="password", key="sa_priv")
+classical = st.checkbox("Also try an ordinary-computer (classical, not quantum) attack on a SMALL key: up to 64 bits, needs the public key above",
+                        key="sa_classical")
 shor = st.checkbox("Run the real Shor circuit on the Aer simulator when N is toy size (up to 35). Slow: about half a minute for N = 21", key="sa_shor")
 
 if upload is None:
@@ -45,7 +47,7 @@ except ValueError as err:
 
 with st.spinner("Analysing... (the Shor circuit can take a while)" if shor else "Analysing..."):
     try:
-        report = pipeline.analyze(upload, public_key, shor=shor, private_key=private_key)
+        report = pipeline.analyze(upload, public_key, shor=shor, private_key=private_key, classical=classical)
     except ValueError as err:
         st.error(str(err))
         st.stop()
@@ -72,6 +74,19 @@ if q.get("status") == "run":
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])
+k = report.get("classical") or {}
+if k.get("status") == "broken":
+    st.success(f"{k['label']}: n = {k['factors'][0]} x {k['factors'][1]} in {k['seconds']} s. The hidden message is:")
+    st.code(k["message"], language=None)
+    st.caption("Only the public key was used. This is why a key this small does not protect the message.")
+elif k.get("status") in ("failed", "not_attempted"):
+    st.info(f"Classical attack: {k['note']}")
+cipher = report.get("cipher") or {}
+if (not classical and cipher.get("kind") == "rsa_blocks" and cipher.get("modulus") and not cipher.get("key_matches") is False
+        and cipher["modulus_bits"] <= 64 and cipher["modulus"] > 35):
+    st.info(f"This RSA modulus is only {cipher['modulus_bits']} bits: an ordinary computer can factor it in a moment. "
+            f"Tick the classical attack box above to recover the message from the public key alone.")
+
 owner = report.get("owner")
 if owner:
     if owner["status"] == "decrypted":

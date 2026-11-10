@@ -6,11 +6,12 @@ Measured on: Python 3.14.5 on Windows; qiskit 2.5.2, qiskit-aer 0.17.2, kyber-py
 
 ## 1. What it does
 
-The analyzer takes one image made by our image project (LSB) or by the XOR-LSB embedder of our video project, and optionally the RSA public key `e,n`. It answers five questions:
+The analyzer takes one image made by our image project (LSB) or by the XOR-LSB embedder of our video project, and optionally the RSA public key `e,n`. It answers these questions:
 
 1. Which hiding mechanism is in the image? LSB, XOR-LSB, or nothing recognised.
 2. What is hidden? RSA ciphertext blocks, an ML-KEM-768 + AES-256-GCM hybrid blob, plain text, or unrecognised. The hidden data is shown as found, in the report and the page (the first 6000 characters in a scrollable box, and a download). For ciphertext this is the encrypted text, not the message.
-6. For your own images: owner mode. If you hold the RSA private key `d,n` you can read the exact message back (command line `--private-key` or the password box on the page). It is not an attack, it works only for the image project's RSA + LSB layout, and the key is never written into a report. The image project's app keeps its key pair only in the running session and does not show it, so for images made in the app only the app's own Extract tab can read the message.
+6. For small keys: an opt-in classical attack (`--classical`, a checkbox on the page). With the public key and a modulus of at most 64 bits, an ordinary computer factors it in milliseconds and the message is read and checked. It is labelled as not quantum, it is a separate stage from the Shor circuit (which never calls it), it refuses toy-size keys and anything above 64 bits, and a failure does not mean the key is safe.
+7. For your own images: owner mode. If you hold the RSA private key `d,n` you can read the exact message back (command line `--private-key` or the password box on the page). It is not an attack, it works only for the image project's RSA + LSB layout, and the key is never written into a report. The image project's app keeps its key pair only in the running session and does not show it, so for images made in the app only the app's own Extract tab can read the message.
 3. For a toy-size RSA key: can the real Shor circuit break it? The factors come only from the measured counts of the circuit (`stego_analyzer/quantum_stage.py`); no classical factoring is used.
 4. For a larger key: a labelled estimate (`stego_analyzer/estimate.py`), never a run and never a time to break a key.
 5. How risky is it, and what should be done? The risk % comes from the same engine and weights as the Risk Score page (`src/risk_score.py`), and the recommendation from `src/pqc_advisor.py`.
@@ -28,7 +29,7 @@ The cipher is identified from the payload:
 
 ## 3. The labelled test set and the result
 
-The test set is built by `extras/make_analyzer_testset.py` from the pinned embedders (LSB of the image project, XOR-LSB of the video project) and our PQC hybrid. It has 23 images in five groups. Private keys are never written. `extras/run_analyzer_testset.py` runs the analyzer on every image and compares each answer with its label (status, method, cipher kind, damaged flag, exact modulus size, error reason).
+The test set is built by `extras/make_analyzer_testset.py` from the pinned embedders (LSB of the image project, XOR-LSB of the video project) and our PQC hybrid. It has 23 images in five groups. Private keys are not written (the option `--demo-keys` writes throwaway test keys for the RSA test images, for demonstrating owner mode, and is off by default). `extras/run_analyzer_testset.py` runs the analyzer on every image and compares each answer with its label (status, method, cipher kind, damaged flag, exact modulus size, error reason).
 
 Result on this machine: **23 of 23 correct with the public key given**.
 

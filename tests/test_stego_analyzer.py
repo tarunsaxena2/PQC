@@ -16,6 +16,7 @@ import pytest
 from PIL import Image
 
 from stego_analyzer import cipher_identify as ci
+from stego_analyzer import classical_attack as ca
 from stego_analyzer import detect_method, extract, owner_mode, pipeline, report as rpt, toy_attack
 from src import risk_score as rs
 
@@ -714,6 +715,119 @@ def test_cli_private_key_option(tmp_path, capsys):
     assert pipeline.main(["--input", str(img), "--public-key", f"65537,{n + 2}", "--private-key", f"{d},{n}"]) == 2
 
 
+# ------------------------------------------------------------------------------------------------ classical attack on SMALL keys
+@pytest.mark.parametrize("p,q", [(101, 103), (65521, 65537), (1000003, 1000033), (2147483647, 2147483629), (4294967291, 4294967279)])
+def test_small_semiprimes_are_factored(p, q):
+    assert ca.factor_small(p * q) == tuple(sorted((p, q)))
+
+
+def test_factoring_refuses_what_it_cannot_do():
+    assert ca.factor_small(2 ** 61 - 1) is None                                  # a prime is not a product of two
+    assert ca.factor_small((1 << 64) + 13) is None                               # above 64 bits: not attempted
+    assert ca.factor_small(3) is None and ca.factor_small(0) is None
+    assert ca.factor_small(1000003 ** 2) == (1000003, 1000003) and ca.factor_small(2 * 1000003) == (2, 1000003)
+    assert ca.factor_small(4294967291 * 4294967279, max_steps=10) is None       # the step limit stops it: "failed", not "safe"
+
+
+@needs_projects
+@pytest.mark.parametrize("message", ["123", "Hi", "Hello, World! 123", "\u0928\u092e\u0938\u094d\u0924\u0947"])
+def test_the_classical_attack_reads_a_small_key_message_from_the_public_key_alone(message):
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, _ = generate_keypair(16)
+    n = pub[1]
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(c, f"0{width}x") for c in encrypt_text(message, pub))
+    out = ca.attack(n, pub[0], text)
+    assert out["status"] == "broken" and out["message"] == message and out["factors"][0] * out["factors"][1] == n
+    assert out["label"] == ca.LABEL and "not quantum" in out["label"] and out["bits"] == n.bit_length()
+
+
+@needs_projects
+def test_the_classical_attack_checks_its_own_result():
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, _ = generate_keypair(16)
+    n = pub[1]
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(c, f"0{width}x") for c in encrypt_text("secret", pub))
+    assert ca.attack(n, pub[0] + 2, text)["status"] == "failed"                  # wrong e: no readable text
+    assert ca.attack(n, pub[0], text[:-1])["status"] == "failed"                 # a cut payload
+    assert ca.attack(n, pub[0], text[:-width] + "0" * width)["message"] != "secret"
+
+
+def test_the_classical_attack_never_touches_toy_or_large_keys():
+    toy = ca.attack(15, 3, "0102030405")
+    assert toy["status"] == "not_attempted" and "Shor" in toy["note"] and toy["factors"] is None
+    assert ca.attack(35, 5, "01")["status"] == "not_attempted"
+    big = ca.attack((1 << 255) + 99, 65537, "00" * 64)
+    assert big["status"] == "not_attempted" and "64-bit limit" in big["note"] and big["seconds"] is None
+
+
+@needs_projects
+def test_the_pipeline_recovers_the_message_when_asked_and_only_then():
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, _ = generate_keypair(16)
+    n = pub[1]
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(c, f"0{width}x") for c in encrypt_text("123", pub))
+    png = png_bytes(hide(text))
+    asked = pipeline.analyze(png, tuple(pub), classical=True)
+    assert asked["classical"]["status"] == "broken" and asked["classical"]["message"] == "123"
+    assert ("message (classical attack)", "123") in rpt.summary_rows(asked)
+    assert asked["extracted"]["text"] == text and asked["quantum"]["status"] == "not_requested"
+    quiet = pipeline.analyze(png, tuple(pub))
+    assert quiet["classical"]["status"] == "not_requested" and "123" not in json.dumps(quiet, default=str).replace(text, "")
+    assert not [f for f, _ in rpt.summary_rows(quiet) if "classical" in f and "risk" not in f]
+    nokey = pipeline.analyze(png, None, classical=True)
+    assert nokey["classical"]["status"] == "not_applicable" and "public key" in nokey["classical"]["note"]
+    wrong = pipeline.analyze(png, (65537, n + 2), classical=True)       # a wrong n that still fits (every block is below it) must never give a message
+    assert wrong["classical"]["status"] in ("failed", "not_applicable") and wrong["classical"]["message"] is None
+    far = pipeline.analyze(png, (65537, 1 << 20), classical=True)       # a wrong n that does not fit the payload at all
+    assert far["classical"]["status"] == "not_applicable" and far["classical"]["message"] is None
+    assert pipeline.analyze(png_bytes(hide("HELLO QUANTUM")), classical=True)["classical"]["status"] == "not_applicable"
+    assert pipeline.analyze(b"junk", classical=True)["extracted"] is None
+
+
+@needs_projects
+def test_a_256_bit_key_gets_no_classical_attempt():
+    text, pub, _ = rsa_full("Hello there", 128)
+    k = pipeline.analyze(png_bytes(hide(text)), tuple(pub), classical=True)["classical"]
+    assert k["status"] == "not_attempted" and k["seconds"] is None and k["message"] is None
+
+
+def test_the_quantum_route_never_uses_the_classical_module(monkeypatch):
+    for name in ("toy_attack.py", "quantum_stage.py", "estimate.py"):
+        path = Path(toy_attack.__file__).parent / name
+        if path.exists():
+            assert "classical_attack" not in path.read_text(encoding="utf-8"), name
+    boom = AssertionError("the classical module was called on the quantum route")
+    monkeypatch.setattr(ca, "factor_small", lambda *a, **k: (_ for _ in ()).throw(boom))
+    monkeypatch.setattr(pipeline.toy_attack, "run", lambda n, e, blocks, **kw: {"status": "run", "label": "stub", "factors": [3, 5],
+                                                                              "message": "HELLO", "attempts": 1})
+    n, e = 15, 3
+    text = "".join(format(c, "02x") for c in _toy_blocks(n, e))
+    for classical in (False, True):                                      # a toy key: the classical stage must refuse, even when asked
+        r = pipeline.analyze(png_bytes(hide(text)), (e, n), shor=True, classical=classical)
+        assert r["quantum"]["status"] == "run"
+        assert r["classical"]["status"] == ("not_attempted" if classical else "not_requested")
+
+
+@needs_projects
+def test_cli_classical_option(tmp_path, capsys):
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, _ = generate_keypair(16)
+    n = pub[1]
+    width = ((n.bit_length() + 7) // 8) * 2
+    img = tmp_path / "s.png"
+    img.write_bytes(png_bytes(hide("".join(format(c, f"0{width}x") for c in encrypt_text("123", pub)))))
+    assert pipeline.main(["--input", str(img), "--public-key", f"{pub[0]},{n}", "--classical"]) == 0
+    out = capsys.readouterr().out
+    assert "message (classical attack)" in out and "123" in out and "not quantum" in out
+
+
 # ------------------------------------------------------------------------------------------------ page
 def _page():
     pytest.importorskip("streamlit")
@@ -725,7 +839,7 @@ def _page():
 def test_page_asks_for_an_image_first():
     at = _page().run()
     assert not at.exception, at.exception
-    assert len(at.text_input) == 2 and len(at.checkbox) == 1 and any("Choose an image" in i.value for i in at.info)
+    assert len(at.text_input) == 2 and len(at.checkbox) == 2 and any("Choose an image" in i.value for i in at.info)
 
 
 @needs_projects
@@ -772,3 +886,29 @@ def test_page_shows_all_the_hidden_data_and_the_owners_message(monkeypatch):
     at.text_input(key="sa_priv").set_value(f"{d},{n}").run()
     at.text_input(key="sa_key").set_value(f"65537,{n + 2}").run()
     assert any("different n" in e.value for e in at.error)
+
+
+@needs_projects
+def test_page_explains_a_small_key_and_recovers_the_message_when_the_box_is_ticked(monkeypatch):
+    import streamlit as st
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text, generate_keypair
+    pub, _ = generate_keypair(16)
+    n = pub[1]
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(c, f"0{width}x") for c in encrypt_text("123", pub))
+    upload = io.BytesIO(png_bytes(hide(text)))
+    upload.name = "small_key.png"
+    monkeypatch.setattr(st, "file_uploader", lambda *a, **k: upload)
+    at = _page()
+    at.run()
+    at.text_input(key="sa_key").set_value(f"{pub[0]},{n}").run()
+    assert not at.exception, at.exception
+    assert at.text_area(key="sa_hidden_text").value == text                                        # the ciphertext, as before
+    assert any("only" in i.value and "bits" in i.value and "classical attack box" in i.value for i in at.info)   # the hint
+    assert not any("The hidden message is" in s.value for s in at.success)
+    at.checkbox(key="sa_classical").check().run()
+    assert not at.exception, at.exception
+    assert any("The hidden message is" in s.value and "not quantum" in s.value for s in at.success)
+    assert any(c.value == "123" for c in at.code)
+    assert not any("classical attack box" in i.value for i in at.info)                            # the hint goes away once it is ticked

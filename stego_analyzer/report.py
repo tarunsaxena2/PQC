@@ -127,7 +127,7 @@ def recommendation_for(ident: dict) -> dict | None:
 
 # ----------------------------------------------------------------------------------------------- report
 def build_report(file_info: dict, detection: dict | None, ident: dict | None, quantum: dict, error: dict | None = None,
-                 assumptions: dict | None = None, owner: dict | None = None) -> dict:
+                 assumptions: dict | None = None, owner: dict | None = None, classical: dict | None = None) -> dict:
     """Assemble the report. `error` ({"reason", "message"}) when the input could not be read at all."""
     report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
               "limits": LIMITS}
@@ -151,6 +151,7 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
         report["extracted"] = extracted_for(detection, ident)
         report["quantum"] = quantum
         report["owner"] = owner
+        report["classical"] = classical
         report["estimate"] = estimate_for(ident)
         report["risk"] = risk_for(ident, assumptions)
         report["recommendation"] = recommendation_for(ident)
@@ -179,6 +180,15 @@ def summary_rows(report: dict) -> list:
     o = report.get("owner")
     if o:
         rows.append(("message (owner mode)", o["message"]) if o["status"] == "decrypted" else ("owner mode", o["note"]))
+    k = report.get("classical")
+    if k and k["status"] not in ("not_requested", "not_applicable"):
+        rows.append(("classical attack", f"{k['status']}: {k['label']}"))
+        if k["factors"]:
+            rows.append(("classical factors", f"{k['factors'][0]} x {k['factors'][1]} (found in {k['seconds']} s)"))
+        if k["message"] is not None:
+            rows.append(("message (classical attack)", k["message"]))
+        elif k["note"]:
+            rows.append(("classical note", k["note"]))
     q = report.get("quantum")
     if q:
         rows += [("quantum stage", q["status"]), ("quantum label", q.get("label"))]
