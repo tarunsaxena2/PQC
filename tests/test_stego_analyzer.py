@@ -779,7 +779,9 @@ def test_the_pipeline_recovers_the_message_when_asked_and_only_then():
     assert asked["extracted"]["text"] == text and asked["quantum"]["status"] == "not_requested"
     quiet = pipeline.analyze(png, tuple(pub))
     assert quiet["classical"]["status"] == "not_requested" and "123" not in json.dumps(quiet, default=str).replace(text, "")
-    assert not [f for f, _ in rpt.summary_rows(quiet) if "classical" in f and "risk" not in f]
+    quiet_rows = dict(rpt.summary_rows(quiet))
+    assert quiet_rows["classical attack"].startswith("not requested")                 # said plainly, with the reason
+    assert "classical factors" not in quiet_rows and "message (classical attack)" not in quiet_rows
     nokey = pipeline.analyze(png, None, classical=True)
     assert nokey["classical"]["status"] == "not_applicable" and "public key" in nokey["classical"]["note"]
     wrong = pipeline.analyze(png, (65537, n + 2), classical=True)       # a wrong n that still fits (every block is below it) must never give a message
@@ -788,6 +790,39 @@ def test_the_pipeline_recovers_the_message_when_asked_and_only_then():
     assert far["classical"]["status"] == "not_applicable" and far["classical"]["message"] is None
     assert pipeline.analyze(png_bytes(hide("HELLO QUANTUM")), classical=True)["classical"]["status"] == "not_applicable"
     assert pipeline.analyze(b"junk", classical=True)["extracted"] is None
+
+
+@needs_projects
+def test_a_small_key_is_told_about_the_classical_attack_in_the_shor_label_and_in_the_csv():
+    """A 31-bit key (the case a user hit): Shor says why it cannot run and points to the classical attack; the CSV says it was not requested."""
+    sys.path.insert(0, str(IMAGE_PROJECT))
+    from rsa_utils import encrypt_text
+    e, n = 65537, 1959211351
+    width = ((n.bit_length() + 7) // 8) * 2
+    text = "".join(format(c, f"0{width}x") for c in encrypt_text("12345", (e, n)))
+    assert text == "18a2c208409398385ab0c93a231b643d13168bc3"
+    png = png_bytes(hide(text, size=512), 512)
+    r = pipeline.analyze(png, (e, n), shor=True)
+    assert r["quantum"]["status"] == "not_run" and "--classical" in r["quantum"]["label"] and "ordinary computer" in r["quantum"]["label"]
+    rows = dict(rpt.summary_rows(r))
+    assert rows["classical attack"].startswith("not requested") and "31 bits" in rows["classical attack"]
+    assert b"not requested" in rpt.to_csv_bytes(r)
+    done = dict(rpt.summary_rows(pipeline.analyze(png, (e, n), classical=True)))
+    assert done["message (classical attack)"] == "12345" and done["classical factors"].startswith("41999 x 46649")
+    owner = pipeline.analyze(png, private_key=(1021098209, n))
+    assert owner["owner"]["message"] == "12345" and owner["owner"]["status"] == "decrypted"
+
+
+@needs_projects
+def test_the_classical_hint_is_not_added_where_it_does_not_apply():
+    text, pub, _ = rsa_full("Hello there", 128)                                   # 256-bit key: nothing to hint at
+    big = pipeline.analyze(png_bytes(hide(text)), tuple(pub))
+    assert not [f for f, v in rpt.summary_rows(big) if f == "classical attack"]
+    big_shor = pipeline.analyze(png_bytes(hide(text)), tuple(pub), shor=True)["quantum"]
+    assert "see the estimate" in big_shor["label"] and "--classical" not in big_shor["label"]
+    toy_n, toy_e = 15, 3
+    toy = pipeline.analyze(png_bytes(hide("".join(format(c, "02x") for c in _toy_blocks(toy_n, toy_e)))), (toy_e, toy_n))
+    assert not [f for f, v in rpt.summary_rows(toy) if f == "classical attack"]   # toy keys belong to the Shor stage
 
 
 @needs_projects

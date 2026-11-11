@@ -55,7 +55,12 @@ def _quantum_stage(ident: dict, key, shor: bool, max_bases: int, shots, save: bo
     if not ident["key_matches"]:
         return {"status": "not_applicable", "label": "the public key does not fit the payload"}
     if not toy_attack.is_toy(n):
-        return {"status": "not_run", "label": f"N has {n.bit_length()} bits: too large for the simulator, see the estimate"}
+        bits = n.bit_length()
+        if bits <= classical_attack.MAX_BITS:
+            return {"status": "not_run", "label": f"N has {bits} bits: above the toy limit of the Shor circuit (N up to {toy_attack.MAX_TOY_N}). "
+                                                  f"A key this small can be broken on an ordinary computer instead: use --classical (or the "
+                                                  f"classical box on the page)"}
+        return {"status": "not_run", "label": f"N has {bits} bits: too large for the simulator, see the estimate"}
     text, width = ident["_hex"], ident["block_hex_width"]
     blocks = [int(text[i:i + width], 16) for i in range(0, len(text), width)]
     return toy_attack.run(n, e, blocks, save_to=EVIDENCE_PATH if save else None, max_bases=max_bases, shots=shots)

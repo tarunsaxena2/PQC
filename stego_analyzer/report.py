@@ -181,6 +181,11 @@ def summary_rows(report: dict) -> list:
     if o:
         rows.append(("message (owner mode)", o["message"]) if o["status"] == "decrypted" else ("owner mode", o["note"]))
     k = report.get("classical")
+    c = report.get("cipher") or {}
+    if (k and k["status"] == "not_requested" and c.get("kind") == "rsa_blocks" and c.get("modulus") and c.get("key_matches")
+            and 35 < c["modulus"] and c["modulus_bits"] <= 64):
+        rows.append(("classical attack", f"not requested: this modulus is only {c['modulus_bits']} bits and an ordinary computer can factor it "
+                                         f"(use --classical, or the classical box on the page, to recover the message)"))
     if k and k["status"] not in ("not_requested", "not_applicable"):
         rows.append(("classical attack", f"{k['status']}: {k['label']}"))
         if k["factors"]:

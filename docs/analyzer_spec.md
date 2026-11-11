@@ -65,6 +65,9 @@ Rules, so the two attacks never blur:
 - It is opt-in, needs the matching public key, and attempts nothing above 64 bits (that is where the quantum estimate applies). A step limit keeps it
   short; "failed" there does not mean the key is safe.
 - A 256-bit key from the image project's app is far out of reach of this stage; only the encrypted text is shown for it.
+- **Why the Shor box does nothing for a 31-bit key:** the real circuit on the simulator handles N up to 35 only. For a larger modulus of up to 64 bits the
+  quantum stage says so and points to this classical attack; the CSV and the page also say that the classical attack was not requested. Above 64 bits
+  the report points to the labelled estimate instead.
 
 ## How the cipher is identified
 
