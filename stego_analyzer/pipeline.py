@@ -2,7 +2,7 @@
 
     analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_evidence=False, assumptions=None) -> report
 
-    python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--json r.json] [--csv r.csv] [--pdf r.pdf]
+    python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--no-keyless] [--json r.json] [--csv r.csv] [--pdf r.pdf]
 
 source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the project's Shor stage (quantum_stage.py: the real
 gate-level circuit on the Aer simulator, about half a minute for N = 21) only when the key is given, N is toy size and the payload is RSA
@@ -44,7 +44,7 @@ def parse_public_key(value):
     return e, n
 
 
-def _quantum_stage(ident: dict, key, shor: bool, max_bases: int, shots, save: bool) -> dict:
+def _quantum_stage(ident: dict, key, shor: bool, attempts: int, shots, save: bool) -> dict:
     if ident["kind"] != "rsa_blocks":
         return {"status": "not_applicable", "label": "no RSA payload"}
     if not shor:
@@ -55,41 +55,37 @@ def _quantum_stage(ident: dict, key, shor: bool, max_bases: int, shots, save: bo
     if not ident["key_matches"]:
         return {"status": "not_applicable", "label": "the public key does not fit the payload"}
     if not toy_attack.is_toy(n):
-        bits = n.bit_length()
-        if bits <= classical_attack.MAX_BITS:
-            return {"status": "not_run", "label": f"N has {bits} bits: above the toy limit of the Shor circuit (N up to {toy_attack.MAX_TOY_N}). "
-                                                  f"A key this small can be broken on an ordinary computer instead: use --classical (or the "
-                                                  f"classical box on the page)"}
-        return {"status": "not_run", "label": f"N has {bits} bits: too large for the simulator, see the estimate"}
-    text, width = ident["_hex"], ident["block_hex_width"]
-    blocks = [int(text[i:i + width], 16) for i in range(0, len(text), width)]
-    return toy_attack.run(n, e, blocks, save_to=EVIDENCE_PATH if save else None, max_bases=max_bases, shots=shots)
+        return {"status": "not_run", "label": f"N has {n.bit_length()} bits: too large for the simulator, see the estimate"}
+    try:
+        text = ident["_hex"]
+        width = ident["block_hex_width"]
+        blocks = [int(text[i:i + width], 16) for i in range(0, len(text), width)]
+        res = toy_attack.break_with_shor(n, e, blocks, attempts=attempts, shots=shots, save=save)
+    except RuntimeError as err:
+        return {"status": "failed", "label": toy_attack.LABEL, "error": str(err)}
+    return {"status": "run", "label": toy_attack.LABEL, "factors": [res["p"], res["q"]], "d": res["d"],
+            "attempts": res["attempts"], "record_ids": res["record_ids"], "saved": res["saved"], "message": res["text"],
+            "note": None if res["text"] is not None else "N was factored, but the blocks are not in the toy character layout"}
 
 
-def _classical_stage(ident: dict, key, detection: dict, enabled: bool) -> dict:
-    """The opt-in classical demonstration for SMALL RSA keys. Separate from the Shor stage: never a fallback for it."""
-    base = {"label": classical_attack.LABEL, "factors": None, "message": None, "seconds": None, "bits": None}
-    if not enabled:
-        return {**base, "status": "not_requested", "note": "the classical attack was not requested"}
-    if ident["kind"] != "rsa_blocks":
-        return {**base, "status": "not_applicable", "note": "no RSA payload"}
-    if key is None or not ident["key_matches"]:
-        return {**base, "status": "not_applicable", "note": "the public key that fits the payload is needed"}
-    return classical_attack.attack(key[1], key[0], detection["payload"].decode("ascii"))
+def _keyless_stage(ident: dict, key, shor: bool, shots, save: bool, time_budget: float):
+    """Read RSA blocks without the public key (keyless.py). None when it does not apply: no RSA blocks, or the key given fits."""
+    if ident["kind"] != "rsa_blocks" or ident.get("key_matches") is True:
+        return None
+    confirm = None
+    if shor:
+        def confirm(n, e, c):
+            return quantum_stage.attack_toy_rsa(n, e, c, shots=shots, save_to=toy_attack.RUNS_PATH if save else None)
+    res = keyless.recover_hex(ident["_hex"], shor=confirm, toy_limit=toy_attack.MAX_TOY_N, time_budget=time_budget)
+    keep = ("n", "p", "q", "e", "e_known", "layout", "score", "message")
+    return {"status": res["status"], "message": res["message"], "label": res["label"], "notes": res["notes"],
+            "width_hex": res["width_hex"], "candidates": [{k: c[k] for k in keep} for c in res["candidates"][:5]],
+            "quantum_confirmation": res["quantum_confirmation"]}
 
 
-def _owner_stage(ident: dict, detection: dict, priv) -> dict:
-    if ident["kind"] == "plaintext":
-        return {"status": "not_applicable", "label": owner_mode.LABEL, "message": None, "note": "the message is not encrypted: it is shown as found"}
-    if ident["kind"] != "rsa_blocks":
-        return {"status": "not_applicable", "label": owner_mode.LABEL, "message": None,
-                "note": "owner mode reads RSA + LSB payloads only (a hybrid blob needs the receiver's decapsulation key)"}
-    return owner_mode.decrypt_rsa_blocks(detection["payload"].decode("ascii"), priv)
-
-
-def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_evidence=False, assumptions=None,
-            private_key=None, classical=False) -> dict:
-    """private_key (d, n): owner mode, only to read your own RSA message back. It is never put into the report."""
+def analyze(source, public_key=None, shor=False, attempts=toy_attack.MAX_BASES, shots=None, save_evidence=False, assumptions=None,
+            keyless=True, keyless_budget=30.0) -> dict:
+    keyless_on = keyless
     key = parse_public_key(public_key)
     priv = owner_mode.parse_private_key(private_key)
     if key and priv and key[1] != priv[1]:
@@ -102,7 +98,7 @@ def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_e
                                 assumptions=assumptions)
     info["name"] = name
     detection = detect_method.detect(flat)
-    ident, quantum, owner, classic = None, {"status": "not_applicable", "label": "no payload"}, None, None
+    ident, quantum, found = None, {"status": "not_applicable", "label": "no payload"}, None
     if detection["method"] in ("lsb", "xor_lsb"):
         ident_key = key or ((65537, priv[1]) if priv else None)             # the exact n may come from the private key (e is not used)
         ident = cipher_identify.identify(detection["payload"], ident_key, detection["damaged"])
@@ -110,7 +106,9 @@ def analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_e
             ident["modulus_source"] = "private key you gave"
         if ident["kind"] == "rsa_blocks":
             ident["_hex"] = detection["payload"].decode("ascii")
-        quantum = _quantum_stage(ident, key, shor, max_bases, shots, save_evidence)
+        quantum = _quantum_stage(ident, key, shor, attempts, shots, save_evidence)
+        if keyless_on:
+            found = _keyless_stage(ident, key, shor, shots, save_evidence, keyless_budget)
         ident.pop("_hex", None)
         if priv:
             owner = _owner_stage(ident, detection, priv)

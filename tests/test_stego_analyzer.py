@@ -522,6 +522,22 @@ def test_the_pipeline_passes_save_to_only_when_asked(monkeypatch, tmp_path):
     pipeline.analyze(png_bytes(hide(text)), (e, n), shor=True)
     pipeline.analyze(png_bytes(hide(text)), (e, n), shor=True, save_evidence=True)
     assert seen == [None, pipeline.EVIDENCE_PATH]
+def test_toy_limits_and_no_classical_factoring_in_the_module():
+    assert toy_attack.is_toy(15) and toy_attack.is_toy(35) and not toy_attack.is_toy(36) and not toy_attack.is_toy(3)
+    with pytest.raises(ValueError):
+        toy_attack.break_with_shor(143, 7, [1, 2])
+    src = Path(toy_attack.__file__).read_text(encoding="utf-8")
+    assert "sympy" not in src and "factorint" not in src and "gcd" not in src
+
+
+@pytest.mark.slow
+def test_break_with_shor_writes_no_evidence_by_default():
+    """data/quantum_runs.json is the evidence file: the analyzer must not touch it unless asked."""
+    evidence = ROOT / "data" / "quantum_runs.json"
+    before = evidence.read_bytes() if evidence.exists() else None
+    res = toy_attack.break_with_shor(15, 3, _toy_blocks(15, 3))
+    assert sorted((res["p"], res["q"])) == [3, 5] and res["saved"] is False and res["record_ids"] and res["text"] == "HELLO"
+    assert (evidence.read_bytes() if evidence.exists() else None) == before
 
 
 @pytest.mark.slow
@@ -874,7 +890,7 @@ def _page():
 def test_page_asks_for_an_image_first():
     at = _page().run()
     assert not at.exception, at.exception
-    assert len(at.text_input) == 2 and len(at.checkbox) == 2 and any("Choose an image" in i.value for i in at.info)
+    assert len(at.text_input) == 1 and len(at.checkbox) == 2 and any("Choose an image" in i.value for i in at.info)
 
 
 @needs_projects

@@ -30,8 +30,9 @@ LIMITS = [
     "The ML-KEM hybrid blob is recognised by size and entropy; its KEM ciphertext cannot be verified without the key.",
     "Without the public key the RSA modulus size is an estimate from the block width (a list of candidates).",
     "The risk % is a heuristic from stated weights and assumptions, not a probability.",
-    "Quantum results are Aer simulator, toy size; larger sizes get a labelled estimate (stego_analyzer/estimate.py), never a run, "
-    "and no time to break a key is given. Published resource figures in the estimate must be checked before they are quoted.",
+    "Quantum results are Aer simulator, toy size; larger sizes are estimates (2n + 3 logical qubits), not runs.",
+    "Without the public key, RSA blocks with a modulus of 16 bits or less are read by a classical search for readable text (not a "
+    "quantum result); short or non-English messages stay a best guess, and ML-KEM, AES and real-size RSA cannot be read without the key.",
 ]
 _NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?$")
 
@@ -74,37 +75,11 @@ def estimate_for(ident: dict) -> dict | None:
     modulus gets no estimate: the Shor stage attacks it); without it the headline is the largest candidate size."""
     if ident["kind"] != "rsa_blocks":
         return None
-    if ident.get("modulus"):
-        out = dict(est.estimate_for_modulus(ident["modulus"]))
-        bits = ident["modulus_bits"]
-    else:
-        bits = max(ident["modulus_bits_candidates"])
-        out = dict(est.estimate_shor(bits))
-    out["modulus_bits"] = bits
-    if not ident.get("modulus"):
-        out["candidate_basis"] = "the largest candidate modulus size (the most qubits)"
-    out.setdefault("logical_qubits", out.get("logical_qubits_beauregard"))
-    return out
-
-
-def extracted_for(detection: dict, ident: dict | None) -> dict | None:
-    """The hidden data itself: a preview for the screen and the table, and the full text (up to MAX_TEXT_CHARS) for download.
-    For RSA blocks the first blocks are also listed one per line. The hidden data is shown as found: for ciphertext it is
-    the encrypted text, not the message (decrypting RSA without the private key would be breaking it, and is only done for
-    toy keys by the Shor stage)."""
-    payload = detection.get("payload")
-    if not payload:
-        return None
-    text = payload.decode("ascii", errors="replace")
-    out = {"bytes": len(payload), "kind": detection["kind"], "damaged": detection["damaged"],
-           "preview": text[:PREVIEW_CHARS], "preview_truncated": len(text) > PREVIEW_CHARS,
-           "text": text[:MAX_TEXT_CHARS], "text_truncated": len(text) > MAX_TEXT_CHARS, "blocks_preview": None}
-    width = (ident or {}).get("block_hex_width")
-    if ident and ident["kind"] == "rsa_blocks" and width:
-        count = len(text) // width
-        out["blocks_preview"] = {"hex_width": width, "count": count,
-                                 "first": [text[i:i + width] for i in range(0, min(count, 8) * width, width)]}
-    return out
+    bits = max(ident["modulus_bits_candidates"])
+    e = est.estimate_shor(bits)                 # the project's one estimate function (stego_analyzer/estimate.py)
+    return {"modulus_bits": bits, "logical_qubits": e["logical_qubits_beauregard"], "formula": "2n + 3 (Beauregard)",
+            "logical_qubits_gidney_ekera": e["logical_qubits_gidney_ekera"],
+            "label": "estimate, not run: logical qubits only, no error-correction overhead", "source": "stego_analyzer/estimate.py"}
 
 
 def recommendation_for(ident: dict) -> dict | None:
@@ -127,7 +102,7 @@ def recommendation_for(ident: dict) -> dict | None:
 
 # ----------------------------------------------------------------------------------------------- report
 def build_report(file_info: dict, detection: dict | None, ident: dict | None, quantum: dict, error: dict | None = None,
-                 assumptions: dict | None = None, owner: dict | None = None, classical: dict | None = None) -> dict:
+                 assumptions: dict | None = None, keyless: dict | None = None) -> dict:
     """Assemble the report. `error` ({"reason", "message"}) when the input could not be read at all."""
     report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
               "limits": LIMITS}
@@ -150,8 +125,7 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
         report["cipher"] = ident
         report["extracted"] = extracted_for(detection, ident)
         report["quantum"] = quantum
-        report["owner"] = owner
-        report["classical"] = classical
+        report["keyless"] = keyless
         report["estimate"] = estimate_for(ident)
         report["risk"] = risk_for(ident, assumptions)
         report["recommendation"] = recommendation_for(ident)
@@ -201,6 +175,20 @@ def summary_rows(report: dict) -> list:
             rows.append(("factors found", f"{q['factors'][0]} x {q['factors'][1]}"))
         if q.get("message") is not None:
             rows.append(("message recovered", q["message"]))
+    kl = report.get("keyless")
+    if kl:
+        rows += [("key-free search", f"{kl['status']} ({kl['label']})")]
+        if kl.get("message") is not None:
+            rows.append(("message read without the key" if kl["status"] == "recovered" else "best guess without the key", kl["message"]))
+        if kl.get("candidates"):
+            top = kl["candidates"][0]
+            rows.append(("key found by the search", f"n = {top['n']} = {top['p']} x {top['q']}, " + (f"e = {top['e']}" if top["e_known"]
+                                                                                                  else f"equivalent e = {top['e']}")))
+            rows.append(("other readable texts", "; ".join(repr(c["message"]) for c in kl["candidates"][1:4]) or None))
+        qc = kl.get("quantum_confirmation")
+        if qc:
+            rows.append(("Shor confirmation", ("confirmed" if qc["confirmed"] else f"not confirmed ({qc['state']})") +
+                         (f", factors {qc['factors'][0]} x {qc['factors'][1]}, {qc.get('label')}" if qc.get("factors") else "")))
     if report.get("estimate"):
         e = report["estimate"]
         if e.get("state") == "toy_use_shor_stage":
