@@ -12,7 +12,9 @@ XOR-LSB images use the XOR mechanism of the video project's embedder with the wi
 length + hex text); the video project's own per-frame format (16-bit length per slice, 60 frames) is out of scope for a
 single-image analyzer.
 
-Each case has a label in manifest.json: what the analyzer should answer. Private keys are never written; public keys are.
+Each case has a label in manifest.json: what the analyzer should answer. Private keys are never written by default; public keys are.
+With --demo-keys the throwaway private keys of the RSA test images are written to demo_private_keys.json, so owner mode (the analyzer's
+--private-key option and the page's private-key box) can be demonstrated. They are test keys made for these images only; never use them for anything else.
 
 Usage (repo root):  python extras/make_analyzer_testset.py --out outputs/analyzer_testset
 Generated files are not committed (they are outputs).
@@ -59,7 +61,7 @@ def xor_embed(cover_path, text, out_path, xor_lsb):
     Image.fromarray(xor_lsb.embed_bits_in_frame(arr, bits, start=0)).save(out_path)
 
 
-def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, seed=7) -> list:
+def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, seed=7, demo_keys=False) -> list:
     """Write the test images and manifest.json into out_dir. Returns the manifest (a list of cases)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -80,6 +82,7 @@ def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, 
     ek, _ = hybrid.keygen()
     blob_hex = hybrid.to_hex(hybrid.encrypt(ek, MESSAGE.encode()))
     cases = []
+    privates = {}
 
     def add(name, group, expected, **extra):
         cases.append({"name": name, "file": f"{name}.png" if "file" not in extra else extra.pop("file"), "group": group,
@@ -102,7 +105,8 @@ def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, 
         add(f"lsb_rsa_toy{n}", "positive", exp("lsb", "rsa_blocks", "recognised", n.bit_length()),
             public_key=[pub[0], n], message="HELLO", toy=True)
     for label, bits in (("32bit", 16), ("256bit", 128), ("512bit", 256)):
-        pub, _ = generate_keypair(bits)
+        pub, priv = generate_keypair(bits)
+        privates[f"lsb_rsa_{label}"] = priv
         rsa_lsb_embed(grad, MESSAGE, str(out / f"lsb_rsa_{label}.png"), pub)
         add(f"lsb_rsa_{label}", "positive", exp("lsb", "rsa_blocks", "recognised", pub[1].bit_length()),
             public_key=[pub[0], pub[1]], message=MESSAGE)
@@ -110,7 +114,8 @@ def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, 
     add("lsb_mlkem", "positive", exp("lsb", "mlkem_hybrid", "recognised"), message=MESSAGE)
     xor_embed(noise, MESSAGE, str(out / "xor_plaintext.png"), xor_lsb)
     add("xor_plaintext", "positive", exp("xor_lsb", "plaintext", "recognised"), message=MESSAGE)
-    pub, _ = generate_keypair(128)
+    pub, priv = generate_keypair(128)
+    privates["xor_rsa_256bit"] = priv
     width = ((pub[1].bit_length() + 7) // 8) * 2
     from rsa_utils import encrypt_text
     xor_embed(grad, "".join(format(c, f"0{width}x") for c in encrypt_text(MESSAGE, pub)), str(out / "xor_rsa_256bit.png"), xor_lsb)
@@ -150,6 +155,10 @@ def generate(out_dir, image_project=DEFAULT_IMAGE, video_project=DEFAULT_VIDEO, 
     Image.fromarray(arr).save(out / "damaged_header.png"); add("damaged_header", "damaged", exp())
 
     (out / "manifest.json").write_text(json.dumps(cases, indent=2), encoding="utf-8")
+    if demo_keys:
+        (out / "demo_private_keys.json").write_text(json.dumps(
+            {"_warning": "THROWAWAY TEST KEYS for the test images only. Never use them for anything else and never commit this file.",
+             **{name: {"d": str(d), "n": str(n)} for name, (d, n) in privates.items()}}, indent=2), encoding="utf-8")
     return cases
 
 
@@ -158,12 +167,15 @@ def main():
     ap.add_argument("--out", default="outputs/analyzer_testset")
     ap.add_argument("--image-project", default=str(DEFAULT_IMAGE))
     ap.add_argument("--video-project", default=str(DEFAULT_VIDEO))
+    ap.add_argument("--demo-keys", action="store_true", help="also write the throwaway private keys of the RSA test images (for owner mode)")
     args = ap.parse_args()
-    cases = generate(args.out, Path(args.image_project), Path(args.video_project))
+    cases = generate(args.out, Path(args.image_project), Path(args.video_project), demo_keys=args.demo_keys)
     groups = {}
     for c in cases:
         groups[c["group"]] = groups.get(c["group"], 0) + 1
     print(f"wrote {len(cases)} images and manifest.json to {args.out}: {groups}")
+    if args.demo_keys:
+        print(f"wrote {args.out}/demo_private_keys.json: throwaway test keys, do not commit")
 
 
 if __name__ == "__main__":

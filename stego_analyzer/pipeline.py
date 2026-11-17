@@ -1,15 +1,13 @@
 """pipeline.py - the whole analyzer: image in, report out (Week 4, Day 3).
 
-    analyze(source, public_key=None, shor=False, attempts=3, shots=None, save_evidence=False, assumptions=None, keyless=True) -> report
+    analyze(source, public_key=None, shor=False, max_bases=3, shots=None, save_evidence=False, assumptions=None) -> report
 
     python -m stego_analyzer.pipeline --input stego.png [--public-key E,N] [--shor] [--no-keyless] [--json r.json] [--csv r.csv] [--pdf r.pdf]
 
-source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the real Shor circuit (Aer simulator, the
-Q2 gate-level stage in quantum_stage.py, the project's only Shor route) when the key is given, N is toy size (see toy_attack.py) and
-the payload is RSA blocks; evidence records are written only with --save-evidence.
-Without a usable public key and with RSA blocks, the key-free reader (keyless.py) tries to read the message from the image alone
-(a classical search over tiny moduli, labelled as such); with --shor a toy modulus it finds is confirmed by the Shor stage.
-Stages: extract -> detect_method -> cipher_identify -> (toy_attack | keyless) -> report.
+source: a path, bytes or an uploaded file. public_key: (e, n) or "e,n". --shor runs the project's Shor stage (quantum_stage.py: the real
+gate-level circuit on the Aer simulator, about half a minute for N = 21) only when the key is given, N is toy size and the payload is RSA
+blocks; evidence records are written only with --save-evidence. Stages: extract -> detect_method -> cipher_identify ->
+(toy_attack, the link to quantum_stage) -> report.
 """
 from __future__ import annotations
 
@@ -18,8 +16,11 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
-from . import cipher_identify, detect_method, extract, keyless, quantum_stage, report as rpt, toy_attack
+from . import cipher_identify, classical_attack, detect_method, extract, owner_mode, report as rpt, toy_attack
+
+EVIDENCE_PATH = Path(__file__).resolve().parents[1] / "data" / "quantum_runs.json"
 
 
 def parse_public_key(value):
@@ -86,6 +87,9 @@ def analyze(source, public_key=None, shor=False, attempts=toy_attack.MAX_BASES, 
             keyless=True, keyless_budget=30.0) -> dict:
     keyless_on = keyless
     key = parse_public_key(public_key)
+    priv = owner_mode.parse_private_key(private_key)
+    if key and priv and key[1] != priv[1]:
+        raise ValueError("the public key and the private key have different n")
     name = os.path.basename(os.fspath(source)) if isinstance(source, (str, os.PathLike)) else getattr(source, "name", "<upload>")
     try:
         flat, info = extract.load_rgb(source)
@@ -96,16 +100,22 @@ def analyze(source, public_key=None, shor=False, attempts=toy_attack.MAX_BASES, 
     detection = detect_method.detect(flat)
     ident, quantum, found = None, {"status": "not_applicable", "label": "no payload"}, None
     if detection["method"] in ("lsb", "xor_lsb"):
-        ident = cipher_identify.identify(detection["payload"], key, detection["damaged"])
+        ident_key = key or ((65537, priv[1]) if priv else None)             # the exact n may come from the private key (e is not used)
+        ident = cipher_identify.identify(detection["payload"], ident_key, detection["damaged"])
+        if ident["kind"] == "rsa_blocks" and ident["modulus_source"] == "public key" and key is None:
+            ident["modulus_source"] = "private key you gave"
         if ident["kind"] == "rsa_blocks":
             ident["_hex"] = detection["payload"].decode("ascii")
         quantum = _quantum_stage(ident, key, shor, attempts, shots, save_evidence)
         if keyless_on:
             found = _keyless_stage(ident, key, shor, shots, save_evidence, keyless_budget)
         ident.pop("_hex", None)
+        if priv:
+            owner = _owner_stage(ident, detection, priv)
+        classic = _classical_stage(ident, key, detection, classical)
         if info.get("lossy"):
             info["note"] = "the image is in a lossy format; hidden data usually does not survive it"
-    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions, keyless=found)
+    return rpt.build_report(info, detection, ident, quantum, assumptions=assumptions, owner=owner, classical=classic)
 
 
 def _print(report: dict) -> None:
@@ -119,15 +129,16 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Analyse a stego image made by the image or video project")
     ap.add_argument("--input", required=True, help="the image to analyse")
     ap.add_argument("--public-key", help="RSA public key as E,N (gives the exact modulus and takes N for Shor)")
-    ap.add_argument("--shor", action="store_true", help="run the real Shor circuit (Aer simulator) for a toy N")
-    ap.add_argument("--attempts", type=int, default=toy_attack.MAX_BASES, help="Shor bases to try (at most %d)" % toy_attack.MAX_BASES)
-    ap.add_argument("--no-keyless", action="store_true", help="do not try to read the message without the public key")
-    ap.add_argument("--save-evidence", action="store_true", help="write Shor evidence records (agree this with the file's owner)")
+    ap.add_argument("--shor", action="store_true", help="run the Shor stage (real circuit, Aer simulator) for a toy N; slow")
+    ap.add_argument("--bases", type=int, default=3, help="how many Shor bases the stage may try")
+    ap.add_argument("--save-evidence", action="store_true", help="write Shor evidence records to data/quantum_runs.json (agree this with the file's owner)")
+    ap.add_argument("--classical", action="store_true", help="also try the ordinary-computer attack on a SMALL key (up to 64 bits, needs --public-key); not the quantum stage")
+    ap.add_argument("--private-key", help="owner mode: YOUR OWN RSA private key as D,N, to read your own message back (visible in your shell history)")
     ap.add_argument("--json"), ap.add_argument("--csv"), ap.add_argument("--pdf")
     args = ap.parse_args(argv)
     try:
-        report = analyze(args.input, args.public_key, shor=args.shor, attempts=args.attempts, save_evidence=args.save_evidence,
-                         keyless=not args.no_keyless)
+        report = analyze(args.input, args.public_key, shor=args.shor, max_bases=args.bases, save_evidence=args.save_evidence,
+                         private_key=args.private_key, classical=args.classical)
     except ValueError as err:
         print(f"error: {err}", file=sys.stderr)
         return 2
