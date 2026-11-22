@@ -20,7 +20,9 @@ from src import pqc_advisor as adv
 from src import risk_score as rs
 from stego_analyzer import estimate as est
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+PREVIEW_CHARS = 160
+MAX_TEXT_CHARS = 20000
 LIMITS = [
     "Only the two embedding formats of this project are understood (LSB of the image project, XOR-LSB of the video "
     "project's embedder, both with a 32-bit length header and text payload). Anything else is reported as not recognised.",
@@ -54,7 +56,8 @@ def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None
         cands = ident["modulus_bits_candidates"]
         cases = [(f"RSA {b} bits", {"f1_kind": "shor", "modulus_bits": b, "f4_level": ident["f4_level"], "f6_kind": "keyless"})
                  for b in cands]
-        basis = ("exact modulus from the public key" if ident["modulus_source"] == "public key"
+        basis = (("exact modulus from the public key" if ident["modulus_source"] == "public key"
+                  else "exact modulus from the private key you gave") if ident.get("modulus")
                  else "estimate: scored over every candidate modulus size; the headline is the worst case")
     scored = [(name, inputs, rs.score_layer(inputs, a, w)) for name, inputs in cases]
     name, inputs, head = max(scored, key=lambda t: t[2]["overall"])
@@ -68,14 +71,34 @@ def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None
 
 
 def estimate_for(ident: dict) -> dict | None:
-    """Labelled estimate for non-toy RSA: 2n + 3 logical qubits for the headline (largest) candidate size."""
+    """The project's labelled estimate (stego_analyzer/estimate.py) for RSA. With the public key (or the private key you gave)
+    the modulus is exact - a toy modulus then gets no estimate at all, since the Shor stage attacks it directly (state
+    "toy_use_shor_stage"). Without a key the headline is the largest candidate size."""
     if ident["kind"] != "rsa_blocks":
         return None
-    bits = max(ident["modulus_bits_candidates"])
-    e = est.estimate_shor(bits)                 # the project's one estimate function (stego_analyzer/estimate.py)
-    return {"modulus_bits": bits, "logical_qubits": e["logical_qubits_beauregard"], "formula": "2n + 3 (Beauregard)",
-            "logical_qubits_gidney_ekera": e["logical_qubits_gidney_ekera"],
-            "label": "estimate, not run: logical qubits only, no error-correction overhead", "source": "stego_analyzer/estimate.py"}
+    e = est.estimate_for_modulus(ident["modulus"]) if ident.get("modulus") else est.estimate_shor(max(ident["modulus_bits_candidates"]))
+    if e.get("state") == "vulnerable_estimate":
+        e = dict(e, logical_qubits=e["logical_qubits_beauregard"])          # alias for the simpler callers (the page, the CSV)
+    return e
+
+
+def extracted_for(detection: dict, ident: dict | None) -> dict:
+    """The hidden data exactly as found: text, a preview, and (for RSA) the first few ciphertext blocks.
+
+    For plain text this "text" IS the hidden message (nothing is encrypted); for RSA or a hybrid blob it is the
+    ciphertext, never the decrypted message."""
+    text = detection["payload"].decode("ascii", errors="replace")
+    text_truncated = len(text) > MAX_TEXT_CHARS
+    if text_truncated:
+        text = text[:MAX_TEXT_CHARS]
+    blocks_preview = None
+    if ident and ident.get("kind") == "rsa_blocks" and ident.get("block_hex_width"):
+        width = ident["block_hex_width"]
+        cut = min(len(text), 8 * width)
+        blocks_preview = {"hex_width": width, "count": ident.get("blocks"), "first": [text[i:i + width] for i in range(0, cut, width)]}
+    return {"text": text, "preview": text[:PREVIEW_CHARS], "preview_truncated": len(text) > PREVIEW_CHARS,
+            "text_truncated": text_truncated, "bytes": detection["length"], "kind": detection["kind"],
+            "damaged": detection["damaged"], "blocks_preview": blocks_preview}
 
 
 def recommendation_for(ident: dict) -> dict | None:
@@ -98,12 +121,13 @@ def recommendation_for(ident: dict) -> dict | None:
 
 # ----------------------------------------------------------------------------------------------- report
 def build_report(file_info: dict, detection: dict | None, ident: dict | None, quantum: dict, error: dict | None = None,
-                 assumptions: dict | None = None, keyless: dict | None = None) -> dict:
+                 assumptions: dict | None = None, keyless: dict | None = None, owner: dict | None = None,
+                 classical: dict | None = None) -> dict:
     """Assemble the report. `error` ({"reason", "message"}) when the input could not be read at all."""
     report = {"schema_version": SCHEMA_VERSION, "generated": datetime.date.today().isoformat(), "input": file_info,
               "limits": LIMITS}
     if error:
-        report.update(status="unrecognised", headline=f"Not analysed: {error['message']}", method=None, cipher=None,
+        report.update(status="unrecognised", headline=f"Not analysed: {error['message']}", method=None, cipher=None, extracted=None,
                       quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
                       recommendation=None, error=error)
         return report
@@ -112,15 +136,18 @@ def build_report(file_info: dict, detection: dict | None, ident: dict | None, qu
     report["method"] = method
     if detection["method"] == "none":
         report.update(status="unrecognised", headline="No hidden data recognised (this does not prove the image is clean)",
-                      cipher=None, quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None,
-                      recommendation=None)
+                      cipher=None, extracted=None, quantum={"status": "not_applicable", "label": "no payload"}, estimate=None,
+                      risk=None, recommendation=None)
     elif detection["method"] == "ambiguous":
-        report.update(status="unrecognised", headline="Both mechanisms fit; the image is ambiguous", cipher=None,
+        report.update(status="unrecognised", headline="Both mechanisms fit; the image is ambiguous", cipher=None, extracted=None,
                       quantum={"status": "not_applicable", "label": "no payload"}, estimate=None, risk=None, recommendation=None)
     else:
         report["cipher"] = ident
+        report["extracted"] = extracted_for(detection, ident)
         report["quantum"] = quantum
         report["keyless"] = keyless
+        report["owner"] = owner
+        report["classical"] = classical
         report["estimate"] = estimate_for(ident)
         report["risk"] = risk_for(ident, assumptions)
         report["recommendation"] = recommendation_for(ident)
@@ -138,11 +165,31 @@ def summary_rows(report: dict) -> list:
     if report.get("method"):
         m = report["method"]
         rows += [("method", m["name"]), ("hidden bytes", m["hidden_bytes"]), ("payload damaged", m["damaged"])]
+    if report.get("extracted"):
+        x = report["extracted"]
+        rows.append(("hidden data (as found)", x["preview"] + (" ..." if x["preview_truncated"] else "")))
     if report.get("cipher"):
         c = report["cipher"]
-        rows += [("cipher", c["label"]), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
+        rows += [("cipher", c["label"]), ("confidence", c.get("confidence")), ("modulus bits", c["modulus_bits"] if c["modulus_bits"] else
                                          (", ".join(map(str, c["modulus_bits_candidates"][:8])) or None)),
                  ("modulus source", c["modulus_source"]), ("padding", c["padding_hint"])]
+    o = report.get("owner")
+    if o:
+        rows.append(("message (owner mode)", o["message"]) if o["status"] == "decrypted" else ("owner mode", o["note"]))
+    k = report.get("classical")
+    c = report.get("cipher") or {}
+    if (k and k["status"] == "not_requested" and c.get("kind") == "rsa_blocks" and c.get("modulus") and c.get("key_matches")
+            and 35 < c["modulus"] and c["modulus_bits"] <= 64):
+        rows.append(("classical attack", f"not requested: this modulus is only {c['modulus_bits']} bits and an ordinary computer can factor it "
+                                         f"(use --classical, or the classical box on the page, to recover the message)"))
+    if k and k["status"] not in ("not_requested", "not_applicable"):
+        rows.append(("classical attack", f"{k['status']}: {k['label']}"))
+        if k["factors"]:
+            rows.append(("classical factors", f"{k['factors'][0]} x {k['factors'][1]} (found in {k['seconds']} s)"))
+        if k["message"] is not None:
+            rows.append(("message (classical attack)", k["message"]))
+        elif k["note"]:
+            rows.append(("classical note", k["note"]))
     q = report.get("quantum")
     if q:
         rows += [("quantum stage", q["status"]), ("quantum label", q.get("label"))]
@@ -166,7 +213,12 @@ def summary_rows(report: dict) -> list:
                          (f", factors {qc['factors'][0]} x {qc['factors'][1]}, {qc.get('label')}" if qc.get("factors") else "")))
     if report.get("estimate"):
         e = report["estimate"]
-        rows += [("estimate", f"{e['logical_qubits']} logical qubits for a {e['modulus_bits']}-bit modulus ({e['label']})")]
+        if e.get("state") == "toy_use_shor_stage":
+            rows.append(("estimate", e["label"]))
+        else:
+            rows += [("estimate", f"{e['logical_qubits_beauregard']} logical qubits (2n + 3) for a {e['modulus_bits']}-bit modulus; "
+                                  f"{e['logical_qubits_gidney_ekera']} by the Gidney-Ekera formula"),
+                     ("estimate label", e["label"])]
     if report.get("risk"):
         r = report["risk"]
         rows += [("risk quantum %", r["quantum"]), ("risk classical %", r["classical"]), ("risk overall %", r["overall"]),
