@@ -74,24 +74,6 @@ if q.get("status") == "run":
                   + (f"; message recovered: {q['message']!r}" if q.get("message") is not None else ""))
 elif q.get("status") in ("not_run", "failed"):
     right.info(q["label"])
-
-kl = report.get("keyless")
-if kl:
-    if kl.get("message") is not None:
-        box = right.success if kl["status"] == "recovered" else right.warning
-        box(("Message read without the key" if kl["status"] == "recovered" else "Best guess without the key")
-            + f": {kl['message']!r}. {kl['label']}.")
-        top = kl["candidates"][0]
-        right.caption(f"Key found by the search: n = {top['n']} = {top['p']} x {top['q']}, "
-                      + (f"e = {top['e']}" if top["e_known"] else f"equivalent e = {top['e']}"))
-        qc = kl.get("quantum_confirmation")
-        if qc:
-            (right.success if qc["confirmed"] else right.warning)(
-                "Shor confirmation: " + ("confirmed" if qc["confirmed"] else f"not confirmed ({qc['state']})")
-                + (f", factors {qc['factors'][0]} x {qc['factors'][1]}" if qc.get("factors") else ""))
-    else:
-        right.info(f"Key-free search: {kl['status']}. " + " ".join(kl.get("notes") or []))
-
 k = report.get("classical") or {}
 if k.get("status") == "broken":
     st.success(f"{k['label']}: n = {k['factors'][0]} x {k['factors'][1]} in {k['seconds']} s. The hidden message is:")

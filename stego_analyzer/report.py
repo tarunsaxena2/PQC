@@ -71,9 +71,14 @@ def risk_for(ident: dict, assumptions: dict | None = None, w: dict | None = None
 
 
 def estimate_for(ident: dict) -> dict | None:
+<<<<<<< HEAD
     """The project's labelled estimate (stego_analyzer/estimate.py) for RSA. With the public key (or the private key you gave)
     the modulus is exact - a toy modulus then gets no estimate at all, since the Shor stage attacks it directly (state
     "toy_use_shor_stage"). Without a key the headline is the largest candidate size."""
+=======
+    """The project's labelled estimate (stego_analyzer/estimate.py) for RSA. With the public key the modulus is exact (a toy
+    modulus gets no estimate: the Shor stage attacks it); without it the headline is the largest candidate size."""
+>>>>>>> eb3180ef6dd7c75f51a7d249361440f754e408c9
     if ident["kind"] != "rsa_blocks":
         return None
     e = est.estimate_for_modulus(ident["modulus"]) if ident.get("modulus") else est.estimate_shor(max(ident["modulus_bits_candidates"]))

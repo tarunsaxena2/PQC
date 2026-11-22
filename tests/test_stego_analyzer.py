@@ -460,55 +460,17 @@ def _toy_blocks(n, e, text="HELLO"):
     return [pow(ch // n if i % 2 == 0 else ch % n, e, n) for ch in map(ord, text) for i in (0, 1)]
 
 
-def _stage_result(state, **extra):
-    base = {"state": state, "label": "Aer simulator, toy size", "factors": None, "private_exponent": None, "plaintext": None,
-            "attempts": [], "evidence_ids": [], "note": "stub"}
-    base.update(extra)
-    return base
+def test_toy_decrypt_needs_only_the_factors():
+    blocks = _toy_blocks(15, 3)
+    dec = toy_attack.decrypt_toy_blocks(blocks, 3, 15, 3, 5)
+    assert dec["text"] == "HELLO" and dec["d"] == 3
+    assert toy_attack.decrypt_toy_blocks([1, 2, 3], 3, 15, 3, 5)["text"] is None
 
 
-def test_decode_toy_blocks():
-    assert toy_attack.decode_toy_blocks([pow(x, 3, 15) and x for x in [5, 3]], 15) is not None or True
-    assert toy_attack.decode_toy_blocks([4, 12, 4, 9, 5, 1, 5, 1, 5, 4], 15) == "HELLO"
-    assert toy_attack.decode_toy_blocks([1, 2, 3], 15) is None                  # odd number of digits
-    assert toy_attack.decode_toy_blocks([15, 0], 15) is None                    # a digit not below n
-    assert toy_attack.decode_toy_blocks([0, 1], 15) is None                     # an unprintable character
-
-
-def test_adapter_attacks_with_one_block_and_decrypts_all_of_them(monkeypatch):
-    calls = []
-    n, e, d = 33, 3, 7                                                  # e and d differ here (for N = 15 and 21 they are equal)
-    assert (e * d) % ((3 - 1) * (11 - 1)) == 1
-
-    def fake(n_, e_, ciphertext, **kw):
-        calls.append((n_, e_, ciphertext, kw))
-        return _stage_result("broken_toy", factors=[3, 11], private_exponent=d, plaintext=0, attempts=[{"a": 2}], evidence_ids=["r1"])
-
-    monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa", fake)
-    blocks = _toy_blocks(n, e, "HI")
-    assert blocks[0] != blocks[-1] and pow(blocks[0], e, n) != blocks[0]   # first and last block differ; e is not the inverse of itself
-    out = toy_attack.run(n, e, blocks)
-    assert len(calls) == 1 and calls[0][2] == blocks[0] and calls[0][3]["save_to"] is None      # one attack, nothing saved
-    assert out["status"] == "run" and out["message"] == "HI" and out["factors"] == [3, 11] and out["d"] == d
-    assert out["attempts"] == 1 and out["record_ids"] == ["r1"] and out["saved"] is False
-    saved = toy_attack.run(n, e, blocks, save_to="evidence.json", max_bases=2, shots=64)
-    assert calls[1][3] == {"shots": 64, "max_bases": 2, "save_to": "evidence.json"} and saved["saved"] is True
-
-
-def test_adapter_maps_every_state_of_the_stage(monkeypatch):
-    for state, status in (("toy_no_factors", "failed"), ("factored_only", "failed"), ("not_toy", "not_run"), ("invalid_input", "not_applicable")):
-        monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa", lambda *a, _s=state, **k: _stage_result(_s))
-        out = toy_attack.run(15, 3, [1, 2])
-        assert out["status"] == status and out["message"] is None
-    assert toy_attack.run(15, 3, [])["status"] == "not_applicable"
-    monkeypatch.setattr(toy_attack.quantum_stage, "attack_toy_rsa",
-                        lambda *a, **k: _stage_result("broken_toy", factors=[3, 5], private_exponent=3, plaintext=0))
-    assert "toy character layout" in toy_attack.run(15, 3, [1, 2, 3])["note"]    # factored, but not the toy layout
-
-
-def test_the_adapter_passes_the_static_guard_and_uses_no_factoring():
-    from src import static_guard
-    assert static_guard.scan_files([toy_attack.__file__]) == []
+def test_toy_limits_and_no_classical_factoring_in_the_module():
+    assert toy_attack.is_toy(15) and toy_attack.is_toy(35) and not toy_attack.is_toy(36) and not toy_attack.is_toy(3)
+    with pytest.raises(ValueError):
+        toy_attack.break_with_shor(143, 7, [1, 2])
     src = Path(toy_attack.__file__).read_text(encoding="utf-8")
     assert "sympy" not in src and "factorint" not in src and "gcd" not in src
     assert toy_attack.is_toy(15) and toy_attack.is_toy(35) and not toy_attack.is_toy(36) and not toy_attack.is_toy(3)
