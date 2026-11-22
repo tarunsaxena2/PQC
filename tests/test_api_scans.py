@@ -117,7 +117,8 @@ def test_get_scan_returns_the_row(api_client):
     headers = register(api_client)
     scan_id = _upload(api_client, headers, _project(api_client, headers), make_zip(GOOD)).json()["id"]
     r = api_client.get("/scans/%d" % scan_id, headers=headers)
-    assert r.status_code == 200 and r.json()["status"] == "queued" and r.json()["id"] == scan_id
+    assert r.status_code == 200 and r.json()["id"] == scan_id
+    assert r.json()["status"] in ("queued", "running", "done")      # the background scan has usually finished already
 
 
 def test_upload_needs_a_login(api_client):
@@ -193,3 +194,42 @@ def test_two_uploads_get_separate_folders(api_client):
     assert a != b
     assert os.path.exists(os.path.join(uploads.source_dir(a), "a.py"))
     assert not os.path.exists(os.path.join(uploads.source_dir(a), "b.py"))
+
+
+# ---------- Day 4: the scan runs in the background ----------
+# The test client finishes background tasks before it returns, so after the upload the scan is already done.
+
+def test_scan_runs_in_the_background_and_ends_done(api_client):
+    headers = register(api_client)
+    pid = _project(api_client, headers)
+    r = _upload(api_client, headers, pid, make_zip(GOOD))
+    assert r.json()["status"] == "queued"                           # the upload response is taken before the task runs
+    s = api_client.get("/scans/%d" % r.json()["id"], headers=headers).json()
+    assert s["status"] == "done" and s["progress"] == 100 and s["error"] is None
+    assert s["total_findings"] >= 1 and 0 < s["risk_score"] <= 100
+
+
+def test_scan_of_a_project_without_crypto_finishes_with_zero_findings(api_client):
+    headers = register(api_client)
+    r = _upload(api_client, headers, _project(api_client, headers), make_zip({"a.py": b"print('hi')\n"}))
+    s = api_client.get("/scans/%d" % r.json()["id"], headers=headers).json()
+    assert s["status"] == "done" and s["total_findings"] == 0 and s["risk_score"] == 0.0
+
+
+def test_a_failed_scan_reports_its_error_through_the_api(api_client, monkeypatch):
+    def boom(root):
+        raise RuntimeError("detector exploded")
+
+    monkeypatch.setattr("src.scanner.scan", boom)
+    headers = register(api_client)
+    r = _upload(api_client, headers, _project(api_client, headers), make_zip(GOOD))
+    assert r.status_code == 202                                     # the upload itself was fine
+    resp = api_client.get("/scans/%d" % r.json()["id"], headers=headers)
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "failed" and "detector exploded" in resp.json()["error"]
+
+
+def test_the_uploaded_files_stay_after_the_scan(api_client):
+    headers = register(api_client)
+    scan_id = _upload(api_client, headers, _project(api_client, headers), make_zip(GOOD)).json()["id"]
+    assert os.path.exists(os.path.join(uploads.source_dir(scan_id), "proj", "auth", "keys.py"))

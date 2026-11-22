@@ -13,7 +13,7 @@ def api_client(tmp_path, monkeypatch):
     from sqlalchemy.orm import sessionmaker
     from sqlalchemy.pool import StaticPool
 
-    from backend import models, uploads  # noqa: F401  (models registers the tables)
+    from backend import models, scan_runner, uploads  # noqa: F401  (models registers the tables)
     from backend.db import Base, get_db
     from backend.main import app
 
@@ -30,6 +30,7 @@ def api_client(tmp_path, monkeypatch):
             db.close()
 
     app.dependency_overrides[get_db] = override_get_db
+    monkeypatch.setattr(scan_runner, "SessionLocal", Session)       # the background task uses the test database too
     yield TestClient(app)
     app.dependency_overrides.clear()
     engine.dispose()

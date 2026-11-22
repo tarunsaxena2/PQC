@@ -1,17 +1,17 @@
 """
 Scan endpoints.
 
-Day 3: uploading a ZIP creates a real scan row (status "queued") and extracts the code safely;
-GET /scans/{id} reads the row. Day 4 runs the scan in the background and moves the status along.
-GET /scans/{id}/findings still returns mock data until Day 5.
+Day 3: uploading a ZIP creates a real scan row (status "queued") and extracts the code safely.
+Day 4: the scan then runs as a background task (backend/scan_runner.py) and GET /scans/{id} shows its status
+and progress. GET /scans/{id}/findings still returns mock data until Day 5 (the findings are already stored).
 """
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import mock_data, models, uploads
+from .. import mock_data, models, scan_runner, uploads
 from ..db import get_db
 from ..deps import get_current_user
 from ..schemas import FindingList, Scan, Severity
@@ -25,9 +25,10 @@ def _own_project(db, user, project_id):
 
 
 @router.post("/projects/{project_id}/scans", response_model=Scan, status_code=status.HTTP_202_ACCEPTED)
-def create_scan(project_id: int, file: UploadFile = File(...),
+def create_scan(project_id: int, background_tasks: BackgroundTasks, file: UploadFile = File(...),
                 user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Upload a ZIP of the project. Returns the new scan with status `queued`.
+    """Upload a ZIP of the project. Returns the new scan with status `queued`; the scan then runs in the
+    background (queued, running, done or failed). Poll GET /scans/{id}.
 
     400: not a zip, empty, or unsafe (zip-slip, symlink, zip bomb, too many files). 413: too large."""
     project = _own_project(db, user, project_id)
@@ -49,6 +50,7 @@ def create_scan(project_id: int, file: UploadFile = File(...),
         uploads.remove_scan_files(scan.id)
         raise
     db.refresh(scan)
+    background_tasks.add_task(scan_runner.run_scan, scan.id)
     return scan
 
 

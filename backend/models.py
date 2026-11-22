@@ -48,6 +48,7 @@ class Scan(Base):
     status: Mapped[str] = mapped_column(String(10), default="queued")      # queued, running, done, failed
     progress: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    warning: Mapped[Optional[str]] = mapped_column(Text, nullable=True)       # e.g. partial scan (time limit)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     total_findings: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     risk_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)

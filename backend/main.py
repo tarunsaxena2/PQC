@@ -11,8 +11,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import uploads
-from .db import init_db
+from . import scan_runner, uploads
+from .db import SessionLocal, init_db
 from .routers import auth, findings, health, projects, scans
 from .security import USING_DEV_SECRET
 
@@ -20,6 +20,8 @@ from .security import USING_DEV_SECRET
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    with SessionLocal() as db:
+        scan_runner.fail_interrupted_scans(db)
     if USING_DEV_SECRET:
         logging.getLogger("uvicorn.error").warning(
             "PQC_SECRET_KEY is not set: using the built-in development secret. Set it before deploying.")
@@ -28,9 +30,9 @@ async def lifespan(app):
 
 app = FastAPI(
     title="PQC Migration Advisor API",
-    version="0.3.0",
+    version="0.4.0",
     description=("Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. "
-                 "Accounts, projects and ZIP upload are real; findings still return mock data."),
+                 "Accounts, projects, ZIP upload and background scans are real; the findings endpoints still return mock data."),
     lifespan=lifespan,
 )
 

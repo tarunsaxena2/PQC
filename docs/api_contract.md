@@ -28,8 +28,8 @@ The mapping lives in one place: `backend/engine_adapter.py`.
 | POST `/auth/signup`, `/auth/login`, GET `/auth/me` | Login | Day 2 (done) |
 | GET, POST `/projects` | Projects | Day 2 (done) |
 | POST `/projects/{id}/scans` (ZIP upload) | New Scan | Day 3 (done) |
-| GET `/scans/{id}` (status, progress) | New Scan | row is real (Day 3); status moves on Day 4 |
-| GET `/scans/{id}/findings?severity=&file=` | Findings | Day 5 |
+| GET `/scans/{id}` (status, progress) | New Scan | Day 4 (done) |
+| GET `/scans/{id}/findings?severity=&file=` | Findings | Day 5 (findings are already stored by Day 4) |
 | GET `/findings/{id}` | Finding detail | Day 5, filled in Week 2 Day 4 |
 
 Scan status: `queued`, `running`, `done`, `failed`. Later endpoints (migrate, history, roadmap,
@@ -64,3 +64,21 @@ It is only ever read, never run. The server path is not part of the response.
 | 422 | no `file` field |
 
 The checks are the engine's `safe_extract_zip` (`src/ingest.py`), shared with the Streamlit app. `GET /scans/{id}` returns the scan only to its owner.
+
+## Background scan (Day 4)
+
+After the upload returns `202`, the scan runs as a background task (`backend/scan_runner.py`). Poll `GET /scans/{id}` every 2 seconds.
+
+| status | progress | meaning |
+|---|---|---|
+| `queued` | 0 | uploaded, waiting |
+| `running` | 5 to 80 | the engine is scanning |
+| `done` | 100 | finished. `total_findings` and `risk_score` (0-100) are set. `warning` is set if the scan hit the 60-second limit and the results are partial. |
+| `failed` | as reached | `error` holds a short message to show the user |
+
+`risk_score` is one number per scan: 0.7 x the worst finding + 0.3 x the average finding, with the weights read from
+`data/risk_weights.json` (the engine's project rule). A scan with no findings scores 0.0. Findings are saved to the database in the same step.
+
+The extracted code stays on disk after the scan, because the migrate step (Week 3) needs the original files.
+The scan runs inside the web server process. If the server restarts while a scan is queued or running, that scan is marked
+`failed` ("The server restarted...") at the next start instead of staying `running` forever.
