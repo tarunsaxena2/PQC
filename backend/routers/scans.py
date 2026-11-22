@@ -1,12 +1,13 @@
-"""Scan endpoints. MOCK on Day 1. Upload = Day 3, background task = Day 4, findings = Day 5."""
+"""Scan endpoints. Login required (Day 2); data is still MOCK. Upload = Day 3, background task = Day 4, findings = Day 5."""
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from .. import mock_data
+from ..deps import get_current_user
 from ..schemas import FindingList, Scan, Severity
 
-router = APIRouter(tags=["scans"])
+router = APIRouter(tags=["scans"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("/projects/{project_id}/scans", response_model=Scan, status_code=status.HTTP_202_ACCEPTED)

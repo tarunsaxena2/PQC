@@ -1,7 +1,7 @@
 """Week 1, Day 1: the API contract and the engine adapter.
 
-The adapter tests need only the engine. The API tests are skipped when FastAPI is not
-installed (pip install -r requirements-backend.txt).
+The adapter tests need only the engine. The API tests are skipped when the web packages are not
+installed (pip install -r requirements-backend.txt). Scans and findings need a login since Day 2.
 """
 import os
 
@@ -57,49 +57,40 @@ def test_adapter_on_demo_repo():
         assert all(k in d for k in CONTRACT)
 
 
-# ---------- API (needs fastapi + httpx) ----------
+# ---------- API (needs the web packages; fixtures are in conftest.py) ----------
 
-@pytest.fixture(scope="module")
-def client():
-    pytest.importorskip("fastapi")
-    pytest.importorskip("httpx")
-    from fastapi.testclient import TestClient
-    from backend.main import app
-    return TestClient(app)
-
-
-def test_docs_and_openapi_are_served(client):
-    assert client.get("/docs").status_code == 200
-    paths = client.get("/openapi.json").json()["paths"]
-    for p in ("/auth/signup", "/auth/login", "/projects", "/projects/{project_id}/scans",
+def test_docs_and_openapi_are_served(api_client):
+    assert api_client.get("/docs").status_code == 200
+    paths = api_client.get("/openapi.json").json()["paths"]
+    for p in ("/auth/signup", "/auth/login", "/auth/me", "/projects", "/projects/{project_id}/scans",
               "/scans/{scan_id}", "/scans/{scan_id}/findings", "/findings/{finding_id}"):
         assert p in paths
 
 
-def test_finding_contract_is_frozen(client):
+def test_finding_contract_is_frozen(api_client):
     from backend.schemas import FINDING_CONTRACT_FIELDS
     assert FINDING_CONTRACT_FIELDS == CONTRACT
-    schema = client.get("/openapi.json").json()["components"]["schemas"]["Finding"]
+    schema = api_client.get("/openapi.json").json()["components"]["schemas"]["Finding"]
     for field in CONTRACT:
         assert field in schema["properties"]
         assert field in schema["required"]
 
 
-def test_mock_findings_match_schema_and_filter(client):
-    body = client.get("/scans/1/findings").json()
+def test_mock_findings_match_schema_and_filter(auth_client):
+    body = auth_client.get("/scans/1/findings").json()
     assert body["total"] == len(body["items"]) == 3
     for item in body["items"]:
         assert all(k in item for k in CONTRACT)
-    high = client.get("/scans/1/findings", params={"severity": "High"}).json()
+    high = auth_client.get("/scans/1/findings", params={"severity": "High"}).json()
     assert high["total"] == 2 and all(i["severity"] == "High" for i in high["items"])
-    java = client.get("/scans/1/findings", params={"file": "java"}).json()
+    java = auth_client.get("/scans/1/findings", params={"file": "java"}).json()
     assert java["total"] == 1
 
 
-def test_unknown_ids_return_404(client):
-    assert client.get("/scans/999").status_code == 404
-    assert client.get("/findings/999").status_code == 404
+def test_unknown_ids_return_404(auth_client):
+    assert auth_client.get("/scans/999").status_code == 404
+    assert auth_client.get("/findings/999").status_code == 404
 
 
-def test_bad_signup_is_rejected(client):
-    assert client.post("/auth/signup", json={"email": "nope", "password": "short"}).status_code == 422
+def test_bad_signup_is_rejected(api_client):
+    assert api_client.post("/auth/signup", json={"email": "nope", "password": "short"}).status_code == 422

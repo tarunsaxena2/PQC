@@ -81,6 +81,14 @@ if k.get("status") == "broken":
     st.caption("Only the public key was used. This is why a key this small does not protect the message.")
 elif k.get("status") in ("failed", "not_attempted"):
     st.info(f"Classical attack: {k['note']}")
+kl = report.get("keyless")
+if kl and kl.get("message") is not None:
+    if kl["status"] == "recovered":
+        st.success(f"Message read without the key ({kl['label']}): {kl['message']}")
+    else:
+        st.warning(f"Best guess without the key ({kl['label']}), other readable texts also fit: {kl['message']}")
+    for note in kl.get("notes") or []:
+        st.caption(str(note))
 cipher = report.get("cipher") or {}
 if (not classical and cipher.get("kind") == "rsa_blocks" and cipher.get("modulus") and not cipher.get("key_matches") is False
         and cipher["modulus_bits"] <= 64 and cipher["modulus"] > 35):
