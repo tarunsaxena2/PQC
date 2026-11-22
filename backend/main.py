@@ -9,7 +9,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
+from . import uploads
 from .db import init_db
 from .routers import auth, findings, health, projects, scans
 from .security import USING_DEV_SECRET
@@ -26,12 +28,23 @@ async def lifespan(app):
 
 app = FastAPI(
     title="PQC Migration Advisor API",
-    version="0.2.0",
+    version="0.3.0",
     description=("Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. "
-                 "Accounts and projects are real (Day 2); scans and findings still return mock data."),
+                 "Accounts, projects and ZIP upload are real; findings still return mock data."),
     lifespan=lifespan,
 )
 
+@app.middleware("http")
+async def reject_huge_bodies(request, call_next):
+    """Refuse an oversized upload from its Content-Length header, before the body is read.
+    (The upload code also counts the real size, which covers chunked uploads without the header.)"""
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > uploads.MAX_UPLOAD_BYTES + 1024 * 1024:
+        return JSONResponse(status_code=413, content={"detail": "upload is too large"})
+    return await call_next(request)
+
+
+# Added after the size check, so CORS wraps it and the browser can read a 413.
 # The Vite dev server (React) runs on :5173.
 app.add_middleware(
     CORSMiddleware,

@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ScanStatus(str, Enum):
@@ -13,6 +13,8 @@ class ScanStatus(str, Enum):
 
 
 class Scan(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     project_id: int
     status: ScanStatus

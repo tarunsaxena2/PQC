@@ -27,8 +27,8 @@ The mapping lives in one place: `backend/engine_adapter.py`.
 |---|---|---|
 | POST `/auth/signup`, `/auth/login`, GET `/auth/me` | Login | Day 2 (done) |
 | GET, POST `/projects` | Projects | Day 2 (done) |
-| POST `/projects/{id}/scans` (ZIP upload) | New Scan | Day 3 |
-| GET `/scans/{id}` (status, progress) | New Scan | Day 4 |
+| POST `/projects/{id}/scans` (ZIP upload) | New Scan | Day 3 (done) |
+| GET `/scans/{id}` (status, progress) | New Scan | row is real (Day 3); status moves on Day 4 |
 | GET `/scans/{id}/findings?severity=&file=` | Findings | Day 5 |
 | GET `/findings/{id}` | Finding detail | Day 5, filled in Week 2 Day 4 |
 
@@ -45,5 +45,22 @@ reports, ML-KEM demo) are added in Weeks 3-4 with their own schemas.
 
 ## Data
 
-`/projects` and `/auth/*` use the database (`backend/models.py`: users, projects, scans, findings; SQLite file `pqc_web.db`,
-or `PQC_DATABASE_URL`). Scans and findings still return fixed mock data (`backend/mock_data.py`) until Days 3-5, but they already require a login.
+`/projects`, `/auth/*`, the upload and `GET /scans/{id}` use the database (`backend/models.py`: users, projects, scans, findings; SQLite file `pqc_web.db`,
+or `PQC_DATABASE_URL`). Findings still return fixed mock data (`backend/mock_data.py`) until Day 5, but they already require a login.
+
+## ZIP upload (Day 3)
+
+`POST /projects/{project_id}/scans` takes a multipart form with one field, `file` (the zip). It returns `202` and the new scan
+(`status: "queued"`, `progress: 0`). The code is extracted to `backend/uploads/scan_<id>/src/` (`PQC_UPLOAD_DIR` changes the root).
+It is only ever read, never run. The server path is not part of the response.
+
+| Status | When |
+|---|---|
+| 202 | accepted, scan row created |
+| 400 | not a zip, empty, encrypted, zip-slip (`../`, absolute path, drive letter), symlink, zip bomb, or too many files. The `detail` text is safe to show. A rejected upload leaves no scan row and no files. |
+| 401 | missing or invalid token |
+| 404 | the project does not exist or belongs to someone else |
+| 413 | larger than the limit (50 MB, `PQC_MAX_UPLOAD_MB`). Refused from the `Content-Length` header before the body is read, and again by counting the real bytes. |
+| 422 | no `file` field |
+
+The checks are the engine's `safe_extract_zip` (`src/ingest.py`), shared with the Streamlit app. `GET /scans/{id}` returns the scan only to its owner.
