@@ -32,3 +32,7 @@ day*_out.txt
 full_out.txt
 legacy_log.txt
 data/labels_backup/
+
+# web API (Week 1)
+pqc_web.db
+backend/uploads/

@@ -1,5 +1,6 @@
 # Development and CI: everything in the app, plus the tools only the tests use.
 -r requirements.txt
+-r requirements-backend.txt
 pytest>=8.0,<9
 pypdf>=5.0,<7          # tests read the exported PDF back
 jsonschema>=4.20,<5    # tests validate the CBOM and the CycloneDX export against their schemas
