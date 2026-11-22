@@ -11,7 +11,7 @@ from functools import lru_cache
 import bcrypt
 import jwt
 
-SECRET_KEY = os.environ.get("PQC_SECRET_KEY", "dev-only-secret-change-me")
+SECRET_KEY = os.environ.get("PQC_SECRET_KEY", "dev-only-secret-change-me-before-deploying-0123456789")
 USING_DEV_SECRET = "PQC_SECRET_KEY" not in os.environ
 ALGORITHM = "HS256"
 ACCESS_TOKEN_MINUTES = int(os.environ.get("PQC_TOKEN_MINUTES", "60"))

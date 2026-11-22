@@ -118,7 +118,7 @@ def test_token_signed_with_another_secret_is_rejected(api_client):
     import jwt
     register(api_client)
     now = datetime.now(timezone.utc)
-    forged = jwt.encode({"sub": "1", "exp": now + timedelta(hours=1)}, "some other secret", algorithm="HS256")
+    forged = jwt.encode({"sub": "1", "exp": now + timedelta(hours=1)}, "x" * 40, algorithm="HS256")
     assert api_client.get("/projects", headers={"Authorization": "Bearer " + forged}).status_code == 401
 
 
