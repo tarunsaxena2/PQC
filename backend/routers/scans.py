@@ -3,7 +3,7 @@ Scan endpoints.
 
 Day 3: uploading a ZIP creates a real scan row (status "queued") and extracts the code safely.
 Day 4: the scan then runs as a background task (backend/scan_runner.py) and GET /scans/{id} shows its status
-and progress. GET /scans/{id}/findings still returns mock data until Day 5 (the findings are already stored).
+and progress. Day 5: GET /scans/{id}/findings reads the stored findings (severity and file filters).
 """
 from typing import Optional
 
@@ -11,7 +11,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Qu
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import mock_data, models, scan_runner, uploads
+from .. import finding_views, models, scan_runner, uploads
 from ..db import get_db
 from ..deps import get_current_user
 from ..schemas import FindingList, Scan, Severity
@@ -54,11 +54,16 @@ def create_scan(project_id: int, background_tasks: BackgroundTasks, file: Upload
     return scan
 
 
+def _own_scan(db, user, scan_id):
+    """The scan, only if it belongs to one of the user's projects."""
+    return db.scalar(select(models.Scan).join(models.Project)
+                     .where(models.Scan.id == scan_id, models.Project.owner_id == user.id))
+
+
 @router.get("/scans/{scan_id}", response_model=Scan)
 def get_scan(scan_id: int, user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Polled every 2 seconds by the New Scan page."""
-    scan = db.scalar(select(models.Scan).join(models.Project)
-                     .where(models.Scan.id == scan_id, models.Project.owner_id == user.id))
+    scan = _own_scan(db, user, scan_id)
     if scan is None:
         raise HTTPException(status_code=404, detail="scan not found")
     return scan
@@ -67,13 +72,18 @@ def get_scan(scan_id: int, user: models.User = Depends(get_current_user), db: Se
 @router.get("/scans/{scan_id}/findings", response_model=FindingList)
 def list_findings(scan_id: int,
                   severity: Optional[Severity] = Query(None),
-                  file: Optional[str] = Query(None, description="substring of the file path")):
-    """MOCK until Day 5."""
-    if scan_id != mock_data.SCAN["id"]:
+                  file: Optional[str] = Query(None, description="substring of the file path, any case"),
+                  user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """The scan's findings, riskiest first (then by file and line). Empty until the scan is done."""
+    scan = _own_scan(db, user, scan_id)
+    if scan is None:
         raise HTTPException(status_code=404, detail="scan not found")
-    items = mock_data.FINDINGS
+    stmt = select(models.FindingRow).where(models.FindingRow.scan_id == scan.id)
     if severity is not None:
-        items = [f for f in items if f["severity"] == severity.value]
+        stmt = stmt.where(models.FindingRow.severity == severity.value)
     if file:
-        items = [f for f in items if file.lower() in f["file"].lower()]
-    return {"items": items, "total": len(items)}
+        stmt = stmt.where(models.FindingRow.file.ilike("%" + finding_views.like_escape(file) + "%", escape="\\"))
+    stmt = stmt.order_by(models.FindingRow.risk.desc(), models.FindingRow.file, models.FindingRow.line,
+                         models.FindingRow.id)
+    rows = db.scalars(stmt).all()
+    return {"items": [finding_views.to_finding(r) for r in rows], "total": len(rows)}

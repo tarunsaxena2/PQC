@@ -1,7 +1,8 @@
 """Week 1, Day 1: the API contract and the engine adapter.
 
 The adapter tests need only the engine. The API tests are skipped when the web packages are not
-installed (pip install -r requirements-backend.txt). Scans and findings need a login since Day 2.
+installed (pip install -r requirements-backend.txt). Everything except /docs needs a login (Day 2).
+The findings endpoints are tested with real scans in tests/test_api_findings.py.
 """
 import os
 
@@ -74,17 +75,6 @@ def test_finding_contract_is_frozen(api_client):
     for field in CONTRACT:
         assert field in schema["properties"]
         assert field in schema["required"]
-
-
-def test_mock_findings_match_schema_and_filter(auth_client):
-    body = auth_client.get("/scans/1/findings").json()
-    assert body["total"] == len(body["items"]) == 3
-    for item in body["items"]:
-        assert all(k in item for k in CONTRACT)
-    high = auth_client.get("/scans/1/findings", params={"severity": "High"}).json()
-    assert high["total"] == 2 and all(i["severity"] == "High" for i in high["items"])
-    java = auth_client.get("/scans/1/findings", params={"file": "java"}).json()
-    assert java["total"] == 1
 
 
 def test_unknown_ids_return_404(auth_client):

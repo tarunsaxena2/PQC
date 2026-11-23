@@ -29,8 +29,8 @@ The mapping lives in one place: `backend/engine_adapter.py`.
 | GET, POST `/projects` | Projects | Day 2 (done) |
 | POST `/projects/{id}/scans` (ZIP upload) | New Scan | Day 3 (done) |
 | GET `/scans/{id}` (status, progress) | New Scan | Day 4 (done) |
-| GET `/scans/{id}/findings?severity=&file=` | Findings | Day 5 (findings are already stored by Day 4) |
-| GET `/findings/{id}` | Finding detail | Day 5, filled in Week 2 Day 4 |
+| GET `/scans/{id}/findings?severity=&file=` | Findings | Day 5 (done) |
+| GET `/findings/{id}` | Finding detail | Day 5 (done); `chain` and `context` are filled in Week 2 Day 4 |
 
 Scan status: `queued`, `running`, `done`, `failed`. Later endpoints (migrate, history, roadmap,
 reports, ML-KEM demo) are added in Weeks 3-4 with their own schemas.
@@ -46,7 +46,7 @@ reports, ML-KEM demo) are added in Weeks 3-4 with their own schemas.
 ## Data
 
 `/projects`, `/auth/*`, the upload and `GET /scans/{id}` use the database (`backend/models.py`: users, projects, scans, findings; SQLite file `pqc_web.db`,
-or `PQC_DATABASE_URL`). Findings still return fixed mock data (`backend/mock_data.py`) until Day 5, but they already require a login.
+or `PQC_DATABASE_URL`). Findings are stored by the background scan (Day 4) and served from the database (Day 5).
 
 ## ZIP upload (Day 3)
 
@@ -82,3 +82,15 @@ After the upload returns `202`, the scan runs as a background task (`backend/sca
 The extracted code stays on disk after the scan, because the migrate step (Week 3) needs the original files.
 The scan runs inside the web server process. If the server restarts while a scan is queued or running, that scan is marked
 `failed` ("The server restarted...") at the next start instead of staying `running` forever.
+
+## Findings (Day 5)
+
+`GET /scans/{id}/findings` returns `{items, total}`, riskiest first (then file, then line). It is empty until the scan is `done`.
+Optional filters, which can be combined: `severity` (`Critical`, `High`, `Medium`, `Low`; anything else is 422) and `file`
+(a case-insensitive substring of the path; `%` and `_` mean themselves). A scan that is not yours is 404.
+
+`GET /findings/{id}` returns the finding plus `recommendation`, the engine's replacement advice for it (for example
+"ML-KEM (encryption/key exchange), ML-DSA (signatures)"). `chain` is `[]` and `context` is `null` until Week 2, Day 4.
+A finding that is not yours is 404.
+
+Run `python tools/week1_checkpoint.py` against a running server to check this whole flow end to end.
