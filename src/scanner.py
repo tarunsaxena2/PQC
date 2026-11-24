@@ -21,9 +21,11 @@ SCANNER_VERSION = "0.4.0"
 try:
     from key_size import extract_key_info
     from finding import finalize, default_project
+    from finding_filters import is_test_dir, without_import_findings
 except ImportError:
     from src.key_size import extract_key_info
     from src.finding import finalize, default_project
+    from src.finding_filters import is_test_dir, without_import_findings
 
 SCAN_EXTENSIONS = {
     ".py", ".java", ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".c", ".cpp", ".h", ".go", ".rs",
@@ -230,8 +232,10 @@ for _ext in SCAN_EXTENSIONS:
     register(_ext, _DEDICATED.get(_ext, detect_regex))
 
 
-def scan_file(path, root):
-    """Scan one file and return a list of finding dicts."""
+def scan_file(path, root, skip_python_imports=False):
+    """Scan one file and return a list of finding dicts.
+
+    skip_python_imports: for a .py file, drop findings on lines that only import a module (see finding_filters.py)."""
     # Skip oversized or unreadable files so one bad file cannot stop the scan.
     try:
         if os.path.getsize(path) > MAX_FILE_BYTES:
@@ -249,6 +253,8 @@ def scan_file(path, root):
     findings = []
     for fn in DETECTORS.get(os.path.splitext(path)[1].lower(), []):
         findings.extend(fn(rel_path, text))
+    if skip_python_imports and path.lower().endswith(".py"):
+        findings = without_import_findings(findings, text)
     # Contract fields every finding carries (later steps fill the real values).
     lang = LANGUAGE_BY_EXT.get(os.path.splitext(path)[1].lower(), "unknown")
     project = default_project(root)
@@ -283,6 +289,9 @@ class ScanOptions:
     skip_dirs: set = field(default_factory=lambda: set(SKIP_DIRS))
     skip_minified: bool = True
     time_limit_seconds: float = 60.0     # Day 28: stop a long scan and return what was found (None = no limit)
+    # Week 2 filters (src/finding_filters.py). Off here so every existing result is unchanged; the web app turns them on.
+    skip_test_dirs: bool = False         # do not scan tests/, fixtures/, mocks/ ... folders below the scan root
+    skip_python_imports: bool = False    # a Python line that only imports a module is not a finding
 
 
 @dataclass
@@ -327,7 +336,8 @@ def scan(path, options=None):
     else:
         todo = []
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in opts.skip_dirs]
+            dirnames[:] = [d for d in dirnames if d not in opts.skip_dirs
+                           and not (opts.skip_test_dirs and is_test_dir(d))]
             for name in sorted(filenames):
                 if os.path.splitext(name)[1].lower() in SCAN_EXTENSIONS:
                     todo.append((os.path.join(dirpath, name), root))
@@ -357,7 +367,7 @@ def scan(path, options=None):
         if too_big or (opts.skip_minified and _looks_minified(fpath)):
             res.files_skipped += 1
             continue
-        res.findings.extend(scan_file(fpath, base))
+        res.findings.extend(scan_file(fpath, base, skip_python_imports=opts.skip_python_imports))
         res.files_scanned += 1
         scanned.append((fpath, base))
     if java_token is not None:

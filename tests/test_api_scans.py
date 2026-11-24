@@ -217,7 +217,7 @@ def test_scan_of_a_project_without_crypto_finishes_with_zero_findings(api_client
 
 
 def test_a_failed_scan_reports_its_error_through_the_api(api_client, monkeypatch):
-    def boom(root):
+    def boom(root, options=None):
         raise RuntimeError("detector exploded")
 
     monkeypatch.setattr("src.scanner.scan", boom)

@@ -88,7 +88,7 @@ def test_status_is_running_while_the_engine_works(db, monkeypatch):
     scan = make_scan(db, {"a.py": "x = 1\n"})
     seen = {}
 
-    def fake_scan(root):
+    def fake_scan(root, options=None):
         seen["status"] = db.get(models.Scan, scan.id).status
         seen["progress"] = db.get(models.Scan, scan.id).progress
         return ScanResult(findings=[])
@@ -110,7 +110,7 @@ def test_uploaded_files_are_kept_for_the_migrate_step(db):
 def test_engine_crash_becomes_failed_with_a_message_and_no_findings(db, monkeypatch):
     scan = make_scan(db, {"a.py": "x = 1\n"})
 
-    def boom(root):
+    def boom(root, options=None):
         raise RuntimeError("detector exploded")
 
     monkeypatch.setattr("src.scanner.scan", boom)
@@ -148,7 +148,7 @@ def test_unknown_scan_id_does_nothing(db):
 def test_a_scan_that_hit_the_time_limit_is_done_with_a_warning(db, monkeypatch):
     from src.scanner import ScanResult
     scan = make_scan(db, {"a.py": "x = 1\n"})
-    monkeypatch.setattr("src.scanner.scan", lambda root: ScanResult(
+    monkeypatch.setattr("src.scanner.scan", lambda root, options=None: ScanResult(
         findings=[], timed_out=True, errors=["Scan stopped after 60 seconds: 5 of 9 files were not scanned"]))
     scan_runner.execute_scan(scan.id, db)
     db.refresh(scan)
@@ -164,3 +164,43 @@ def test_interrupted_scans_are_marked_failed_at_startup(db):
         db.refresh(s)
     assert queued.status == running.status == "failed" and "restarted" in queued.error
     assert done.status == "done" and done.error is None
+
+
+# ---------- the web filters ----------
+
+def test_the_runner_scans_with_the_web_filters_on(db, monkeypatch):
+    from src.scanner import ScanResult
+    scan = make_scan(db, {"a.py": "x = 1\n"})
+    seen = {}
+
+    def fake_scan(root, options=None):
+        seen["options"] = options
+        return ScanResult(findings=[])
+
+    monkeypatch.delenv("PQC_SKIP_TEST_DIRS", raising=False)
+    monkeypatch.delenv("PQC_SKIP_PYTHON_IMPORTS", raising=False)
+    monkeypatch.setattr("src.scanner.scan", fake_scan)
+    scan_runner.execute_scan(scan.id, db)
+    assert seen["options"].skip_test_dirs is True and seen["options"].skip_python_imports is True
+
+
+def test_test_folders_and_import_lines_do_not_become_findings(db):
+    scan = make_scan(db, {
+        "app/keys.py": "from Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n",
+        "tests/test_keys.py": RSA_PY,
+        "fixtures/sample.py": RSA_PY,
+    })
+    scan_runner.execute_scan(scan.id, db)
+    rows = findings_of(db, scan.id)
+    assert {r.file for r in rows} == {"app/keys.py"}
+    assert {r.rule_id for r in rows} == {"RSA-GEN-PYCRYPTODOME"}
+
+
+def test_the_filters_can_be_turned_off(db, monkeypatch):
+    monkeypatch.setenv("PQC_SKIP_TEST_DIRS", "0")
+    monkeypatch.setenv("PQC_SKIP_PYTHON_IMPORTS", "0")
+    scan = make_scan(db, {"app/keys.py": RSA_PY, "tests/test_keys.py": RSA_PY})
+    scan_runner.execute_scan(scan.id, db)
+    rows = findings_of(db, scan.id)
+    assert {r.file for r in rows} == {"app/keys.py", "tests/test_keys.py"}
+    assert "RSA-IMPORT-PYCRYPTODOME" in {r.rule_id for r in rows}

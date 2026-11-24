@@ -94,3 +94,16 @@ Optional filters, which can be combined: `severity` (`Critical`, `High`, `Medium
 A finding that is not yours is 404.
 
 Run `python tools/week1_checkpoint.py` against a running server to check this whole flow end to end.
+
+## Scan filters (Week 2, Day 1)
+
+The web scan skips two kinds of noise that the false-positive audit found (`docs/python_fp_audit.md`):
+
+- **Test folders**: `tests`, `test`, `__tests__`, `fixtures`, `mocks`, `__mocks__`, `testdata` (any case, any depth, any language). A file whose
+  *name* starts with `test_` in a normal folder is still scanned.
+- **Python import lines**: a Python line that only imports a module is not a finding. The real use (`RSA.generate(...)`) still is. A line that
+  also does something (`import os; key = RSA.generate(2048)`) keeps its findings. Java and JavaScript are not affected.
+
+Both are ON for the web scan and OFF in the engine's own defaults, so Streamlit, `evaluate.py` and all existing tests give the same results as before.
+Set `PQC_SKIP_TEST_DIRS=0` or `PQC_SKIP_PYTHON_IMPORTS=0` before starting the server to turn one off (`backend/scan_options.py`).
+On the demo repo this removes the one import line, so a web scan finds 8 findings (the engine alone finds 9) and the project score is 68.7.

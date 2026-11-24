@@ -9,6 +9,7 @@ import zipfile
 import pytest
 
 from backend.engine_adapter import to_contract
+from backend.scan_options import web_scan_options
 from src.scanner import scan as engine_scan
 from tests.conftest import register
 
@@ -28,8 +29,8 @@ def zip_folder(path):
 
 
 def expected_findings():
-    """What the engine finds in the demo repo, in the API's shape."""
-    return [to_contract(f) for f in engine_scan(DEMO).findings]
+    """What the engine finds in the demo repo with the web filters on, in the API's shape."""
+    return [to_contract(f) for f in engine_scan(DEMO, web_scan_options()).findings]
 
 
 def key(item):
@@ -114,7 +115,7 @@ def test_unknown_severity_is_422(scan_id):
 
 
 def test_failed_scan_has_no_findings(api_client, monkeypatch):
-    def boom(root):
+    def boom(root, options=None):
         raise RuntimeError("detector exploded")
     monkeypatch.setattr("src.scanner.scan", boom)
     headers = register(api_client)
@@ -195,3 +196,46 @@ def test_friday_checkpoint_the_whole_flow_once(api_client):
     assert detail["recommendation"] and detail["file"] == findings["items"][0]["file"]
     # the project list still shows the project
     assert [p["name"] for p in api_client.get("/projects", headers=h).json()] == ["checkpoint"]
+
+
+# ---------- Week 2, Day 1: the web scan's filters ----------
+
+def zip_files(files):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return buf.getvalue()
+
+
+PY_RSA = "from Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n"
+
+
+def _upload_and_list(client, files):
+    headers = register(client)
+    pid = client.post("/projects", json={"name": "p"}, headers=headers).json()["id"]
+    sid = client.post("/projects/%d/scans" % pid, headers=headers,
+                      files={"file": ("p.zip", zip_files(files), "application/zip")}).json()["id"]
+    return client.get("/scans/%d/findings" % sid, headers=headers).json()["items"]
+
+
+def test_a_web_scan_skips_test_folders_and_python_import_lines(api_client):
+    items = _upload_and_list(api_client, {"app/keys.py": PY_RSA, "tests/test_keys.py": PY_RSA,
+                                          "fixtures/sample.py": PY_RSA, "mocks/m.py": PY_RSA})
+    assert {i["file"] for i in items} == {"app/keys.py"}
+    assert {i["rule_id"] for i in items} == {"RSA-GEN-PYCRYPTODOME"}
+
+
+def test_the_filters_can_be_turned_off_with_environment_variables(api_client, monkeypatch):
+    monkeypatch.setenv("PQC_SKIP_TEST_DIRS", "0")
+    monkeypatch.setenv("PQC_SKIP_PYTHON_IMPORTS", "0")
+    items = _upload_and_list(api_client, {"app/keys.py": PY_RSA, "tests/test_keys.py": PY_RSA})
+    assert {i["file"] for i in items} == {"app/keys.py", "tests/test_keys.py"}
+    assert "RSA-IMPORT-PYCRYPTODOME" in {i["rule_id"] for i in items}
+
+
+def test_the_demo_has_no_import_line_finding_in_a_web_scan(scan_id):
+    client, headers, sid = scan_id
+    items = client.get("/scans/%d/findings" % sid, headers=headers).json()["items"]
+    assert not [i for i in items if i["rule_id"].startswith(("RSA-IMPORT", "ECC-IMPORT", "AES-IMPORT"))]
+    assert len(items) == len(engine_scan(DEMO).findings) - 1        # only the import line in auth/keys.py is gone

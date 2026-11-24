@@ -142,9 +142,13 @@ def run(base, repo, timeout=120):
         sys.path.insert(0, ROOT)
         try:
             from src.scanner import scan as engine_scan
-            direct = len(engine_scan(repo).findings)
-            expect(direct == listing["total"], "the API found %d but the engine alone finds %d" % (listing["total"], direct))
-            ok("the same count as the engine run directly (%d)" % direct)
+            from backend.scan_options import web_scan_options
+            direct = len(engine_scan(repo, web_scan_options()).findings)
+            expect(direct == listing["total"],
+                   "the API found %d but the engine alone finds %d with the same filters. If the server runs with "
+                   "PQC_SKIP_TEST_DIRS or PQC_SKIP_PYTHON_IMPORTS set differently, set them the same in this terminal."
+                   % (listing["total"], direct))
+            ok("the same count as the engine run directly with the web filters (%d)" % direct)
         except ImportError:
             print("[--] engine not importable here: skipped the direct comparison")
 

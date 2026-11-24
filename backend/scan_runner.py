@@ -10,7 +10,8 @@ progress bar. The engine scan is one blocking call, so progress moves in fixed s
 the engine's 60-second limit still finishes as `done`, with the engine's message in `warning` (partial results).
 
 The extracted code is only READ, never run. It stays on disk after the scan because the migrate step (Week 3)
-needs the original files. The engine functions are the existing ones: scanner.scan (detectors),
+needs the original files. The scan uses the web filters from backend/scan_options.py (test folders and Python import lines are skipped).
+The engine functions are the existing ones: scanner.scan (detectors),
 scan_service.attach_context, and quantum_mapper + risk through engine_adapter.
 
 Runs in the web server's own process, so a server restart loses a scan that was in progress; the startup
@@ -26,6 +27,7 @@ from sqlalchemy.orm import Session
 from . import models, uploads
 from .db import SessionLocal
 from .engine_adapter import to_contract
+from .scan_options import web_scan_options
 
 log = logging.getLogger("uvicorn.error")
 
@@ -74,7 +76,7 @@ def execute_scan(scan_id, db: Session):
         from src.scanner import scan as run_engine
 
         _set(db, scan, progress=15)
-        result = run_engine(root)
+        result = run_engine(root, web_scan_options())
         _set(db, scan, progress=60)
         attach_context(result.findings, root)
         _set(db, scan, progress=80)
