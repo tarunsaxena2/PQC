@@ -1,0 +1,211 @@
+id,repo,file,line,language,primitive,pattern_id,snippet,context,is_real_crypto,purpose_correct,labeler,notes
+PY2-001,pycryptodome,lib/Crypto/PublicKey/RSA.py,242,python,RSA,RSA-MODEXP,"cp = Integer(ciphertext) * pow(r, self._e, self._n) % self._n"," 239:         # such that 0 < r < n-1
+ 240:         r = Integer.random_range(min_inclusive=1, max_exclusive=self._n)
+ 241:         # Step 2: Compute c' = c * r**e mod n
+>242:         cp = Integer(ciphertext) * pow(r, self._e, self._n) % self._n
+ 243:         # Step 3: Compute m' = c'**d mod n       (normal RSA decryption)
+ 244:         m1 = pow(cp, self._crt_dp, self._crt_p)
+ 245:         m2 = pow(cp, self._crt_dq, self._crt_q)",yes,,Claude (AI),RSA blinding with the public exponent inside RSA decryption
+PY2-002,pynacl,src/nacl/bindings/crypto_box.py,43,python,ECC,ECC-ECDH,"rc = lib.crypto_box_keypair(pk, sk)"," 40:     pk = ffi.new(""unsigned char[]"", crypto_box_PUBLICKEYBYTES)
+ 41:     sk = ffi.new(""unsigned char[]"", crypto_box_SECRETKEYBYTES)
+ 42: 
+>43:     rc = lib.crypto_box_keypair(pk, sk)
+ 44:     ensure(rc == 0, ""Unexpected library error"", raising=exc.RuntimeError)
+ 45: 
+ 46:     return (",yes,,Claude (AI),libsodium crypto_box keypair (X25519) key generation
+PY2-003,python-rsa,rsa/pkcs1.py,58,python,SHA,HASH-SHA2-HASHLIB,"""SHA-224"": hashlib.sha224,"," 55: HASH_METHODS: typing.Dict[str, typing.Callable[[], HashType]] = {
+ 56:     ""MD5"": hashlib.md5,
+ 57:     ""SHA-1"": hashlib.sha1,
+>58:     ""SHA-224"": hashlib.sha224,
+ 59:     ""SHA-256"": hashlib.sha256,
+ 60:     ""SHA-384"": hashlib.sha384,
+ 61:     ""SHA-512"": hashlib.sha512,",yes,,Claude (AI),"hash constructor registry for PKCS#1 signatures; reference, not a call (same rule as the first sample)"
+PY2-004,python-ecdsa,src/ecdsa/curves.py,363,python,ECC,ECC-CURVE-NAME,"""secp521r1"","," 360:     ecdsa.curve_521,
+ 361:     ecdsa.generator_521,
+ 362:     (1, 3, 132, 0, 35),
+>363:     ""secp521r1"",
+ 364: )
+ 365: 
+ 366: ",yes,,Claude (AI),curve definition for ECDSA in the curve library; name is an argument of the curve object
+PY2-005,pyjwt,jwt/algorithms.py,159,python,ECC,ECC-CURVE-NAME,"""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),"," 156:                 ""RS256"": RSAAlgorithm(RSAAlgorithm.SHA256),
+ 157:                 ""RS384"": RSAAlgorithm(RSAAlgorithm.SHA384),
+ 158:                 ""RS512"": RSAAlgorithm(RSAAlgorithm.SHA512),
+>159:                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
+ 160:                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
+ 161:                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
+ 162:                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),",yes,,Claude (AI),ES256 maps to ECDSA on P-256
+PY2-006,paramiko,paramiko/kex_ecdh_nist.py,117,python,ECC,ECC-ECDH,"K = self.P.exchange(ec.ECDH(), self.Q_S)"," 114:             self.curve, Q_S_bytes
+ 115:         )
+ 116:         sig = m.get_binary()
+>117:         K = self.P.exchange(ec.ECDH(), self.Q_S)
+ 118:         K = int(hexlify(K), 16)
+ 119:         # compute exchange hash and verify signature
+ 120:         hm = Message()",yes,,Claude (AI),ECDH key exchange in the SSH key exchange
+PY2-007,certbot,certbot/src/certbot/_internal/cli/__init__.py,326,python,ECC,ECC-CURVE-NAME,"'secp521r1',"," 323:         ""security"", ""--elliptic-curve"", type=str, choices=[
+ 324:             'secp256r1',
+ 325:             'secp384r1',
+>326:             'secp521r1',
+ 327:         ], metavar=""N"",
+ 328:         default=flag_default(""elliptic_curve""), help=config_help(""elliptic_curve""))
+ 329:     helpful.add(",no,,Claude (AI),string in a CLI choices list; the curve is used elsewhere
+PY2-008,pycryptodome,pct-speedtest.py,261,python,RSA,RSA-GEN-PYCRYPTODOME,k = RSA.generate(2048)," 258:         self.announce_start(""%s signing %s (%d-byte inputs)"" % (scheme_name, hash_name, digest_size))
+ 259: 
+ 260:         # Make a key
+>261:         k = RSA.generate(2048)
+ 262:         sigscheme = scheme_constructor(k)
+ 263: 
+ 264:         # Make some hashes",yes,,Claude (AI),"RSA key generation; benchmark script, but a real call"
+PY2-009,pynacl,src/nacl/bindings/crypto_sign.py,62,python,ECC,ECC-EDDSA,"rc = lib.crypto_sign_seed_keypair(pk, sk, seed)"," 59:     pk = ffi.new(""unsigned char[]"", crypto_sign_PUBLICKEYBYTES)
+ 60:     sk = ffi.new(""unsigned char[]"", crypto_sign_SECRETKEYBYTES)
+ 61: 
+>62:     rc = lib.crypto_sign_seed_keypair(pk, sk, seed)
+ 63:     ensure(rc == 0, ""Unexpected library error"", raising=exc.RuntimeError)
+ 64: 
+ 65:     return (",yes,,Claude (AI),libsodium Ed25519 seed keypair (now relabelled ECC by the Day 2 fix)
+PY2-010,python-rsa,rsa/pkcs1.py,64,python,SHA,HASH-SHA3-HASHLIB,"""SHA3-512"": hashlib.sha3_512,"," 61:     ""SHA-512"": hashlib.sha512,
+ 62:     ""SHA3-256"": hashlib.sha3_256,
+ 63:     ""SHA3-384"": hashlib.sha3_384,
+>64:     ""SHA3-512"": hashlib.sha3_512,
+ 65: }
+ 66: """"""Hash methods supported by this library.""""""
+ 67: ",yes,,Claude (AI),"hash constructor registry; reference, not a call"
+PY2-011,python-ecdsa,src/ecdsa/util.py,122,python,SHA,HASH-SHA2-HASHLIB,for byte in sha256(," 119:     def block_generator(self, seed):
+ 120:         counter = 0
+ 121:         while True:
+>122:             for byte in sha256(
+ 123:                 (""prng-%d-%s"" % (counter, seed)).encode()
+ 124:             ).digest():
+ 125:                 yield byte",yes,,Claude (AI),SHA-256 call inside a deterministic PRNG (not a secret hash)
+PY2-012,pyjwt,jwt/algorithms.py,162,python,ECC,ECC-CURVE-NAME,"""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),"," 159:                 ""ES256"": ECAlgorithm(ECAlgorithm.SHA256, SECP256R1),
+ 160:                 ""ES256K"": ECAlgorithm(ECAlgorithm.SHA256, SECP256K1),
+ 161:                 ""ES384"": ECAlgorithm(ECAlgorithm.SHA384, SECP384R1),
+>162:                 ""ES521"": ECAlgorithm(ECAlgorithm.SHA512, SECP521R1),
+ 163:                 ""ES512"": ECAlgorithm(
+ 164:                     ECAlgorithm.SHA512, SECP521R1
+ 165:                 ),  # Backward compat for #219 fix",yes,,Claude (AI),ES521 maps to ECDSA on P-521
+PY2-013,paramiko,paramiko/ecdsakey.py,224,python,ECC,ECC-ECDSA,ecdsa = ec.ECDSA(self.ecdsa_curve.hash_object())," 221:         return self.signing_key is not None
+ 222: 
+ 223:     def sign_ssh_data(self, data, algorithm=None):
+>224:         ecdsa = ec.ECDSA(self.ecdsa_curve.hash_object())
+ 225:         sig = self.signing_key.sign(data, ecdsa)
+ 226:         r, s = decode_dss_signature(sig)
+ 227: ",yes,,Claude (AI),ECDSA signing
+PY2-014,certbot,certbot-ci/src/certbot_integration_tests/utils/misc.py,218,python,RSA,RSA-PUBLIC-EXP,"key = rsa.generate_private_key(public_exponent=65537, key_size=2048)"," 215:     """"""
+ 216:     key: Union[rsa.RSAPrivateKey, ec.EllipticCurvePrivateKey]
+ 217:     if key_type == RSA_KEY_TYPE:
+>218:         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+ 219:     elif key_type == ECDSA_KEY_TYPE:
+ 220:         key = ec.generate_private_key(ec.SECP384R1())
+ 221:     else:",yes,,Claude (AI),"RSA key generation (test utility, real call)"
+PY2-015,pycryptodome,lib/Crypto/Util/number.py,138,python,RSA,RSA-MANUAL-PRIME,"def getPrime(N: int, randfunc: Optional[RNG] = None) -> int:"," 135: # find a prime number of the appropriate size.
+ 136: 
+ 137: 
+>138: def getPrime(N: int, randfunc: Optional[RNG] = None) -> int:
+ 139:     """"""Return a random N-bit prime number.
+ 140: 
+ 141:     N must be an integer larger than 1.",no,,Claude (AI),"function definition line (getPrime), not a use"
+PY2-016,pynacl,src/nacl/bindings/crypto_sign.py,40,python,ECC,ECC-EDDSA,"rc = lib.crypto_sign_keypair(pk, sk)"," 37:     pk = ffi.new(""unsigned char[]"", crypto_sign_PUBLICKEYBYTES)
+ 38:     sk = ffi.new(""unsigned char[]"", crypto_sign_SECRETKEYBYTES)
+ 39: 
+>40:     rc = lib.crypto_sign_keypair(pk, sk)
+ 41:     ensure(rc == 0, ""Unexpected library error"", raising=exc.RuntimeError)
+ 42: 
+ 43:     return (",yes,,Claude (AI),libsodium Ed25519 keypair
+PY2-017,python-rsa,rsa/pkcs1.py,62,python,SHA,HASH-SHA3-HASHLIB,"""SHA3-256"": hashlib.sha3_256,"," 59:     ""SHA-256"": hashlib.sha256,
+ 60:     ""SHA-384"": hashlib.sha384,
+ 61:     ""SHA-512"": hashlib.sha512,
+>62:     ""SHA3-256"": hashlib.sha3_256,
+ 63:     ""SHA3-384"": hashlib.sha3_384,
+ 64:     ""SHA3-512"": hashlib.sha3_512,
+ 65: }",yes,,Claude (AI),"hash constructor registry; reference, not a call"
+PY2-018,python-ecdsa,speed.py,63,python,ECC,ECC-ECDSA,"sig = ecdsa.SigningKey.generate(c).sign(b""msg"")"," 60:     import ecdsa
+ 61: 
+ 62:     c = getattr(ecdsa, curve)
+>63:     sig = ecdsa.SigningKey.generate(c).sign(b""msg"")
+ 64:     print(
+ 65:         prnt_form.format(
+ 66:             name=curve,",yes,,Claude (AI),"ECDSA key generation and signing; speed benchmark, but a real call"
+PY2-019,pyjwt,jwt/algorithms.py,950,python,ECC,ECC-EDDSA,"Ed25519PrivateKey,"," 947:             tuple[type[AllowedKeys], ...],
+ 948:             get_args(
+ 949:                 Union[
+>950:                     Ed25519PrivateKey,
+ 951:                     Ed25519PublicKey,
+ 952:                     Ed448PrivateKey,
+ 953:                     Ed448PublicKey,",no,,Claude (AI),"type annotation (Union of key classes), not a use"
+PY2-020,paramiko,paramiko/kex_gex.py,213,python,DH,DH-MODEXP,"self.f = pow(self.g, self.x, self.p)"," 210:         if (self.e < 1) or (self.e > self.p - 1):
+ 211:             raise SSHException('Client kex ""e"" is out of range')
+ 212:         self._generate_x()
+>213:         self.f = pow(self.g, self.x, self.p)
+ 214:         K = pow(self.e, self.x, self.p)
+ 215:         key = self.transport.get_server_key().asbytes()
+ 216:         # okay, build up the hash H of",yes,,Claude (AI),Diffie-Hellman modular exponentiation in key exchange (relabelled DH by the Day 2 fix)
+PY2-021,certbot,certbot/src/certbot/_internal/client.py,391,python,ECC,ECC-CURVE-NAME,"elliptic_curve = ""secp256r1"""," 388:             key = None
+ 389: 
+ 390:         key_size = self.config.rsa_key_size
+>391:         elliptic_curve = ""secp256r1""
+ 392: 
+ 393:         # key-type defaults to a list, but we are only handling 1 currently
+ 394:         if isinstance(self.config.key_type, list):",yes,,Claude (AI),chooses the curve for the generated key
+PY2-022,pycryptodome,lib/Crypto/PublicKey/_openssh.py,55,python,SHA,HASH-SHA2-PYCRYPTODOME,pwd_sha512 = SHA512.new(password).digest()," 52:     """"""
+ 53: 
+ 54:     constant = b""OxychromaticBlowfishSwatDynamite""
+>55:     pwd_sha512 = SHA512.new(password).digest()
+ 56: 
+ 57:     def swap(out_le):
+ 58:         return struct.pack(""<IIIIIIII"", *struct.unpack("">IIIIIIII"", out_le))",yes,,Claude (AI),SHA-512 of a password to derive the OpenSSH key-encryption key
+PY2-023,pynacl,src/nacl/public.py,139,python,ECC,ECC-ECDH,"_raw_pk, raw_sk = nacl.bindings.crypto_box_seed_keypair(seed)"," 136:                 f""PrivateKey seed must be a {cls.SEED_SIZE} bytes long binary sequence""
+ 137:             )
+ 138:         # generate a raw key pair from the given seed
+>139:         _raw_pk, raw_sk = nacl.bindings.crypto_box_seed_keypair(seed)
+ 140:         # construct a instance from the raw secret key
+ 141:         return cls(raw_sk)
+ 142: ",yes,,Claude (AI),libsodium crypto_box seed keypair (X25519)
+PY2-024,python-rsa,rsa/pkcs1.py,60,python,SHA,HASH-SHA2-HASHLIB,"""SHA-384"": hashlib.sha384,"," 57:     ""SHA-1"": hashlib.sha1,
+ 58:     ""SHA-224"": hashlib.sha224,
+ 59:     ""SHA-256"": hashlib.sha256,
+>60:     ""SHA-384"": hashlib.sha384,
+ 61:     ""SHA-512"": hashlib.sha512,
+ 62:     ""SHA3-256"": hashlib.sha3_256,
+ 63:     ""SHA3-384"": hashlib.sha3_384,",yes,,Claude (AI),"hash constructor registry; reference, not a call"
+PY2-025,python-ecdsa,src/ecdsa/curves.py,27,python,ECC,ECC-CURVE-NAME,"""SECP256k1"","," 24:     ""curves"",
+ 25:     ""find_curve"",
+ 26:     ""curve_by_name"",
+>27:     ""SECP256k1"",
+ 28:     ""BRAINPOOLP160r1"",
+ 29:     ""BRAINPOOLP160t1"",
+ 30:     ""BRAINPOOLP192r1"",",no,,Claude (AI),string in an __all__ export list
+PY2-026,pyjwt,jwt/algorithms.py,874,python,ECC,ECC-CURVE-NAME,curve_obj = SECP521R1()," 871:                     ) from None
+ 872:             elif curve == ""P-521"":
+ 873:                 if len(x) == len(y) == 66:
+>874:                     curve_obj = SECP521R1()
+ 875:                 else:
+ 876:                     raise InvalidKeyError(
+ 877:                         ""Coords should be 66 bytes for curve P-521""",yes,,Claude (AI),P-521 curve object built when loading a JWK
+PY2-027,paramiko,paramiko/pkey.py,727,python,AES,AES-CRYPTOGRAPHY,"algorithms.AES(key), mode(iv), default_backend()"," 724: 
+ 725:             # decrypt private key blob
+ 726:             decryptor = Cipher(
+>727:                 algorithms.AES(key), mode(iv), default_backend()
+ 728:             ).decryptor()
+ 729:             decrypted_privkey = decryptor.update(privkey_blob)
+ 730:             decrypted_privkey += decryptor.finalize()",yes,,Claude (AI),AES decryption of a private key blob
+PY2-028,certbot,acme/src/acme/crypto_util.py,83,python,ECC,ECC-EDDSA,"ed25519.Ed25519PrivateKey,"," 80:     dsa.DSAPrivateKey,
+ 81:     rsa.RSAPrivateKey,
+ 82:     ec.EllipticCurvePrivateKey,
+>83:     ed25519.Ed25519PrivateKey,
+ 84:     ed448.Ed448PrivateKey,
+ 85: )
+ 86: ",no,,Claude (AI),"type alias listing key classes, not a use"
+PY2-029,pycryptodome,lib/Crypto/PublicKey/MLDSA.py,209,python,RSA,RSA-WRAPPER-CALL,result = _raw_mldsa_lib.mldsa_keypair(," 206:         pk = create_string_buffer(self._ps.pk_len)
+ 207:         sk = create_string_buffer(self._ps.sk_len)
+ 208:         seed_ptr, seed_len = c_uint8_ptr_len(seed)
+>209:         result = _raw_mldsa_lib.mldsa_keypair(
+ 210:             self._ps.level,
+ 211:             pk,
+ 212:             c_size_t(self._ps.pk_len),",no,,Claude (AI),"misattributed: ML-DSA is post-quantum, not RSA (new false-positive category)"
+PY2-030,pynacl,src/nacl/bindings/crypto_box.py,77,python,ECC,ECC-ECDH,"rc = lib.crypto_box_seed_keypair(pk, sk, seed)"," 74:     pk = ffi.new(""unsigned char[]"", crypto_box_PUBLICKEYBYTES)
+ 75:     sk = ffi.new(""unsigned char[]"", crypto_box_SECRETKEYBYTES)
+ 76: 
+>77:     rc = lib.crypto_box_seed_keypair(pk, sk, seed)
+ 78:     ensure(rc == 0, ""Unexpected library error"", raising=exc.RuntimeError)
+ 79: 
+ 80:     return (",yes,,Claude (AI),libsodium crypto_box seed keypair (X25519)

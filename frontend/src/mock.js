@@ -4,8 +4,8 @@
 
 const EMAIL = /^[^@\s]+@[^@\s]+$/;
 
-function reply(status, data) {
-  return { ok: status >= 200 && status < 300, status, json: async () => data };
+function reply(status, data, extra = {}) {
+  return { ok: status >= 200 && status < 300, status, json: async () => data, headers: { get: () => "" }, ...extra };
 }
 
 function invalid(field, msg) {
@@ -29,6 +29,57 @@ export function createMockFetch({ seed = false } = {}) {
     return project;
   };
   const publicProject = ({ id, name, created_at }) => ({ id, name, created_at });
+  const scans = [];
+  let nextScanId = 1;
+  const migrations = [];
+  let nextMigrationId = 1;
+  // queued -> applying -> testing -> rescanning -> done, one step per poll; a rolled-back run stops after "testing"
+  const publicMigration = (m) => {
+    const order = m.runTests ? ["queued", "applying", "testing", "rescanning", "done"] : ["queued", "applying", "rescanning", "done"];
+    let status = order[Math.min(m.polls, order.length - 1)];
+    if (m.rollback && status === "rescanning") status = "rolled_back";
+    const out = {
+      id: m.id, scan_id: m.scan.id, new_scan_id: null, status, reason: null, warnings: [], items: [], tests: {}, changed_files: [],
+      added_files: [], risk_before: null, risk_after: null, download_url: null, created_at: m.created_at, finished_at: null,
+    };
+    if (status === "rolled_back") {
+      out.reason = "The project's tests passed before the patch but failed after it, so the patch was rolled back (the patched copy was discarded; your upload is untouched).";
+      out.tests = { baseline: { status: "passed", runner: "pytest", seconds: 0.4, output: "4 passed in 0.31s" },
+                    patched: { status: "failed", runner: "pytest", seconds: 0.5, output: "FAILED tests/test_keys.py::test_encrypt - assert len(blob) == 256\n1 failed, 3 passed" } };
+      out.items = m.accept.map((id) => ({ id, status: "applied", reason: "" }));
+    }
+    if (status === "done") {
+      if (!m.newScanId) {
+        const fresh = { id: scans.length ? Math.max(...scans.map((x) => x.id)) + 1 : 1, project_id: m.scan.project_id, ownerId: m.scan.ownerId,
+                        polls: 9, fails: false, created_at: new Date().toISOString(), patchedFrom: m.scan.id, migrationId: m.id };
+        scans.push(fresh);
+        m.newScanId = fresh.id;
+      }
+      out.new_scan_id = m.newScanId;
+      out.risk_before = 71;
+      out.risk_after = 48;
+      out.items = m.accept.map((id) => ({ id, status: "applied", reason: "" }));
+      out.changed_files = m.accept.map((id) => id.split("#")[0]);
+      out.tests = m.runTests ? { baseline: { status: "passed", runner: "pytest", seconds: 0.4, output: "4 passed" }, patched: { status: "passed", runner: "pytest", seconds: 0.4, output: "4 passed" } } : {};
+      out.warnings = m.runTests ? [] : ["Tests were not run, so nothing confirms that the patch keeps the project working."];
+      out.download_url = `/migrations/${m.id}/download`;
+      out.finished_at = new Date().toISOString();
+    }
+    return out;
+  };
+  const publicScan = (scan) => {
+    if (scan.patchedFrom) {
+      return { id: scan.id, project_id: scan.project_id, status: "done", progress: 100, created_at: scan.created_at, error: null, warning: null,
+               total_findings: 3, risk_score: 48 };
+    }
+    const status = scan.polls < 1 ? "queued" : scan.polls < 3 ? "running" : scan.fails ? "failed" : "done";
+    const progress = status === "queued" ? 0 : status === "running" ? (scan.polls === 1 ? 40 : 80) : scan.fails ? 80 : 100;
+    return {
+      id: scan.id, project_id: scan.project_id, status, progress, created_at: scan.created_at,
+      error: status === "failed" ? "the scan could not read the project (demo failure)" : null, warning: null,
+      total_findings: status === "done" ? SAMPLE_FINDINGS.length : null, risk_score: status === "done" ? 71 : null,
+    };
+  };
 
   if (seed) {
     const demo = addUser("demo@example.com", "correct horse");
@@ -39,7 +90,7 @@ export function createMockFetch({ seed = false } = {}) {
   return async function mockFetch(url, init = {}) {
     const path = new URL(url, "http://mock").pathname;
     const method = (init.method || "GET").toUpperCase();
-    const body = init.body ? JSON.parse(init.body) : {};
+    const body = typeof init.body === "string" && init.body ? JSON.parse(init.body) : {}; // a FormData upload has no JSON body
     const header = (init.headers && init.headers.Authorization) || "";
     const tokenUser = header.startsWith("Bearer mock-token-")
       ? [...users.values()].find((u) => u.id === Number(header.slice("Bearer mock-token-".length)))
@@ -74,6 +125,133 @@ export function createMockFetch({ seed = false } = {}) {
       if (name.length < 1 || name.length > 100) return invalid("name", "String should have at least 1 character");
       return reply(201, publicProject(addProject(tokenUser.id, name)));
     }
+
+    // ---- scans and findings (Week 2). A scan moves on by itself each time it is polled: queued, running 40, running 80, done.
+    // A ZIP whose name contains "fail" ends as failed, so the error state can be tried without a server.
+    let match = path.match(/^\/projects\/(\d+)\/scans$/);
+    if (match && method === "POST") {
+      const project = projects.find((p) => p.id === Number(match[1]) && p.ownerId === tokenUser.id);
+      if (!project) return reply(404, { detail: "project not found" });
+      const file = init.body && typeof init.body.get === "function" ? init.body.get("file") : null;
+      if (!file || !/\.zip$/i.test(file.name || "")) return reply(400, { detail: "the upload is not a valid ZIP file" });
+      const scan = { id: nextScanId++, project_id: project.id, ownerId: tokenUser.id, polls: 0, fails: /fail/i.test(file.name), created_at: new Date().toISOString() };
+      scans.push(scan);
+      return reply(202, publicScan(scan));
+    }
+    match = path.match(/^\/scans\/(\d+)$/);
+    if (match && method === "GET") {
+      const scan = scans.find((x) => x.id === Number(match[1]) && x.ownerId === tokenUser.id);
+      if (!scan) return reply(404, { detail: "scan not found" });
+      scan.polls += 1;
+      return reply(200, publicScan(scan));
+    }
+    match = path.match(/^\/scans\/(\d+)\/findings$/);
+    if (match && method === "GET") {
+      const scan = scans.find((x) => x.id === Number(match[1]) && x.ownerId === tokenUser.id);
+      if (!scan) return reply(404, { detail: "scan not found" });
+      const query = new URL(url, "http://mock").searchParams;
+      const severity = query.get("severity");
+      const needle = (query.get("file") || "").toLowerCase();
+      const items = SAMPLE_FINDINGS.filter((f) => (!severity || f.severity === severity) && (!needle || f.file.toLowerCase().includes(needle)))
+        .map((f) => ({ ...f, scan_id: scan.id }));
+      return reply(200, { items, total: items.length });
+    }
+    match = path.match(/^\/findings\/(\d+)$/);
+    if (match && method === "GET") {
+      const found = SAMPLE_FINDINGS.find((f) => f.id === Number(match[1]));
+      if (!found) return reply(404, { detail: "finding not found" });
+      return reply(200, { ...found, scan_id: scans.length ? scans[scans.length - 1].id : 1, ...SAMPLE_DETAIL[found.id] });
+    }
+
+    // ---- migrate (Week 3). Demo rule: with "run tests" on, the Level B patch (auth/keys.py#B) breaks the demo project's
+    // tests and is rolled back; Level A applies cleanly and the risk score falls from 71 to 48.
+    match = path.match(/^\/scans\/(\d+)\/migrate$/);
+    if (match && method === "POST") {
+      const scan = scans.find((x) => x.id === Number(match[1]) && x.ownerId === tokenUser.id);
+      if (!scan) return reply(404, { detail: "scan not found" });
+      const query = new URL(url, "http://mock").searchParams;
+      if (query.get("dry_run") !== "false") {
+        const items = SAMPLE_PLAN.map((i) => ({ ...i }));
+        return reply(200, { scan_id: scan.id, dry_run: true, items, summary: { files: 3, A: 1, B: 1, C: 1, applicable: 2 } });
+      }
+      const accept = Array.isArray(body.accept) ? body.accept : [];
+      if (!accept.length) return reply(400, { detail: "choose at least one patch to apply (accept: [...])" });
+      const known = SAMPLE_PLAN.map((i) => i.id);
+      if (accept.some((a) => !known.includes(a))) return reply(400, { detail: "unknown patch item(s)" });
+      if (accept.some((a) => a.endsWith("#C"))) return reply(400, { detail: "level C items are suggestions and cannot be applied" });
+      const migration = { id: nextMigrationId++, scan, accept, runTests: body.run_tests !== false, polls: 0, created_at: new Date().toISOString() };
+      migration.rollback = migration.runTests && accept.includes("auth/keys.py#B");
+      migrations.push(migration);
+      return reply(202, publicMigration(migration));
+    }
+    match = path.match(/^\/migrations\/(\d+)$/);
+    if (match && method === "GET") {
+      const migration = migrations.find((x) => x.id === Number(match[1]) && x.scan.ownerId === tokenUser.id);
+      if (!migration) return reply(404, { detail: "migration not found" });
+      migration.polls += 1;
+      return reply(200, publicMigration(migration));
+    }
+    match = path.match(/^\/migrations\/(\d+)\/download$/);
+    if (match && method === "GET") {
+      const migration = migrations.find((x) => x.id === Number(match[1]) && x.scan.ownerId === tokenUser.id);
+      if (!migration) return reply(404, { detail: "migration not found" });
+      if (publicMigration(migration).status !== "done") return reply(409, { detail: "the patched ZIP is not available" });
+      return reply(200, null, { blob: async () => new Blob(["PK-demo"]), headers: { get: (n) => (n === "content-disposition" ? 'attachment; filename="demo-patched.zip"' : "") } });
+    }
+    match = path.match(/^\/scans\/(\d+)\/migrations$/);
+    if (match && method === "GET") {
+      return reply(200, migrations.filter((m) => m.scan.id === Number(match[1]) && m.scan.ownerId === tokenUser.id).map(publicMigration).reverse());
+    }
+    match = path.match(/^\/projects\/(\d+)\/scans$/);
+    if (match && method === "GET") {
+      const project = projects.find((p) => p.id === Number(match[1]) && p.ownerId === tokenUser.id);
+      if (!project) return reply(404, { detail: "project not found" });
+      return reply(200, scans.filter((x) => x.project_id === project.id).map((x) => ({
+        ...publicScan(x), kind: x.patchedFrom ? "patched" : "upload", parent_scan_id: x.patchedFrom || null, migration_id: x.migrationId || null,
+      })));
+    }
     return reply(404, { detail: "Not Found" });
   };
 }
+
+// Fake findings for demo mode, in the shape of the frozen contract plus the optional fields.
+const finding = (id, file, line, algo, risk, severity, hndl_flag, rule_id, usage_purpose, snippet) => ({
+  id, file, line, algo, risk, severity, hndl_flag, rule_id, usage_purpose, snippet, language: "Python", confidence: "high", flags: [],
+});
+const SAMPLE_FINDINGS = [
+  finding(1, "auth/keys.py", 12, "RSA", 86.4, "Critical", true, "RSA-GEN-PYCRYPTODOME", "keygen", "key = RSA.generate(2048)"),
+  finding(2, "auth/keys.py", 30, "RSA", 72.0, "High", true, "RSA-MODEXP", "decrypt", "return pow(c, d, n)"),
+  finding(3, "api/tokens.py", 8, "ECC", 61.5, "High", false, "ECC-ECDSA", "sign", "key = ec.generate_private_key(ec.SECP256R1())"),
+  finding(4, "utils/hash.py", 5, "SHA", 40.0, "Medium", false, "HASH-SHA1-HASHLIB", "hash", "h = hashlib.sha1(data)"),
+  finding(5, "utils/crypto.py", 22, "AES", 20.0, "Low", false, "AES-128-KEY", "encrypt", "key = os.urandom(16)"),
+];
+const SAMPLE_DETAIL = {
+  1: { recommendation: "Replace RSA key exchange with ML-KEM-768 (FIPS 203), or a hybrid X25519 + ML-KEM-768.",
+       context: { start_line: 7, highlight_line: 12, lines: ["from Crypto.PublicKey import RSA", "", "", "", "", "key = RSA.generate(2048)", "pub = key.publickey()", "", "def load():", "    return key", ""] },
+       chain: [{ kind: "source", file: "auth/keys.py", line: 12, note: "Key or key material is created or loaded here." },
+               { kind: "sink", file: "auth/keys.py", line: 30, note: "The key is used to decrypt here." }] },
+};
+for (const f of SAMPLE_FINDINGS) {
+  SAMPLE_DETAIL[f.id] = SAMPLE_DETAIL[f.id] || {
+    recommendation: "Migrate to a NIST post-quantum or quantum-safe replacement.",
+    context: { start_line: f.line, highlight_line: f.line, lines: [f.snippet] },
+    chain: [{ kind: "sink", file: f.file, line: f.line, note: "This line matches a rule." }],
+  };
+}
+
+const SAMPLE_PLAN = [
+  { id: "utils/hash.py#A", file: "utils/hash.py", level: "A", level_name: "Safe auto-patch", title: "Safe fixes in utils/hash.py", applicable: true, default_selected: true,
+    diff: "--- a/utils/hash.py\n+++ b/utils/hash.py\n@@ -3,4 +3,4 @@\n import hashlib\n \n def hash_password(password):\n-    return hashlib.sha1(password.encode()).hexdigest()\n+    return hashlib.sha256(password.encode()).hexdigest()\n",
+    before: "", after: "", lines: [6], notes: ["SHA-256 digests are 64 hex characters (SHA-1: 40, MD5: 32): columns, comparisons and stored hashes that use them must be updated."],
+    added_files: [], suggestions: [], finding_ids: [4] },
+  { id: "auth/keys.py#B", file: "auth/keys.py", level: "B", level_name: "Protocol change (hybrid KEM)", title: "Hybrid KEM key exchange in auth/keys.py", applicable: true, default_selected: false,
+    diff: "--- a/auth/keys.py\n+++ b/auth/keys.py\n@@ -1,5 +1,6 @@\n from cryptography.hazmat.primitives.asymmetric import ec\n+from pqc_hybrid import kem_encapsulate, kem_decapsulate\n \n def agree(priv, peer):\n-    shared = priv.exchange(ec.ECDH(), peer)\n+    shared, kem_ct = kem_encapsulate(peer)\n     return shared\n--- /dev/null\n+++ b/auth/pqc_hybrid.py\n@@ -0,0 +1,3 @@\n+\"\"\"pqc_hybrid.py - HybridKEM (X25519 + ML-KEM-768) with AES-256-GCM.\"\"\"\n+import hashlib\n+import os\n",
+    before: "", after: "", lines: [5],
+    notes: ["Level B is a PROTOCOL change, not a drop-in swap: the sender runs kem_encapsulate(peer_ek) and SENDS the ciphertext; the receiver runs kem_decapsulate(dk, ct).",
+            "Hybrid = X25519 + ML-KEM-768. Sizes: encapsulation key 1216 bytes, ciphertext 1120 bytes (RSA-2048: 270-byte public key, 256-byte ciphertext)."],
+    added_files: ["auth/pqc_hybrid.py"], suggestions: [], finding_ids: [1] },
+  { id: "api/tokens.py#C", file: "api/tokens.py", level: "C", level_name: "Suggestion only", title: "Suggestions for api/tokens.py (not applied)", applicable: false, default_selected: false,
+    diff: "", before: null, after: null, lines: [8], notes: [], added_files: [],
+    suggestions: [{ line: 8, kind: "review", text: "Signatures are not a drop-in swap. Replace with ML-DSA-65 (FIPS 204): the signature grows from about 64 bytes (ECDSA P-256) to 3309 bytes and the public key to 1952 bytes. No automatic patch is generated." }],
+    finding_ids: [3] },
+];

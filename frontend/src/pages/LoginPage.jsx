@@ -6,7 +6,7 @@ import { USE_MOCK, useAuth } from "../auth.jsx";
 // One page for both forms: mode is "login" or "signup".
 export default function LoginPage({ mode }) {
   const isSignup = mode === "signup";
-  const { user, login, signup } = useAuth();
+  const { user, expired, login, signup } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -33,6 +33,11 @@ export default function LoginPage({ mode }) {
       <p className="mb-6 text-sm text-slate-600">
         {isSignup ? "Create an account to scan a project." : "Log in to see your projects."}
       </p>
+      {expired && !isSignup && (
+        <p role="alert" className="mb-4 rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
+          Your session has expired. Please log in again.
+        </p>
+      )}
       {USE_MOCK && (
         <p className="mb-4 rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
           Demo mode. Log in with demo@example.com / correct horse.

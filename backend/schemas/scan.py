@@ -24,3 +24,10 @@ class Scan(BaseModel):
     created_at: datetime
     total_findings: Optional[int] = None
     risk_score: Optional[float] = Field(None, ge=0, le=100, description="project score, used on the History page")
+
+
+class ScanSummary(Scan):
+    """A scan in a project's history (Week 3). `kind` tells an upload from a re-scan of patched code."""
+    kind: str = Field("upload", description='"upload" or "patched" (the re-scan after a migration)')
+    parent_scan_id: Optional[int] = Field(None, description="for a patched scan: the scan whose patches were applied")
+    migration_id: Optional[int] = None

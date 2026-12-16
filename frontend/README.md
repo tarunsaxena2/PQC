@@ -25,4 +25,10 @@ Start the API first, from the repo root: `uvicorn backend.main:app --reload`.
 - `src/api.js` is the only code that calls the server. The token is kept in `localStorage` and sent as `Authorization: Bearer ...`.
   A 401 on a logged-in request clears the token and logs the user out. A wrong password on the login form is not a logout.
 - `src/auth.jsx` holds the logged-in user. At start-up a saved token is checked with `GET /auth/me`; a dead token sends the user to the login page.
-- Pages: `/login`, `/signup`, and `/` (projects). More pages follow in Week 2 (New Scan, Findings, Finding detail).
+- Pages: `/login`, `/signup`, `/` (projects), `/projects/:id/scan` (New Scan: drag-drop ZIP, progress bar polled every 2 s),
+  `/scans/:id/findings` (sortable, filterable table; click a row) and `/findings/:id` (code, source-to-sink chain, replacement).
+- `/scans/:id/migrate` (Migrate: colour diffs, tick patches per file, apply to a copy, watch the steps, before/after risk, download the patched ZIP) and `/projects/:id/history` (risk score of every scan as a line chart).
+- `src/findings.js` (sort, filter, badge colours, ZIP checks) and `src/poll.js` (the polling loop) are plain JavaScript, so `npm test` covers them.
+- `src/diff.js`, `src/migrate.js` hold the diff reader, selection rules and chart numbers; `src/poll.js` also polls migrations.
+- In demo mode, ticking the Level B patch with "run my tests" on shows the rollback; Level A shows the score falling 71 to 48.
+- In demo mode (`VITE_USE_MOCK=1`) a ZIP whose name contains `fail` ends as a failed scan, to try the error state.

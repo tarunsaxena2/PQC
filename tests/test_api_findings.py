@@ -151,7 +151,8 @@ def test_finding_detail_has_the_contract_fields_and_a_recommendation(scan_id):
         d = client.get("/findings/%d" % item["id"], headers=headers).json()
         assert all(d[k] == item[k] for k in CONTRACT + ("id", "scan_id", "severity", "flags"))
         assert d["recommendation"]                                    # the engine's replacement advice
-        assert d["chain"] == [] and d["context"] is None              # filled in Week 2, Day 4
+        assert d["chain"] and d["chain"][-1]["kind"] in ("sink", "source")        # Week 2, Day 4: see test_api_finding_detail.py
+        assert d["context"] is None or d["context"]["highlight_line"] == item["line"]
 
 
 def test_rsa_finding_recommends_ml_kem_and_ml_dsa(scan_id):

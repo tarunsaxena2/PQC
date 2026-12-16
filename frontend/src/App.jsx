@@ -2,7 +2,12 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
+import FindingDetailPage from "./pages/FindingDetailPage.jsx";
+import FindingsPage from "./pages/FindingsPage.jsx";
+import HistoryPage from "./pages/HistoryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import MigratePage from "./pages/MigratePage.jsx";
+import NewScanPage from "./pages/NewScanPage.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
 
 // Pages that need a login. While we are still checking a saved token we show nothing that could flash the login page.
@@ -18,6 +23,56 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage mode="login" />} />
         <Route path="/signup" element={<LoginPage mode="signup" />} />
+        <Route
+          path="/projects/:projectId/scan"
+          element={
+            <RequireAuth>
+              <Layout>
+                <NewScanPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/scans/:scanId/findings"
+          element={
+            <RequireAuth>
+              <Layout>
+                <FindingsPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/findings/:findingId"
+          element={
+            <RequireAuth>
+              <Layout>
+                <FindingDetailPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/scans/:scanId/migrate"
+          element={
+            <RequireAuth>
+              <Layout>
+                <MigratePage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects/:projectId/history"
+          element={
+            <RequireAuth>
+              <Layout>
+                <HistoryPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
         <Route
           path="/"
           element={

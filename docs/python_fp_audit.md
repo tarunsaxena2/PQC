@@ -1,5 +1,7 @@
 # Python false-positive audit (Week 1, Day 5)
 
+> **History:** the 40.0% below is the FIRST sample, measured before the Week 2 fixes. The second sample (80.0%, 24 of 30) is in `docs/python_precision_v2.md`; quote that one.
+
 This is the fix list for Week 2. It takes the Python precision sample (`data/labels/precision_python.csv`, 30 findings, 12 judged real = 40.0%, 95% interval 25-58%, see `docs/metrics.md`) and explains **why** each wrong finding is wrong. The 20 rows are in `data/labels/audit_python_fp.csv`.
 
 **Read this first.** Every label in the sample was written by an AI (the `labeler` column says `Claude (AI)` on all 30 rows), and the reasons below were checked by the same AI against the code shown in the sheet. A person has not yet confirmed them. The `reviewed_by_human` column in the CSV is empty on purpose: read each row and fill it in. Any precision number built on these labels must say that it is AI-assisted.

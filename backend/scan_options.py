@@ -6,6 +6,7 @@ because a user wants real findings, not import lines and test fixtures. Set an e
 
     PQC_SKIP_TEST_DIRS=0        also scan tests/, fixtures/, mocks/ ... folders
     PQC_SKIP_PYTHON_IMPORTS=0   also report Python lines that only import a module
+    PQC_REFINE_PYTHON=0         also report the lookalike matches the false-positive audit proved wrong (Day 2)
 
 Read at call time, so a change takes effect on the next scan without a restart code change.
 """
@@ -22,4 +23,5 @@ def _flag(name):
 
 def web_scan_options():
     return ScanOptions(skip_test_dirs=_flag("PQC_SKIP_TEST_DIRS"),
-                       skip_python_imports=_flag("PQC_SKIP_PYTHON_IMPORTS"))
+                       skip_python_imports=_flag("PQC_SKIP_PYTHON_IMPORTS"),
+                       refine_python=_flag("PQC_REFINE_PYTHON"))

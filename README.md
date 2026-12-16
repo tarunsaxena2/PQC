@@ -169,9 +169,10 @@ python evaluate.py score      # precision and recall from the filled sheets -> d
 | Measure | Result | Target |
 |:--|:--|:--|
 | Repos scanned (Python / Java / JS) | 8 / 6 / 6 (20 repos, 3,178,660 LOC, 3,499 findings) | 20+ in 3 languages |
-| Precision, all languages (95% interval) | `[RESULT: x% (lo-hi)]` | over 90% |
-| Precision per language (Python / Java / JS) | `[RESULT: x% / x% / x%]` | over 90% |
-| Recall on hand-annotated repos | `[RESULT: x%]` | not promised in the proposal |
+| Precision, all languages (95% interval) | 74.4% (65-82%), Python from the second sample, AI-labelled | over 90% |
+| Precision per language (Python / Java / JS) | 80.0% (63-90%) / 86.7% (70-95%) / 56.7% (39-73%); Python was 40.0% before the Week 2 fixes, see [`docs/python_precision_v2.md`](docs/python_precision_v2.md) | over 90% |
+| Recall on hand-annotated repos | `[RESULT: x%]` (no repo annotated yet) | not promised in the proposal |
+| Recall on the synthetic Python ground truth (AI-written, 36 usages) | 63.9% (23 of 36), see [`docs/recall_python.md`](docs/recall_python.md) | not promised in the proposal |
 | Patch functional correctness (Python, executed) | 100% (26 of 26 executed Python cases) | over 90% |
 | AI second opinion: precision before and after | `[RESULT: x% to y%]` | report as measured |
 

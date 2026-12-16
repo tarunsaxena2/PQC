@@ -19,6 +19,7 @@ function browserStorage() {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [expired, setExpired] = useState(false); // true after a 401 on a logged-in request: the login page says why
   const [ready, setReady] = useState(false); // false until we know whether a saved token still works
 
   const api = useMemo(
@@ -27,7 +28,7 @@ export function AuthProvider({ children }) {
         baseUrl: BASE_URL,
         storage: browserStorage(),
         fetchImpl: USE_MOCK ? createMockFetch({ seed: true }) : null,
-        onUnauthorized: () => setUser(null), // a 401 anywhere logs the user out
+        onUnauthorized: () => { setExpired(true); setUser(null); }, // a 401 anywhere logs the user out
       }),
     [],
   );
@@ -55,6 +56,7 @@ export function AuthProvider({ children }) {
     async (email, password) => {
       await api.login(email, password);
       setUser(await api.me());
+      setExpired(false);
     },
     [api],
   );
@@ -69,10 +71,11 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     api.logout();
+    setExpired(false); // a log-out the user chose is not an expiry
     setUser(null);
   }, [api]);
 
-  const value = useMemo(() => ({ api, user, ready, login, signup, logout }), [api, user, ready, login, signup, logout]);
+  const value = useMemo(() => ({ api, user, ready, expired, login, signup, logout }), [api, user, ready, expired, login, signup, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

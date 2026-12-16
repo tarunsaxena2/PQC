@@ -1,0 +1,93 @@
+version: 1
+note: Synthetic ground truth written by Claude (AI), not by the scanner authors. Every expected line is
+  marked "# EXPECT:" in its file. Hard cases (aliased import, run-time names) are included on purpose.
+  negatives.py must give no findings.
+samples:
+- file: dh_exchange.py
+  expected:
+  - line: 6
+    what: DH keygen
+  - line: 10
+    what: DSA keygen
+  - line: 14
+    what: DH key agreement
+- file: ec_keys.py
+  expected:
+  - line: 10
+    what: ECC keygen
+  - line: 14
+    what: ECC sign
+  - line: 18
+    what: ECC keygen
+  - line: 22
+    what: ECC key agreement
+  - line: 26
+    what: ECC keygen
+  - line: 30
+    what: ECC keygen
+  - line: 34
+    what: ECC keygen
+  - line: 38
+    what: ECC keygen
+- file: hard_cases.py
+  expected:
+  - line: 8
+    what: RSA keygen (aliased import)
+  - line: 13
+    what: SHA1 (name built at run time)
+  - line: 17
+    what: MD5 (getattr)
+  - line: 22
+    what: RSA keygen (module loaded by name)
+- file: hashing.py
+  expected:
+  - line: 7
+    what: SHA1
+  - line: 11
+    what: MD5
+  - line: 15
+    what: SHA1
+  - line: 19
+    what: MD5
+  - line: 23
+    what: SHA1
+  - line: 27
+    what: SHA256
+- file: jwt_tokens.py
+  expected:
+  - line: 6
+    what: RSA sign
+  - line: 10
+    what: ECC sign
+  - line: 14
+    what: RSA verify
+- file: negatives.py
+  expected: []
+- file: rsa_service.py
+  expected:
+  - line: 12
+    what: RSA keygen
+  - line: 16
+    what: RSA keygen
+  - line: 20
+    what: RSA encrypt
+  - line: 25
+    what: RSA sign
+  - line: 30
+    what: RSA sign
+  - line: 34
+    what: RSA keygen
+  - line: 39
+    what: RSA decrypt
+- file: symmetric.py
+  expected:
+  - line: 9
+    what: AES ECB
+  - line: 13
+    what: AES
+  - line: 17
+    what: DES
+  - line: 21
+    what: RC4
+  - line: 25
+    what: AES

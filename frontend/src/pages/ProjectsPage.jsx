@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
 
 import { useAuth } from "../auth.jsx";
@@ -91,7 +92,13 @@ export default function ProjectsPage() {
           {projects.map((project) => (
             <li key={project.id} className="flex items-center justify-between px-4 py-3">
               <span className="font-medium">{project.name}</span>
-              <span className="text-sm text-slate-500">{formatDate(project.created_at)}</span>
+              <span className="flex items-center gap-4 text-sm text-slate-500">
+                {formatDate(project.created_at)}
+                <Link to={`/projects/${project.id}/history`} className="underline">History</Link>
+                <Link to={`/projects/${project.id}/scan`} className="rounded bg-slate-900 px-3 py-1 text-white hover:bg-slate-700">
+                  New scan
+                </Link>
+              </span>
             </li>
           ))}
         </ul>

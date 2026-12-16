@@ -11,9 +11,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import scan_runner, uploads
+from . import migration_runner, scan_runner, uploads
 from .db import SessionLocal, init_db
-from .routers import auth, findings, health, projects, scans
+from .routers import auth, findings, health, migrate, projects, scans
 from .security import USING_DEV_SECRET
 
 
@@ -22,6 +22,7 @@ async def lifespan(app):
     init_db()
     with SessionLocal() as db:
         scan_runner.fail_interrupted_scans(db)
+        migration_runner.fail_interrupted_migrations(db)
     if USING_DEV_SECRET:
         logging.getLogger("uvicorn.error").warning(
             "PQC_SECRET_KEY is not set: using the built-in development secret. Set it before deploying.")
@@ -55,5 +56,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (health.router, auth.router, projects.router, scans.router, findings.router):
+for r in (health.router, auth.router, projects.router, scans.router, findings.router, migrate.router):
     app.include_router(r)

@@ -21,11 +21,11 @@ SCANNER_VERSION = "0.4.0"
 try:
     from key_size import extract_key_info
     from finding import finalize, default_project
-    from finding_filters import is_test_dir, without_import_findings
+    from finding_filters import is_test_dir, without_import_findings, refine_python_findings, library_rule_in_wrong_language
 except ImportError:
     from src.key_size import extract_key_info
     from src.finding import finalize, default_project
-    from src.finding_filters import is_test_dir, without_import_findings
+    from src.finding_filters import is_test_dir, without_import_findings, refine_python_findings, library_rule_in_wrong_language
 
 SCAN_EXTENSIONS = {
     ".py", ".java", ".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".c", ".cpp", ".h", ".go", ".rs",
@@ -232,7 +232,7 @@ for _ext in SCAN_EXTENSIONS:
     register(_ext, _DEDICATED.get(_ext, detect_regex))
 
 
-def scan_file(path, root, skip_python_imports=False):
+def scan_file(path, root, skip_python_imports=False, refine_python=False):
     """Scan one file and return a list of finding dicts.
 
     skip_python_imports: for a .py file, drop findings on lines that only import a module (see finding_filters.py)."""
@@ -255,6 +255,11 @@ def scan_file(path, root, skip_python_imports=False):
         findings.extend(fn(rel_path, text))
     if skip_python_imports and path.lower().endswith(".py"):
         findings = without_import_findings(findings, text)
+    if refine_python:                      # Week 2 Day 2: drop or relabel what the false-positive audit proved wrong
+        if path.lower().endswith(".py"):
+            findings = refine_python_findings(findings, text, rel_path)
+        else:
+            findings = [f for f in findings if not library_rule_in_wrong_language(f, rel_path)]
     # Contract fields every finding carries (later steps fill the real values).
     lang = LANGUAGE_BY_EXT.get(os.path.splitext(path)[1].lower(), "unknown")
     project = default_project(root)
@@ -292,6 +297,7 @@ class ScanOptions:
     # Week 2 filters (src/finding_filters.py). Off here so every existing result is unchanged; the web app turns them on.
     skip_test_dirs: bool = False         # do not scan tests/, fixtures/, mocks/ ... folders below the scan root
     skip_python_imports: bool = False    # a Python line that only imports a module is not a finding
+    refine_python: bool = False          # Week 2 Day 2: audit-based rule fixes (finding_filters.refine_python_findings)
 
 
 @dataclass
@@ -367,7 +373,8 @@ def scan(path, options=None):
         if too_big or (opts.skip_minified and _looks_minified(fpath)):
             res.files_skipped += 1
             continue
-        res.findings.extend(scan_file(fpath, base, skip_python_imports=opts.skip_python_imports))
+        res.findings.extend(scan_file(fpath, base, skip_python_imports=opts.skip_python_imports,
+                                   refine_python=opts.refine_python))
         res.files_scanned += 1
         scanned.append((fpath, base))
     if java_token is not None:

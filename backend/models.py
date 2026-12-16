@@ -1,5 +1,5 @@
 """
-models.py - database tables: users, projects, scans, findings.
+models.py - database tables: users, projects, scans, findings, migrations.
 
 Timestamps are naive UTC. A finding row mirrors the frozen API contract (schemas/finding.py);
 `flags` is stored as a JSON string.
@@ -80,3 +80,25 @@ class FindingRow(Base):
     snippet: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     scan: Mapped["Scan"] = relationship(back_populates="findings")
+
+
+class Migration(Base):
+    """One "apply patches" request on a scan (Week 3). Its progress is polled like a scan's.
+
+    status: queued, applying, testing, rescanning, done, rolled_back, failed.
+    The patched copy and its ZIP live in uploads/scan_<id>/migrations/<migration id>/; the upload itself is never changed.
+    A new table: databases made before Week 3 get it automatically (create_all), no column of an old table changed."""
+    __tablename__ = "migrations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    scan_id: Mapped[int] = mapped_column(ForeignKey("scans.id"), index=True)             # the scan the patches came from
+    new_scan_id: Mapped[Optional[int]] = mapped_column(ForeignKey("scans.id"), nullable=True)   # the re-scan of the patched copy
+    status: Mapped[str] = mapped_column(String(12), default="queued")
+    selected: Mapped[str] = mapped_column(Text, default="[]")           # JSON list of accepted item ids
+    run_tests: Mapped[bool] = mapped_column(Boolean, default=True)
+    result: Mapped[str] = mapped_column(Text, default="{}")             # JSON: per-item results, warnings, tests, files
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # why it was rolled back or failed
+    risk_before: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    risk_after: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)

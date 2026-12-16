@@ -550,6 +550,9 @@ def cmd_score(corpus, eval_dir=EVAL_DIR, labels_dir=LABELS_DIR, md=METRICS_MD):
     precision_rows = []
     for lang in LANGUAGES:
         path = os.path.join(labels_dir, "precision_%s.csv" % lang)
+        newer = os.path.join(labels_dir, "precision_%s_v2.csv" % lang)      # a later sample replaces the first one
+        if os.path.exists(newer):
+            path = newer
         if os.path.exists(path):
             precision_rows += _read_csv(path)
     prec = score_precision(precision_rows)
@@ -597,6 +600,10 @@ def cmd_score(corpus, eval_dir=EVAL_DIR, labels_dir=LABELS_DIR, md=METRICS_MD):
                ("meets" if p_all > TARGET else "does NOT meet") + " the >%d%% precision target (%.1f%% overall)" % (
                    100 * TARGET, 100 * p_all))
     lines += ["", "Overall the scanner %s. Report this number as it is." % verdict, ""]
+    if os.path.exists(os.path.join(labels_dir, "precision_python_v2.csv")):
+        lines += ["Python precision is the SECOND sample (`data/labels/precision_python_v2.csv`, new draws, Week 2 detector fixes on, "
+                  "labels written by an AI and still to be reviewed by a person). The first sample (40.0%, 12 of 30) is history: "
+                  "see `docs/python_precision_v2.md`.", ""]
     os.makedirs(os.path.dirname(md), exist_ok=True)
     with open(md, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines))

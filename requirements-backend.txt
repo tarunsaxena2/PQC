@@ -7,3 +7,4 @@ httpx>=0.27,<1                 # FastAPI TestClient
 sqlalchemy>=2.0,<3             # Day 2
 bcrypt>=4.1,<5                 # Day 2
 pyjwt>=2.8,<3                  # Day 2
+libcst>=1.1,<2                 # Week 3: the Level A patches (hash and AES key fixes) read and rewrite Python with it

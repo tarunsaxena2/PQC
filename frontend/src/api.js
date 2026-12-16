@@ -59,7 +59,9 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
 
   async function request(method, path, { body, auth = true } = {}) {
     const headers = { Accept: "application/json" };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    // A FormData body (the ZIP upload) must not get a Content-Type: the browser adds it with the multipart boundary.
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     const token = auth ? getToken() : null;
     if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -68,7 +70,7 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
       response = await doFetch(baseUrl + path, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       });
     } catch {
       throw new ApiError(0, "Cannot reach the server. Is it running?");
@@ -104,5 +106,56 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
     me: () => request("GET", "/auth/me"),
     listProjects: () => request("GET", "/projects"),
     createProject: (name) => request("POST", "/projects", { body: { name } }),
+    uploadScan(projectId, file) {
+      const form = new FormData();
+      form.append("file", file, file.name);
+      return request("POST", `/projects/${projectId}/scans`, { body: form });
+    },
+    getScan: (scanId) => request("GET", `/scans/${scanId}`),
+    listFindings(scanId, { severity, file } = {}) {
+      const query = new URLSearchParams();
+      if (severity) query.set("severity", severity);
+      if (file) query.set("file", file);
+      const text = query.toString();
+      return request("GET", `/scans/${scanId}/findings${text ? `?${text}` : ""}`);
+    },
+    getFinding: (findingId) => request("GET", `/findings/${findingId}`),
+
+    // ---- Week 3: migrate ----
+    migratePlan: (scanId) => request("POST", `/scans/${scanId}/migrate?dry_run=true`), // a dry run: nothing is written
+    migrate: (scanId, accept, runTests = true) =>
+      request("POST", `/scans/${scanId}/migrate?dry_run=false`, { body: { accept, run_tests: runTests } }),
+    getMigration: (migrationId) => request("GET", `/migrations/${migrationId}`),
+    listMigrations: (scanId) => request("GET", `/scans/${scanId}/migrations`),
+    listProjectScans: (projectId) => request("GET", `/projects/${projectId}/scans`),
+    // The ZIP needs the login token, so a plain <a href> cannot fetch it: read it as a Blob and let the page save it.
+    async downloadPatched(migrationId) {
+      const token = getToken();
+      let response;
+      try {
+        response = await doFetch(`${baseUrl}/migrations/${migrationId}/download`, {
+          method: "GET",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+      } catch {
+        throw new ApiError(0, "Cannot reach the server. Is it running?");
+      }
+      if (!response.ok) {
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch {
+          /* not JSON */
+        }
+        if (response.status === 401) {
+          clearToken();
+          onUnauthorized();
+        }
+        throw new ApiError(response.status, describeError(response.status, payload));
+      }
+      const disposition = (response.headers && response.headers.get && response.headers.get("content-disposition")) || "";
+      const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+      return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `patched-${migrationId}.zip` };
+    },
   };
 }
