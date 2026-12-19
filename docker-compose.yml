@@ -1,0 +1,28 @@
+# One command for the whole app:   docker compose up --build        then open http://localhost:8080
+# Demo login: demo@example.com / correct horse   (a finished sample scan is already there).
+# For anything beyond a demo: set PQC_SECRET_KEY (see .env.example) and PQC_SEED=0.
+services:
+  backend:
+    build: .
+    environment:
+      PQC_SECRET_KEY: ${PQC_SECRET_KEY:-demo-only-secret-change-me-0123456789abcdef}
+      PQC_SEED: ${PQC_SEED:-1}
+    volumes:
+      - pqc-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  pqc-data:

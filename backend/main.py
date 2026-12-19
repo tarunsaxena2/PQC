@@ -5,6 +5,7 @@ Run from the repo root:   uvicorn backend.main:app --reload
 Contract (interactive):   http://localhost:8000/docs   (use "Authorize" to paste a login token)
 """
 import logging
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,7 +14,7 @@ from fastapi.responses import JSONResponse
 
 from . import migration_runner, scan_runner, uploads
 from .db import SessionLocal, init_db
-from .routers import auth, findings, health, migrate, projects, scans
+from .routers import auth, findings, health, migrate, mlkem, projects, reports, roadmap, scans
 from .security import USING_DEV_SECRET
 
 
@@ -31,9 +32,9 @@ async def lifespan(app):
 
 app = FastAPI(
     title="PQC Migration Advisor API",
-    version="0.4.0",
+    version="0.5.0",
     description=("Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. "
-                 "Accounts, projects, ZIP upload and background scans are real; the findings endpoints still return mock data."),
+                 "Accounts, projects, ZIP upload, scans, findings, migration, roadmap, reports and the ML-KEM demo are real."),
     lifespan=lifespan,
 )
 
@@ -47,14 +48,17 @@ async def reject_huge_bodies(request, call_next):
     return await call_next(request)
 
 
+# PQC_CORS_ORIGINS (comma separated) adds origins; the Docker setup serves the UI and the API from one origin, so it needs none.
+_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"] + [o.strip() for o in os.environ.get("PQC_CORS_ORIGINS", "").split(",") if o.strip()]
+
 # Added after the size check, so CORS wraps it and the browser can read a 413.
 # The Vite dev server (React) runs on :5173.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-for r in (health.router, auth.router, projects.router, scans.router, findings.router, migrate.router):
+for r in (health.router, auth.router, projects.router, scans.router, findings.router, migrate.router, roadmap.router, reports.router, mlkem.router):
     app.include_router(r)

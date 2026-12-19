@@ -1,0 +1,9 @@
+# Backend image (Docker): the web API plus the engine it calls. Not the Streamlit app (no streamlit, no qiskit).
+-r requirements-backend.txt
+kyber-py>=1.0,<2           # generated Level B helper code and the patch checks
+dilithium-py>=1.0,<2
+pycryptodome>=3.20,<4
+cryptography>=42,<48
+reportlab>=4.0,<5          # the PDF report
+pyyaml>=6.0,<7
+pytest>=8.0,<9             # the migrator runs the uploaded project's own tests with it

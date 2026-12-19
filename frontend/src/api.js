@@ -157,5 +157,33 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
       const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
       return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `patched-${migrationId}.zip` };
     },
+
+    // ---- Week 4: roadmap, reports, ML-KEM demo ----
+    getRoadmap(scanId, assumptions = {}) {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(assumptions)) if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+      const text = query.toString();
+      return request("GET", `/scans/${scanId}/roadmap${text ? `?${text}` : ""}`);
+    },
+    mlkemDemo: (paramSet = "ML-KEM-768") => request("POST", "/mlkem/demo", { body: { param_set: paramSet } }),
+    // kind: "cbom" (CycloneDX JSON) or "pdf". Needs the login token, so it is read as a Blob and saved by the page.
+    async downloadReport(scanId, kind) {
+      const token = getToken();
+      let response;
+      try {
+        response = await doFetch(`${baseUrl}/scans/${scanId}/report/${kind}`, { method: "GET", headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      } catch {
+        throw new ApiError(0, "Cannot reach the server. Is it running?");
+      }
+      if (!response.ok) {
+        let payload = null;
+        try { payload = await response.json(); } catch { /* not JSON */ }
+        if (response.status === 401) { clearToken(); onUnauthorized(); }
+        throw new ApiError(response.status, describeError(response.status, payload));
+      }
+      const disposition = (response.headers && response.headers.get && response.headers.get("content-disposition")) || "";
+      const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+      return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `scan-${scanId}.${kind === "pdf" ? "pdf" : "json"}` };
+    },
   };
 }

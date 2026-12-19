@@ -58,6 +58,8 @@ export default function FindingsPage() {
         {scan && scan.status === "done" && (
           <span className="flex gap-2 text-sm">
             <Link to={`/scans/${scan.id}/migrate`} className="rounded bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-700">Migrate</Link>
+            <Link to={`/scans/${scan.id}/roadmap`} className="rounded border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Roadmap</Link>
+            <Link to={`/scans/${scan.id}/reports`} className="rounded border border-slate-300 px-3 py-1.5 hover:bg-slate-50">Reports</Link>
             <Link to={`/projects/${scan.project_id}/history`} className="rounded border border-slate-300 px-3 py-1.5 hover:bg-slate-50">History</Link>
           </span>
         )}

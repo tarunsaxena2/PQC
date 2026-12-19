@@ -1,0 +1,47 @@
+version: 1
+note: Held-out ground truth written by Claude (AI) before the Week 5 detector rules. Derived from the EXPECT markers by tools/recall_v2.py.
+negatives:
+- negatives_v2.py
+- negatives_v3.py
+- negatives_v4.py
+samples:
+- file: auth_service.py
+  expected:
+  - line: 18
+    what: SHA1
+  - line: 22
+    what: SHA1
+  - line: 28
+    what: SHA1
+  - line: 33
+    what: SHA1
+  - line: 37
+    what: MD5
+  - line: 41
+    what: SHA1
+  - line: 45
+    what: RSA keygen
+  - line: 49
+    what: RSA sign
+  - line: 53
+    what: AES
+  - line: 57
+    what: RSA sign
+- file: key_tooling.py
+  expected:
+  - line: 12
+    what: RSA keygen
+  - line: 16
+    what: ECC keygen
+  - line: 20
+    what: RSA keygen
+  - line: 25
+    what: RSA keygen
+  - line: 29
+    what: DSA keygen
+  - line: 33
+    what: ECC sign
+  - line: 38
+    what: ECC key load
+  - line: 42
+    what: RSA decrypt

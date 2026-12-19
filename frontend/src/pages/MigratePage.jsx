@@ -199,7 +199,7 @@ export default function MigratePage() {
           {(plan.notices || []).map((n, i) => <p key={i} role="note" className="mb-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">{n}</p>)}
           <p className="mb-3 text-sm text-slate-700">
             {plan.summary.applicable} patch{plan.summary.applicable === 1 ? "" : "es"} can be applied in {plan.summary.files} file{plan.summary.files === 1 ? "" : "s"};{" "}
-            {plan.summary.C} suggestion{plan.summary.C === 1 ? "" : "s"} are for you to do by hand.
+            {plan.summary.C} suggestion{plan.summary.C === 1 ? "" : "s"} {plan.summary.C === 1 ? "is" : "are"} for you to do by hand.
             {scan && scan.warning ? ` Note: ${scan.warning}` : ""}
           </p>
           <div className="space-y-3">

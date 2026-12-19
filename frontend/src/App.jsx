@@ -7,8 +7,11 @@ import FindingsPage from "./pages/FindingsPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MigratePage from "./pages/MigratePage.jsx";
+import MlkemPage from "./pages/MlkemPage.jsx";
 import NewScanPage from "./pages/NewScanPage.jsx";
 import ProjectsPage from "./pages/ProjectsPage.jsx";
+import ReportsPage from "./pages/ReportsPage.jsx";
+import RoadmapPage from "./pages/RoadmapPage.jsx";
 
 // Pages that need a login. While we are still checking a saved token we show nothing that could flash the login page.
 function RequireAuth({ children }) {
@@ -69,6 +72,36 @@ export default function App() {
             <RequireAuth>
               <Layout>
                 <HistoryPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/scans/:scanId/roadmap"
+          element={
+            <RequireAuth>
+              <Layout>
+                <RoadmapPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/scans/:scanId/reports"
+          element={
+            <RequireAuth>
+              <Layout>
+                <ReportsPage />
+              </Layout>
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/mlkem"
+          element={
+            <RequireAuth>
+              <Layout>
+                <MlkemPage />
               </Layout>
             </RequireAuth>
           }

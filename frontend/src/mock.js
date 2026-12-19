@@ -210,6 +210,30 @@ export function createMockFetch({ seed = false } = {}) {
         ...publicScan(x), kind: x.patchedFrom ? "patched" : "upload", parent_scan_id: x.patchedFrom || null, migration_id: x.migrationId || null,
       })));
     }
+    // ---- Week 4: roadmap, reports, ML-KEM demo (fake but shaped like the real answers)
+    match = path.match(/^\/scans\/(\d+)\/roadmap$/);
+    if (match && method === "GET") {
+      const scan = scans.find((x) => x.id === Number(match[1]) && x.ownerId === tokenUser.id);
+      if (!scan) return reply(404, { detail: "scan not found" });
+      return reply(200, sampleRoadmap(scan.id));
+    }
+    match = path.match(/^\/scans\/(\d+)\/report\/(cbom|pdf)$/);
+    if (match && method === "GET") {
+      const scan = scans.find((x) => x.id === Number(match[1]) && x.ownerId === tokenUser.id);
+      if (!scan) return reply(404, { detail: "scan not found" });
+      const isPdf = match[2] === "pdf";
+      return reply(200, null, { blob: async () => new Blob([isPdf ? "%PDF-demo" : "{\"bomFormat\":\"CycloneDX\"}"]),
+        headers: { get: (n) => (n === "content-disposition" ? `attachment; filename="demo-scan-${scan.id}.${isPdf ? "pdf" : "json"}"` : "") } });
+    }
+    if (path === "/mlkem/demo" && method === "POST") {
+      const sizes = { "ML-KEM-512": [800, 1632, 768], "ML-KEM-768": [1184, 2400, 1088], "ML-KEM-1024": [1568, 3168, 1568] }[body.param_set || "ML-KEM-768"];
+      if (!sizes) return reply(422, { detail: "param_set must be one of: ML-KEM-1024, ML-KEM-512, ML-KEM-768" });
+      const prev = (n) => ({ hex: "a1b2c3d4e5f60718...", bytes: n });
+      return reply(200, { algorithm: body.param_set || "ML-KEM-768", sizes_bytes: { encapsulation_key: sizes[0], decapsulation_key: sizes[1], ciphertext: sizes[2], shared_secret: 32 },
+        timings_ms: { keygen: 12.4, encaps: 15.1, decaps: 18.9 }, shared_secret_match: true,
+        preview: { encapsulation_key: prev(sizes[0]), decapsulation_key: prev(sizes[1]), ciphertext: prev(sizes[2]), shared_secret_bob: prev(32), shared_secret_alice: prev(32) },
+        tampered_ciphertext_gives_different_secret: true, warning: "Educational implementation: pure Python, not constant-time, not for production use." });
+    }
     return reply(404, { detail: "Not Found" });
   };
 }
@@ -237,6 +261,25 @@ for (const f of SAMPLE_FINDINGS) {
     context: { start_line: f.line, highlight_line: f.line, lines: [f.snippet] },
     chain: [{ kind: "sink", file: f.file, line: f.line, note: "This line matches a rule." }],
   };
+}
+
+const PHASE_META = [[0, "Fix now", "Classically weak or insecure: broken without any quantum computer"],
+  [1, "0-6 months", "Public-key confidentiality (encryption, key exchange): exposed to harvest-now-decrypt-later"],
+  [2, "6-12 months", "Signatures and authentication: forgeable once a quantum computer exists"],
+  [3, "Later", "Symmetric ciphers and hashes: only weakened by Grover's algorithm"]];
+function sampleRoadmap(scanId) {
+  const phaseOf = (f) => (f.algo === "SHA" ? 0 : f.algo === "RSA" ? 1 : f.algo === "ECC" ? 2 : 3);
+  const item = (f) => ({ finding_id: f.id, file: f.file, line: f.line, algo: f.algo, purpose: f.usage_purpose, risk: f.risk, severity: f.severity,
+    phase: phaseOf(f), phase_label: PHASE_META[phaseOf(f)][1], why: "demo data", recommendation: SAMPLE_DETAIL[f.id].recommendation });
+  const items = SAMPLE_FINDINGS.map(item).sort((a, b) => b.risk - a.risk);
+  const bands = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+  for (const i of items) bands[i.severity] += 1;
+  return { scan_id: scanId, total: items.length, bands, assumptions: { sensitivity: 0.5, shelf_life_years: 10, migration_years: 3, years_to_crqc: 15 },
+    mosca: { shelf_life: 10, migration: 3, crqc: 15, margin: -2, at_risk: false, text: "Demo data. Data must stay secret 10 years and migrating takes 3 years: 13 years in total, 2 less than the 15 years assumed." },
+    top: items.slice(0, 10),
+    phases: PHASE_META.map(([phase, label, reason]) => { const group = items.filter((i) => i.phase === phase); return { phase, label, reason, count: group.length, items: group, truncated: false }; }),
+    nist_timeline: [{ id: "fips-203-204-205", date: "2024-08-13", status: "final", title: "FIPS 203, 204 and 205 published", detail: "Demo entry.", source: "https://csrc.nist.gov/projects/post-quantum-cryptography", verified: false, checked_on: null }],
+    nist_all_verified: false };
 }
 
 const SAMPLE_PLAN = [

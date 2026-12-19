@@ -88,7 +88,7 @@ def render(res, extra, total_findings):
     lines += ["", "## Reading this number", "",
               "- The samples are small and synthetic, so the number says what the scanner does on known patterns and on a few hard "
               "ones. It is not a claim about real projects. Real-repo recall needs hand annotation (`evaluate.py sample`).",
-              "- The misses are listed so they can become Week 3+ detector work. The detector was not tuned on these samples.", ""]
+              "- The Week 5 detector rules (`src/py_api_rules.py`) were written after reading this file's misses, so this is a development number, not an unseen-code estimate. For that see `docs/recall_heldout.md` (three later sets, measured before and after each round of rules).", ""]
     return "\n".join(lines)
 
 

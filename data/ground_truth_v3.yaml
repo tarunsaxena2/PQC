@@ -1,0 +1,67 @@
+version: 1
+note: Held-out ground truth written by Claude (AI) before the Week 5 detector rules. Derived from the EXPECT markers by tools/recall_v2.py.
+negatives:
+- negatives_v2.py
+- negatives_v3.py
+- negatives_v4.py
+samples:
+- file: cryptography_misc.py
+  expected:
+  - line: 9
+    what: key load
+  - line: 13
+    what: RSA key load
+  - line: 17
+    what: ECC key load
+  - line: 21
+    what: DSA keygen
+  - line: 25
+    what: DH keygen
+  - line: 29
+    what: signature (certificate)
+  - line: 33
+    what: AES
+  - line: 37
+    what: weak cipher
+  - line: 41
+    what: symmetric cipher
+- file: jwt_other_shapes.py
+  expected:
+  - line: 9
+    what: RSA sign
+  - line: 13
+    what: RSA sign
+  - line: 17
+    what: ECC sign
+  - line: 21
+    what: ECC sign
+  - line: 25
+    what: RSA verify
+- file: pyopenssl_m2crypto.py
+  expected:
+  - line: 9
+    what: RSA keygen
+  - line: 14
+    what: RSA sign
+  - line: 18
+    what: RSA keygen
+  - line: 22
+    what: RSA keygen
+  - line: 26
+    what: ECC keygen
+  - line: 30
+    what: ECC key load
+- file: weak_hash_libs.py
+  expected:
+  - line: 8
+    what: MD5
+  - line: 12
+    what: MD5
+  - line: 16
+    what: SHA1
+  - line: 20
+    what: SHA1
+  - line: 25
+    what: MD5
+  - line: 29
+    what: MD5

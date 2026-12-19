@@ -11,7 +11,7 @@ Four results matter most:
 - **Urgency depends on how long the data must stay secret.** The risk score uses Mosca's inequality, so confidentiality findings rise when data has a long shelf life, while signatures do not.
 - **Some of the most urgent problems are not quantum at all.** Textbook RSA with no padding is deterministic, and very small keys can be broken on ordinary hardware. These are reported and scored separately from the quantum score.
 
-Measured results on the pinned corpus: `[RESULT: repos scanned, precision with interval, recall, patch correctness, as in docs/final_report.md section 10]`.
+Measured results on the pinned corpus: 20 repos scanned (8 Python, 6 Java, 6 JavaScript); precision 74.4% overall (95% interval 65-82%), below the 90% target, from AI-written labels; recall not measured on real repositories (none was hand-annotated); patch correctness 42 of 42 benchmark cases (26 of 26 Python cases executed, 14 only syntax-checked). Details: `docs/final_report.md` section 10.
 
 ### Limitations
 

@@ -1,3 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --grad: linear-gradient(120deg, #4f46e5, #7c3aed 45%, #ec4899);
+  --line: #e4e9f5;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; font-size: 16.5px; line-height: 1.6; color: #0f172a; background-color: #f7f9ff;
+  background-image:
+    radial-gradient(520px 420px at 6% 4%, #c7d2fe88, transparent 70%), radial-gradient(560px 460px at 94% 10%, #fbcfe888, transparent 70%),
+    radial-gradient(600px 500px at 84% 72%, #a5f3fc77, transparent 70%), radial-gradient(500px 420px at 8% 88%, #fde68a66, transparent 70%);
+  background-attachment: fixed;
+}
+h1, h2, h3 { letter-spacing: -0.02em; font-weight: 800; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* The pages were written with plain slate/white utilities. These rules give them the website's look without touching their markup. */
+main .border-slate-200.bg-white, main .bg-white.border {
+  border-radius: 18px; border-color: var(--line); box-shadow: 0 8px 24px -14px rgba(79, 70, 229, 0.25);
+}
+main .overflow-x-auto { border-radius: 18px; }
+main table thead { background: linear-gradient(90deg, #eef0ff, #fdf2f8); }
+button.bg-slate-900, a.bg-slate-900 {
+  background-image: var(--grad); background-color: #4f46e5; border-radius: 999px; font-weight: 700;
+  box-shadow: 0 12px 24px -10px rgba(124, 58, 237, 0.65); transition: transform 0.2s, filter 0.2s;
+}
+button.bg-slate-900:hover:not(:disabled), a.bg-slate-900:hover { filter: brightness(1.08); transform: translateY(-1px); }
+button.bg-slate-900:disabled { box-shadow: none; }
+main .border.border-slate-300.px-3 { border-radius: 999px; font-weight: 600; background: #fff; }
+main .border.border-slate-300.px-3:hover { border-color: #4f46e5; color: #4f46e5; }
+main input, main select, main textarea { border-radius: 12px; background: #f7f9ff; border-color: var(--line); }
+main input:focus, main select:focus, main textarea:focus { outline: none; border-color: #4f46e5; box-shadow: 0 0 0 4px #4f46e51f; background: #fff; }
+details { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

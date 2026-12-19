@@ -198,6 +198,12 @@ def detect_python(rel_path, text):
         from src.py_mask import LazyPyMask
     found = detect_regex(rel_path, text, LazyPyMask(text))   # not comments / docstrings / prose
     merged = merge_ast_into_regex(found, detect_ast(rel_path, text))
+    try:                                    # Week 5: more API calls, read through the syntax tree (adds only)
+        from py_api_rules import detect_api_rules
+    except ImportError:
+        from src.py_api_rules import detect_api_rules
+    if not os.environ.get("PQC_DISABLE_API_RULES"):         # =1 reproduces the numbers from before the Week 5 rules
+        merged = merge_ast_into_regex(merged, detect_api_rules(rel_path, text))
     refine_unknown_sizes(text, merged)      # Day 4: constant propagation
     try:
         from flags import apply_python_flags

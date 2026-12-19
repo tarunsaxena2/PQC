@@ -1,0 +1,11 @@
+.git
+**/__pycache__
+**/node_modules
+frontend
+tests
+docs
+outputs
+*.zip
+backend/uploads
+pqc_web.db
+venv

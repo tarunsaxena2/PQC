@@ -1,0 +1,95 @@
+version: 1
+note: Held-out ground truth written by Claude (AI) before the Week 5 detector rules. Derived from the EXPECT markers by tools/recall_v2.py.
+negatives:
+- negatives_v2.py
+- negatives_v3.py
+- negatives_v4.py
+samples:
+- file: ecc_libraries.py
+  expected:
+  - line: 10
+    what: ECC key load
+  - line: 14
+    what: ECC verify
+  - line: 19
+    what: ECC sign key
+  - line: 23
+    what: ECC verify
+  - line: 27
+    what: ECC key agreement
+  - line: 31
+    what: ECC key load
+  - line: 35
+    what: ECC keygen
+  - line: 39
+    what: ECC key agreement
+  - line: 43
+    what: ECC keygen
+- file: jwt_variants.py
+  expected:
+  - line: 7
+    what: RSA sign
+  - line: 11
+    what: ECC sign
+  - line: 15
+    what: RSA verify
+  - line: 19
+    what: ECC sign
+  - line: 23
+    what: RSA sign
+- file: legacy_ciphers.py
+  expected:
+  - line: 7
+    what: 3DES
+  - line: 11
+    what: Blowfish
+  - line: 15
+    what: RC4
+  - line: 19
+    what: DES
+  - line: 23
+    what: 3DES
+  - line: 27
+    what: RC4
+  - line: 31
+    what: Blowfish
+  - line: 35
+    what: AES
+  - line: 39
+    what: AES
+- file: pki_signatures.py
+  expected:
+  - line: 10
+    what: RSA sign
+  - line: 14
+    what: RSA verify
+  - line: 18
+    what: RSA encrypt
+  - line: 22
+    what: RSA decrypt
+  - line: 26
+    what: RSA key load
+  - line: 28
+    what: RSA sign
+  - line: 32
+    what: RSA verify
+  - line: 37
+    what: RSA decrypt
+- file: weak_hashes.py
+  expected:
+  - line: 10
+    what: MD5
+  - line: 14
+    what: SHA1
+  - line: 18
+    what: SHA1
+  - line: 22
+    what: MD5
+  - line: 26
+    what: SHA1
+  - line: 30
+    what: SHA1
+  - line: 34
+    what: MD5
+  - line: 38
+    what: SHA1

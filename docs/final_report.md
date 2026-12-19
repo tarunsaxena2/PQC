@@ -4,7 +4,7 @@
 **Institution:** Hindustan College of Science and Technology, Mathura (AKTU)
 **Team:** Tarun Saxena, Vaibhav Gautam, Uday Pratap Singh, Yatharth Raghuvanshi
 
-> Status of this draft: every number in sections 1 to 9 describes what was built. Sections marked `[RESULT: ...]` are filled from `docs/metrics.md`, `docs/evaluation.md` and `outputs/patch_benchmark.json` after the labelled sheets come back. Nothing marked `[RESULT]` has been measured yet. Search the file for `[RESULT` before submitting: there must be none left.
+> Status of this draft: every number in sections 1 to 9 describes what was built. Section 10 is filled from `docs/metrics.md`, `docs/evaluation.md` and `outputs/patch_benchmark.json`. Where something was never measured (recall on real repositories, the AI second opinion, a public deployment) the text says "not measured" instead of giving a number.
 
 ## 1. Summary
 
@@ -15,7 +15,7 @@ The earlier stages of the work (regex detector on two student projects, quantum 
 Headline results:
 
 - Scanner on a pinned corpus of 20 repositories (8 Python, 6 Java, 6 JavaScript; 3,178,660 lines of code, 3,499 findings), see section 10.
-- Precision `[RESULT: x% (95% interval lo-hi)]` and recall `[RESULT: x%]` measured from labels made by people who did not write the detection patterns.
+- Precision 74.4% over all three languages (95% interval 65-82%), from labels written by an AI, not by people independent of the pattern authors (see section 10.2). Recall on real repositories was not measured because none was hand-annotated; recall on small synthetic sets is in `docs/recall_python.md` and `docs/recall_heldout.md`.
 - Patch functional correctness 100% of 42 snippets (28 executed, 14 syntax-verified only) against a target of 90%.
 - Test suite: 1521 tests passed and 2 skipped on the author's machine (Python 3.14, Windows). A CI workflow runs the tests on `ubuntu-latest`.
 
@@ -107,9 +107,9 @@ Pages: Scan, Findings (filters, risk sort, detail with five lines of context and
 
 Ingestion accepts a public GitHub URL (`owner/repo`, optionally `/tree/branch`), a zip, a pasted snippet, or the bundled demo repo. Limits: 50 MB download, 20,000 files, 200 MB unzipped, 60 seconds per scan. Archives are rejected for path traversal, absolute paths, symlinks and compression ratios typical of zip bombs. Uploaded code is only read, never executed. The Shor's demo uses Qiskit, loaded lazily, and falls back to saved results if Qiskit is missing.
 
-**Optional AI second opinion.** For findings with medium or low confidence, a Claude model can be asked whether the flagged line is really cryptography. It is off by default, uses zero-shot prompting (nothing is fine-tuned or trained), sends the line and its context after cutting out secrets, caches answers by content hash, and is labelled advisory. It never changes a finding, score, recommendation or patch. Measured effect: `[RESULT: precision before and after on the labelled set, findings it would wrongly have hidden; if it does not help, say so]`.
+**Optional AI second opinion.** For findings with medium or low confidence, a Claude model can be asked whether the flagged line is really cryptography. It is off by default, uses zero-shot prompting (nothing is fine-tuned or trained), sends the line and its context after cutting out secrets, caches answers by content hash, and is labelled advisory. It never changes a finding, score, recommendation or patch. Measured effect: not measured (see section 10.5).
 
-**Deployment.** Streamlit Community Cloud, Python 3.12. Live URL: `[RESULT: URL]`. Cold start time: `[RESULT: seconds]`.
+**Deployment.** Streamlit Community Cloud, Python 3.12. The app was not deployed to a public URL; the demo runs locally (`docker compose up --build`, no internet needed). Cold start time: not measured.
 
 ## 10. Evaluation
 
@@ -143,19 +143,32 @@ These numbers come from `python evaluate.py run` on the author's Windows laptop 
 
 Three repos produced no findings. `java-jwt` and `jjwt` select the algorithm at run time (the name is passed through a constructor, enum or variable, not as a literal to `getInstance`), and `crypto-js` implements AES, MD5 and SHA itself without calling a crypto API. These are real gaps of a pattern-based scanner, not corpus errors, and they are expected to lower recall. The detector was not changed after looking at these repos, so the evaluation stays independent of the patterns. Scan speed is roughly 3,000 to 4,000 lines of code per second, so the 60-second website limit holds repos up to about 150,000 lines; the two repos over one million lines took 4.5 and 6.8 minutes and were run locally with a longer limit. The corpus leans toward crypto libraries, which implement primitives instead of using them, so findings per repo are higher than in ordinary applications.
 
-Web flow: `pyjwt`, `java-jwt` and `node-jsonwebtoken` were scanned through the website's GitHub URL path and reported the same finding counts as the local scan (110, 0 and 34). Result for the remaining web-flow checks: `[RESULT: any difference from local counts]`.
+Web flow: `pyjwt`, `java-jwt` and `node-jsonwebtoken` were scanned through the website's GitHub URL path and reported the same finding counts as the local scan (110, 0 and 34). No other web-flow checks were recorded.
 
 ### 10.2 Precision
 
-`[RESULT: table from docs/metrics.md: per language sampled, judged, precision, 95% interval, unsure or blank, purpose correct]`
+| Language | Sampled | Judged | Precision | 95% interval | Unsure or blank | Purpose correct |
+|---|---:|---:|---:|---|---:|---|
+| Python | 30 | 30 | 80.0% | 63-90% | 0 | not recorded |
+| Java | 30 | 30 | 86.7% | 70-95% | 0 | 26 of 26 |
+| JavaScript | 30 | 30 | 56.7% | 39-73% | 0 | 17 of 17 |
+| All | 90 | 90 | 74.4% | 65-82% | | |
 
-Reading it: `[RESULT: does overall precision exceed 90%? If not, say by how much and which patterns or languages cause the false positives.]`
+The Python row is the second sample, taken after the Week 2 detector fixes (the first sample gave 40.0%). All Python labels were written by an AI and still need a person's review; see `docs/python_precision_v2.md`.
+
+Reading it: No. Overall precision is 74.4%, 15.6 points under the 90% target. JavaScript is lowest (56.7%), then Python (80.0%) and Java (86.7%). For Python the false positives were test files, import-only lines, prose in strings and rules aimed at another language (`docs/python_fp_audit.md`); the causes of the JavaScript false positives were not analysed. This number is reported as measured.
 
 ### 10.3 Recall
 
-`[RESULT: table from docs/metrics.md: per language annotated usages, found, recall, interval, repos]`
+| Language | Annotated usages | Found | Recall |
+|---|---:|---:|---|
+| Python | 0 | 0 | not measured |
+| Java | 0 | 0 | not measured |
+| JavaScript | 0 | 0 | not measured |
 
-Reading it: `[RESULT: which kinds of usage were missed; relate them to the run-time algorithm selection gap above.]`
+No repository was hand-annotated, so there is no recall figure for real code. The only recall numbers come from small synthetic samples written by an AI (`docs/recall_python.md`, `docs/recall_heldout.md`), which say what the scanner does on known patterns and not on real projects.
+
+Reading it: What is known to be missed: algorithms chosen at run time (`java-jwt`, `jjwt` and `crypto-js` produced no findings for this reason), names built from strings, `getattr` and `importlib`, and a key loaded without its type being visible. These are limits of static pattern analysis, so a real-code recall would be expected to be lower than the synthetic-set numbers.
 
 ### 10.4 Patch correctness
 
@@ -163,7 +176,7 @@ From `outputs/patch_benchmark.json`: 42 cases, 42 passed, 0 failed, 0 skipped. B
 
 ### 10.5 AI second opinion
 
-`[RESULT: before and after, as in section 9]`
+Not measured. The step is optional, off by default and advisory, and no labelled before/after sample was made, so this report makes no claim about it.
 
 ## 11. Comparison with the proposal
 
@@ -175,7 +188,7 @@ From `outputs/patch_benchmark.json`: 42 cases, 42 passed, 0 failed, 0 skipped. B
 | PQC code generation (ML-KEM, ML-DSA, SLH-DSA) | ML-KEM-768 and ML-DSA-65 patches; SLH-DSA at recommendation level | Libraries differ from the proposal's liboqs, see section 7 |
 | CBOM and web dashboard | Yes, with CycloneDX 1.6 export | |
 | 20+ repos, 3 languages | 20 repos (8 Python, 6 Java, 6 JavaScript) | Four repos report zero findings: java-jwt, jjwt, shiro, crypto-js (see Limits) |
-| Over 90% precision | `[RESULT]` | |
+| Over 90% precision | **No**: 74.4% overall (Python 80.0%, Java 86.7%, JavaScript 56.7%) | AI-written labels; see section 10.2 |
 | Over 90% patch correctness | 100% (42 of 42; 26 of 26 Python executed) | Python patches are executed; Java and JavaScript are syntax-verified |
 | PDF and CSV export | Yes | |
 | Timeline | `[CONFIRM: state the real duration; the code and plan reflect a six-week sprint, not four]` | |

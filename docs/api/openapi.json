@@ -658,6 +658,78 @@
         "title": "MigrationPlan",
         "type": "object"
       },
+      "MlkemDemoRequest": {
+        "properties": {
+          "param_set": {
+            "default": "ML-KEM-768",
+            "description": "ML-KEM-512, ML-KEM-768 or ML-KEM-1024",
+            "title": "Param Set",
+            "type": "string"
+          }
+        },
+        "title": "MlkemDemoRequest",
+        "type": "object"
+      },
+      "NistMilestone": {
+        "properties": {
+          "checked_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked On"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verified": {
+            "default": false,
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "detail",
+          "source"
+        ],
+        "title": "NistMilestone",
+        "type": "object"
+      },
       "PatchItem": {
         "properties": {
           "added_files": {
@@ -846,6 +918,190 @@
           "name"
         ],
         "title": "ProjectCreate",
+        "type": "object"
+      },
+      "Roadmap": {
+        "properties": {
+          "assumptions": {
+            "additionalProperties": true,
+            "title": "Assumptions",
+            "type": "object"
+          },
+          "bands": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Bands",
+            "type": "object"
+          },
+          "mosca": {
+            "additionalProperties": true,
+            "title": "Mosca",
+            "type": "object"
+          },
+          "nist_all_verified": {
+            "title": "Nist All Verified",
+            "type": "boolean"
+          },
+          "nist_timeline": {
+            "items": {
+              "$ref": "#/components/schemas/NistMilestone"
+            },
+            "title": "Nist Timeline",
+            "type": "array"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapPhase"
+            },
+            "title": "Phases",
+            "type": "array"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "integer"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapItem"
+            },
+            "title": "Top",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scan_id",
+          "total",
+          "bands",
+          "assumptions",
+          "mosca",
+          "top",
+          "phases",
+          "nist_timeline",
+          "nist_all_verified"
+        ],
+        "title": "Roadmap",
+        "type": "object"
+      },
+      "RoadmapItem": {
+        "properties": {
+          "algo": {
+            "title": "Algo",
+            "type": "string"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "integer"
+          },
+          "phase_label": {
+            "title": "Phase Label",
+            "type": "string"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "recommendation": {
+            "default": "",
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "number"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "why": {
+            "default": "",
+            "description": "why the finding is in this phase",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "algo",
+          "risk",
+          "severity",
+          "phase",
+          "phase_label"
+        ],
+        "title": "RoadmapItem",
+        "type": "object"
+      },
+      "RoadmapPhase": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoadmapItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "phase",
+          "label",
+          "reason",
+          "count",
+          "items"
+        ],
+        "title": "RoadmapPhase",
         "type": "object"
       },
       "Scan": {
@@ -1201,9 +1457,9 @@
     }
   },
   "info": {
-    "description": "Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. Accounts, projects, ZIP upload and background scans are real; the findings endpoints still return mock data.",
+    "description": "Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. Accounts, projects, ZIP upload, scans, findings, migration, roadmap, reports and the ML-KEM demo are real.",
     "title": "PQC Migration Advisor API",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1470,6 +1726,52 @@
         "summary": "Download Patched Zip",
         "tags": [
           "migrate"
+        ]
+      }
+    },
+    "/mlkem/demo": {
+      "post": {
+        "operationId": "run_demo_mlkem_demo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MlkemDemoRequest",
+                "default": {
+                  "param_set": "ML-KEM-768"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Demo",
+        "tags": [
+          "mlkem"
         ]
       }
     },
@@ -1917,6 +2219,200 @@
         "summary": "List Migrations",
         "tags": [
           "migrate"
+        ]
+      }
+    },
+    "/scans/{scan_id}/report/cbom": {
+      "get": {
+        "operationId": "report_cbom_scans__scan_id__report_cbom_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Cbom",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/scans/{scan_id}/report/pdf": {
+      "get": {
+        "operationId": "report_pdf_scans__scan_id__report_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Pdf",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/scans/{scan_id}/roadmap": {
+      "get": {
+        "description": "Phases: 0 fix now (classically weak), 1 public-key encryption and key exchange (harvest-now-decrypt-later),\n2 signatures, 3 symmetric and hashes. The NIST milestones carry a `verified` flag: check them before quoting.",
+        "operationId": "get_roadmap_scans__scan_id__roadmap_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "how sensitive the data is, 0 to 1",
+            "in": "query",
+            "name": "sensitivity",
+            "required": false,
+            "schema": {
+              "default": 0.5,
+              "description": "how sensitive the data is, 0 to 1",
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Sensitivity",
+              "type": "number"
+            }
+          },
+          {
+            "description": "X in Mosca's inequality",
+            "in": "query",
+            "name": "shelf_life_years",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "description": "X in Mosca's inequality",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Shelf Life Years",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Y in Mosca's inequality",
+            "in": "query",
+            "name": "migration_years",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "Y in Mosca's inequality",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Migration Years",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Z in Mosca's inequality",
+            "in": "query",
+            "name": "years_to_crqc",
+            "required": false,
+            "schema": {
+              "default": 15,
+              "description": "Z in Mosca's inequality",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Years To Crqc",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Roadmap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Roadmap",
+        "tags": [
+          "roadmap"
         ]
       }
     }

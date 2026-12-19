@@ -1,0 +1,16 @@
+These files EXISTED before and are REPLACED by this zip (compare with git diff if you edited them):
+  backend/main.py                       (new routers, CORS origins from PQC_CORS_ORIGINS, version 0.5.0)
+  frontend/src/App.jsx                  (3 new routes)
+  frontend/src/api.js                   (getRoadmap, mlkemDemo, downloadReport)
+  frontend/src/mock.js                  (roadmap, report and ML-KEM mock routes)
+  frontend/src/components/Layout.jsx    (nav links)
+  frontend/src/pages/FindingsPage.jsx   (Roadmap and Reports buttons)
+  docs/api/openapi.json                 (regenerated: python -m backend.export_contract)
+  .github/workflows/test.yml
+  frontend/index.html, frontend/tailwind.config.js, frontend/vite.config.js, frontend/src/index.css, frontend/src/main.jsx   (ColdTrust-style look; base path)
+  frontend/src/pages/LoginPage.jsx, frontend/src/pages/MigratePage.jsx   (look; one grammar fix)
+  frontend/Dockerfile, frontend/nginx.conf   (landing page at /, app at /app/)
+  src/scanner.py                        (detect_python also calls src/py_api_rules.py; one block, switch: PQC_DISABLE_API_RULES)
+  tools/week2_recall.py                 (one sentence of the generated doc: it is now a development number)
+  docs/recall_python.md                 (regenerated: python tools/week2_recall.py --write-doc)
+Everything else in the zip is new.

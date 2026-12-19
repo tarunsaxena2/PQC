@@ -28,8 +28,9 @@ export default function LoginPage({ mode }) {
   }
 
   return (
-    <div className="mx-auto mt-16 max-w-sm px-4">
-      <h1 className="mb-1 text-2xl font-semibold">PQC Migration Advisor</h1>
+    <div className="grid min-h-screen place-items-center bg-transparent px-4 py-10">
+     <div className="w-full max-w-sm rounded-3xl border border-white bg-white/85 p-8 shadow-card backdrop-blur-md">
+      <h1 className="mb-1 text-2xl font-extrabold"><span aria-hidden="true">🛡️</span> PQC <span className="bg-[linear-gradient(120deg,#4f46e5,#7c3aed_45%,#ec4899)] bg-clip-text text-transparent">Migration Advisor</span></h1>
       <p className="mb-6 text-sm text-slate-600">
         {isSignup ? "Create an account to scan a project." : "Log in to see your projects."}
       </p>
@@ -43,7 +44,7 @@ export default function LoginPage({ mode }) {
           Demo mode. Log in with demo@example.com / correct horse.
         </p>
       )}
-      <form onSubmit={onSubmit} className="space-y-4 rounded border border-slate-200 bg-white p-6 shadow-sm">
+      <form onSubmit={onSubmit} className="space-y-4">
         <label className="block text-sm">
           <span className="mb-1 block font-medium">Email</span>
           <input
@@ -79,7 +80,7 @@ export default function LoginPage({ mode }) {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50"
+          className="w-full rounded-full bg-[linear-gradient(120deg,#4f46e5,#7c3aed_45%,#ec4899)] px-4 py-3 font-bold text-white shadow-[0_12px_24px_-10px_rgba(124,58,237,.7)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50"
         >
           {busy ? "Please wait..." : isSignup ? "Create account" : "Log in"}
         </button>
@@ -95,6 +96,7 @@ export default function LoginPage({ mode }) {
           </>
         )}
       </p>
+     </div>
     </div>
   );
 }
