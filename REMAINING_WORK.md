@@ -26,6 +26,29 @@ Test results here: 220 backend tests pass (ML-KEM, hybrid, migrator, all API tes
 4. **Precision labels are AI-written** (`labeler` = Claude (AI)). Review the 30 rows of `data/labels/precision_python_v2.csv` yourself before quoting 80.0% as final. The recall ground truth is synthetic.
 5. **Timed rehearsals** on a second laptop (`docs/rehearsal_checklist_web.md`). The screenshots for the report are already in `docs/screenshots/`; retake them with `tools/take_screenshots.py` if you change the look.
 
+## Stego Lab: the second project, merged (this zip)
+
+The teacher's project **PQC (ML-KEM) Hybrid Audio Steganography** (https://github.com/tarunsaxena2/PQC-Final, commit f2a6daa) is now part of the dashboard as the **Stego Lab**, with no Streamlit.
+
+| Part | Where |
+|---|---|
+| The engine, unchanged (checked byte for byte against the source commit) | `audio_stego/` (`README.md`, `SOURCE.json`) |
+| API | `backend/routers/stego.py`, `backend/stego_service.py`, `backend/stego_compare.py`; table `stego_runs` |
+| Pages | sidebar group "Stego Lab": Overview, Hide in audio, Decrypt and measure, Compare 3 audios (`frontend/src/pages/Stego*.jsx`) |
+| Home dashboard | a Stego Lab band with your counts and measurements (`GET /dashboard` now has a `stego` block) |
+| Landing page | product row, three technology cards, FAQ entry |
+| Tests | `tests/test_api_stego.py` (28, real engine), `tests/test_audio_stego_source.py`, `audio_stego/tests` (the project's own, 50), `frontend/src/stego.test.js` |
+
+Every feature of the original Streamlit dashboard is there: the four pages' inputs and results (keys and passphrase, all three modes and three ML-KEM levels, AES-CBC+HMAC or GCM, text or file or image, capacity check, downloads, sender keys, time of each stage, 12 measured parameters, avalanche test, imperceptibility checks, QBER simulation, steganalysis with its histogram, signature check, PDF report, compare with 19 parameters per pair, five charts, CSV and PDF). The Streamlit user interface files were not copied.
+
+About "Streamlit hata dena": the new work depends on no Streamlit. The older PQC Streamlit app (`streamlit_app.py`, `src/pqcweb/`) was **not** removed: it is the original project and about 2,000 of its tests depend on it. Say so if you want it removed too.
+
+**To check yourself**
+1. The sample clips have no documented licence upstream (`audio_stego/audio/carriers/sources.csv` is empty): fill it in before publishing.
+2. liboqs: not installed in my sandbox, so signing (ML-DSA-65) is tested only with its calls replaced. On your Windows machine with liboqs, hide a message and check the Signature tab.
+3. The pages are checked in a real browser with the pure-Python back-end only.
+4. Files of a run stay on the server for 30 minutes: change `PQC_STEGO_TTL_MIN` if needed.
+
 ## Website in the ColdTrust style (this zip)
 
 Same structure and styling system as the ColdTrust site, rebuilt for this project:

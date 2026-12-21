@@ -2,6 +2,10 @@
 
 Checked against `PQC_Single_Member_One_Task_Per_Day.pdf`. "Done" means the work exists and a test or a run shows it. "Yours" means it needs a person, a machine or a source I could not reach.
 
+Added after the roadmap: a **Dashboard (home) page** in the structure of the ColdTrust dashboard (sidebar, page banner, KPI cards, one card per project, chart, tables), backed by `GET /dashboard`. The app has 10 pages now; the roadmap listed 9.
+
+Also added after the roadmap: the **Stego Lab** (the second project, `audio_stego/`) with four pages, 11 endpoints and a band on the home dashboard. The app has 14 pages now.
+
 ## Week 1: foundation
 
 | Day | Roadmap item | Status | Evidence |

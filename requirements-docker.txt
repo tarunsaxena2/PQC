@@ -3,7 +3,10 @@
 kyber-py>=1.0,<2           # generated Level B helper code and the patch checks
 dilithium-py>=1.0,<2
 pycryptodome>=3.20,<4
-cryptography>=42,<48
+cryptography>=42,<52          # the Stego Lab engine (audio_stego/) was built with 50.x
 reportlab>=4.0,<5          # the PDF report
 pyyaml>=6.0,<7
 pytest>=8.0,<9             # the migrator runs the uploaded project's own tests with it
+numpy>=1.26,<3              # the Stego Lab: audio maths
+scipy>=1.11,<2              # the Stego Lab: WAV reading, statistics, transforms
+matplotlib>=3.8,<4          # the Stego Lab's PDF reports

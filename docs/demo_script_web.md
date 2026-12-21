@@ -16,3 +16,12 @@ Setup (before the audience arrives): `docker compose up`, open http://localhost:
 | 4:50 | "Static analysis is not sound, and we report our precision and recall with their limits." | Close on the evaluation chart (`docs/charts/precision_recall.png`) |
 
 If something breaks: say what it is, switch to the backup recording, keep going. Do not debug live.
+
+## Optional: the Stego Lab (60 seconds)
+
+| Time | Say | Do |
+|---|---|---|
+| 0:00 | "The second project is part of the same dashboard: hide a message in audio with ML-KEM keys." | Stego Lab, Hide in audio: sample clip, a sentence, a passphrase, Hide |
+| 0:25 | "The stego file sounds the same, and these are the keys that were used." | Play the stego file; open Sender keys |
+| 0:40 | "The receiver decrypts and we measure what hiding did." | Decrypt and measure: message, PSNR, bit errors 0, PASS |
+| 0:55 | "If liboqs is missing, the page says so." | Point at the back-end banner |

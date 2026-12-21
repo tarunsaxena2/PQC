@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="PQC Migration Advisor scans a Python project for quantum-vulnerable cryptography, scores the risk, patches the safe cases and proves the patch with the project's own tests.">
+<meta name="description" content="PQC Migration Advisor scans a Python project for quantum-vulnerable cryptography, scores the risk, patches the safe cases and proves the patch with the project's own tests. Its Stego Lab hides data in audio with ML-KEM keys and measures the result.">
 <meta name="theme-color" content="#f7f9ff">
 <title>PQC Migration Advisor · find and fix quantum-vulnerable crypto</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
@@ -186,7 +186,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
    <ul>
     <li><a href="#how">How it works</a></li>
     <li><button type="button" aria-haspopup="true">Products <span>▾</span></button>
-     <div class="dd"><a href="#products">Scanner</a><a href="#products">Migrator</a><a href="#products">Roadmap &amp; reports</a><a href="#technology">ML-KEM demo</a></div></li>
+     <div class="dd"><a href="#products">Scanner</a><a href="#products">Migrator</a><a href="#products">Roadmap &amp; reports</a><a href="#stego">Stego Lab</a><a href="#technology">ML-KEM demo</a></div></li>
     <li><a href="#technology">Technology</a></li>
     <li><a href="#team">Team</a></li>
     <li><a href="#faq">FAQ</a></li>
@@ -200,7 +200,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
 <main id="top">
 <section class="hero"><div class="wrap">
  <div>
-  <span class="pill"><i>NEW</i> Python · FIPS 203 · CycloneDX 1.6</span>
+  <span class="pill"><i>NEW</i> Python · FIPS 203 · CycloneDX 1.6 · Audio stego</span>
   <h1>Find and fix <span class="grad rot" id="rot">RSA</span> before quantum computers do</h1>
   <p class="lead">Upload a Python project. We find the cryptography a quantum computer will break, score the risk, patch the safe cases and prove each patch with your own tests.</p>
   <a class="btn main" href="/app/">Scan a project →</a> <a class="btn ghost" href="#how">See how it works</a>
@@ -229,7 +229,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
 <section id="impact" style="padding-top:60px"><div class="wrap">
  <div class="head reveal"><span class="eyebrow">At a glance</span><h2>Built for the <span class="grad">post-quantum</span> move</h2><p>What the tool does today.</p></div>
  <div class="stats">
-  <div class="stat reveal" style="--a:#4f46e5;--b:#7c3aed;--d:.0s"><i>🖥️</i><b data-n="9">9</b><span>pages: scan, findings, migrate, roadmap and more</span></div>
+  <div class="stat reveal" style="--a:#4f46e5;--b:#7c3aed;--d:.0s"><i>🖥️</i><b data-n="14">14</b><span>pages: dashboard, scan, findings, migrate, roadmap, Stego Lab and more</span></div>
   <div class="stat reveal" style="--a:#ec4899;--b:#f43f5e;--d:.08s"><i>🩹</i><b data-n="3">3</b><span>patch levels: A applies, B hybrid, C suggests</span></div>
   <div class="stat reveal" style="--a:#06b6d4;--b:#3b82f6;--d:.16s"><i>🔑</i><b data-n="3">3</b><span>ML-KEM parameter sets in the live demo</span></div>
   <div class="stat reveal" style="--a:#f59e0b;--b:#f97316;--d:.24s"><i>🗺️</i><b data-n="4">4</b><span>roadmap phases, fix now to later</span></div>
@@ -263,6 +263,12 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
    <div class="ph" style="--x:#f43f5e;--y:#f59e0b"><span>Fix now</span><i style="width:92%"></i><b>4</b></div><div class="ph" style="--x:#f59e0b;--y:#facc15"><span>Key exchange</span><i style="width:58%"></i><b>2</b></div><div class="ph" style="--x:#06b6d4;--y:#3b82f6"><span>Signatures</span><i style="width:32%"></i><b>1</b></div><div class="ph" style="--x:#10b981;--y:#34d399"><span>Later</span><i style="width:26%"></i><b>1</b></div></div></div></div>
   <div class="reveal"><span class="tag">Roadmap &amp; reports</span><h3>A plan managers can read</h3><p>Findings are put in order: broken today first, then key exchange that can be recorded now and decrypted later, then signatures.</p>
    <ul><li>Change your own assumptions and see the check update</li><li>CycloneDX 1.6 bill of materials, as JSON</li><li>A PDF report for people who will not open the tool</li></ul><a class="more" href="/app/">See a roadmap</a></div></div>
+
+ <div class="row flip" id="stego" style="--a:#7c3aed;--b:#06b6d4"><div class="pic reveal"><div class="window"><div class="wbar"><i></i><i></i><i></i><span>stego lab · hide result</span></div><div class="wbody">
+   <div class="frow"><span>message <em>39 B</em></span><span class="chip l">hidden</span><b>1.68 MB</b></div><div class="frow"><span>PSNR <em>cover vs stego</em></span><span class="chip l">pass</span><b>97 dB</b></div><div class="frow"><span>bit errors <em>embedded bits</em></span><span class="chip l">0</span><b>0 / 9560</b></div><div class="frow"><span>imperceptibility <em>3 checks</em></span><span class="chip l">PASS</span><b>3 / 3</b></div></div></div></div>
+  <div class="reveal"><span class="tag">Stego Lab</span><h3>Hide data in audio, then measure everything</h3><p>The second project, built into the same dashboard. A message or file is encrypted with keys from an ML-KEM exchange and hidden in a WAV. Get it back with the key file, and see exactly what the hiding did to the sound.</p>
+   <ul><li>ML-KEM-512, 768 and 1024, plus hybrid modes</li><li>PSNR, SSIM, bit errors, avalanche and steganalysis checks</li><li>Compare cover, stego and recovered audio, with a PDF and a CSV</li></ul><a class="more" href="/app/">Open the Stego Lab</a></div></div>
+
 </div></section>
 
 <section id="technology"><div class="wrap">
@@ -274,6 +280,9 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
   <div class="card reveal" style="--a:#06b6d4;--b:#3b82f6;--d:0s"><i>🔗</i><h3>Hybrid KEM</h3><p>X25519 and ML-KEM-768 joined with SHA3-256, so the key stays safe if either half is ever broken.</p></div>
   <div class="card reveal" style="--a:#10b981;--b:#06b6d4;--d:.07s"><i>📋</i><h3>CBOM</h3><p>A CycloneDX 1.6 cryptographic bill of materials, plus a PDF report for people who will not open the tool.</p></div>
   <div class="card reveal" style="--a:#7c3aed;--b:#ec4899;--d:.14s"><i>⚖️</i><h3>Honest limits</h3><p>Static analysis is not sound, the ML-KEM here is educational, and our precision and recall come from small, AI-labelled samples.</p></div>
+  <div class="card reveal" style="--a:#7c3aed;--b:#06b6d4;--d:0s"><i>🎧</i><h3>Audio steganography</h3><p>DCT and QIM place the encrypted bytes in a 16-bit WAV, at positions chosen by a key derived from the ML-KEM secret.</p></div>
+  <div class="card reveal" style="--a:#06b6d4;--b:#10b981;--d:.07s"><i>📊</i><h3>Measure everything</h3><p>PSNR, SNR, SSIM, bit error rate, the avalanche test, imperceptibility checks and a steganalysis test, all computed from the audio.</p></div>
+  <div class="card reveal" style="--a:#f59e0b;--b:#ec4899;--d:.14s"><i>🎚️</i><h3>Compare three audios</h3><p>Original cover, stego and the hidden audio after extraction side by side: 19 parameters per pair, five charts, a CSV and a PDF.</p></div>
  </div>
  <div class="head reveal" style="margin:64px auto 26px"><h2 style="font-size:clamp(24px,3vw,32px)">What it <span class="grad2">looks for</span></h2></div>
  <div class="chips reveal"><span style="--d:#f43f5e">RSA</span><span style="--d:#7c3aed">ECC / ECDSA</span><span style="--d:#06b6d4">Diffie-Hellman</span><span style="--d:#f59e0b">DSA</span><span style="--d:#10b981">JWT RS256 / ES256</span><span style="--d:#ec4899">SHA-1</span><span style="--d:#3b82f6">MD5</span><span style="--d:#f97316">AES-128</span><span style="--d:#4f46e5">DES / 3DES</span><span style="--d:#14b8a6">RC4</span></div>
@@ -299,6 +308,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
   <details><summary>Why are signatures never changed automatically?</summary><p>A post-quantum signature is not a drop-in swap: an ML-DSA-65 signature is about 3309 bytes against about 64 for ECDSA, so storage and protocols change. Signatures are also less urgent, because an old signature cannot be recorded and forged later. They are suggested, not applied.</p></details>
   <details><summary>Is the ML-KEM here safe to use in production?</summary><p>No. It is a pure-Python implementation for learning, checked against the official NIST test vectors, but it is not constant-time. Use a vetted library for real systems.</p></details>
   <details><summary>How accurate is the scanner?</summary><p>Static analysis is not sound: it can miss cryptography built at run time and can report code that only looks like cryptography. Our precision and recall come from small samples labelled by an AI, and we publish them with their limits.</p></details>
+  <details><summary>What is the Stego Lab, and does it need liboqs?</summary><p>It hides a message in a WAV file with keys from ML-KEM and measures the result. It runs without liboqs, using a slower fallback implementation, and the page then says that the timings are not the project's headline results. Signatures (ML-DSA-65) need liboqs and show as unavailable without it. Files you hide are kept on the server for 30 minutes so the pages can measure them, then deleted; your passphrase is never stored.</p></details>
  </div>
 </div></section>
 
@@ -327,7 +337,7 @@ footer .fine{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;f
 <footer><div class="wrap">
  <div class="cols">
   <div><h4>🛡️ PQC Advisor</h4><span style="color:var(--mute);font-size:15px">Find, score and fix quantum-vulnerable cryptography in Python projects.</span></div>
-  <div><h4>Tool</h4><a href="#products">Scanner</a><a href="#products">Migrator</a><a href="#products">Roadmap &amp; reports</a></div>
+  <div><h4>Tool</h4><a href="#products">Scanner</a><a href="#products">Migrator</a><a href="#products">Roadmap &amp; reports</a><a href="#stego">Stego Lab</a></div>
   <div><h4>Project</h4><a href="#technology">Technology</a><a href="#team">Team</a><a href="#faq">FAQ</a></div>
   <div><h4>Contact</h4><a href="#contact">Contact Us</a><a href="mailto:tarunsaxena923@gmail.com">tarunsaxena923@gmail.com</a><a href="/app/">Open the app</a></div>
  </div>

@@ -210,6 +210,42 @@ export function createMockFetch({ seed = false } = {}) {
         ...publicScan(x), kind: x.patchedFrom ? "patched" : "upload", parent_scan_id: x.patchedFrom || null, migration_id: x.migrationId || null,
       })));
     }
+    if (path.startsWith("/stego")) return reply(503, { detail: "The Stego Lab needs the real backend. It is not available in demo mode." });
+
+    // ---- the home page summary, built from the same fake scans as the other routes
+    if (path === "/dashboard" && method === "GET") {
+      if (!tokenUser) return reply(401, { detail: "Not authenticated" });
+      const mine = projects.filter((p) => p.ownerId === tokenUser.id);
+      const LEVELS = ["Critical", "High", "Medium", "Low"];
+      const sev = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+      const algo = {};
+      for (const f of SAMPLE_FINDINGS) { sev[f.severity] += 1; algo[f.algo] = (algo[f.algo] || 0) + 1; }
+      const point = (s) => { const v = publicScan(s); return { id: v.id, created_at: v.created_at, status: v.status, total_findings: v.total_findings, risk_score: v.risk_score }; };
+      const cards = mine.map((p) => {
+        const items = scans.filter((s) => s.project_id === p.id);
+        const done = items.filter((s) => publicScan(s).status === "done");
+        const last = done[done.length - 1];
+        return { id: p.id, name: p.name, created_at: p.created_at, scans_count: items.length, latest_scan: items.length ? point(items[items.length - 1]) : null,
+          latest_done: last ? point(last) : null, severity: last ? { ...sev } : { Critical: 0, High: 0, Medium: 0, Low: 0 }, algorithms: last ? { ...algo } : {},
+          worst: last ? LEVELS.find((l) => sev[l]) || null : null, history: done.slice(-12).map(point) };
+      });
+      const withDone = cards.filter((c) => c.latest_done);
+      const total = (k) => withDone.length * sev[k];
+      const totalAlgo = {};
+      for (const c of withDone) for (const [k, v] of Object.entries(c.algorithms)) totalAlgo[k] = (totalAlgo[k] || 0) + v;
+      const risks = withDone.map((c) => c.latest_done.risk_score).filter((r) => typeof r === "number");
+      const mineScans = scans.filter((s) => mine.some((p) => p.id === s.project_id));
+      return reply(200, {
+        totals: { projects: mine.length, scans: mineScans.length, findings: LEVELS.reduce((n, l) => n + total(l), 0), critical: total("Critical"), high: total("High"),
+          avg_risk: risks.length ? Math.round((risks.reduce((a, b) => a + b, 0) / risks.length) * 10) / 10 : null },
+        projects: cards,
+        recent_scans: [...mineScans].reverse().slice(0, 8).map((s) => ({ ...point(s), project_id: s.project_id, project_name: mine.find((p) => p.id === s.project_id).name })),
+        algorithms: totalAlgo, severity: Object.fromEntries(LEVELS.map((l) => [l, total(l)])),
+        stego: { runs: 0, hides: 0, decrypts: 0, compares: 0, failed: 0, avg_psnr: null, best_ber: null, recent: [] },
+        top_findings: withDone.length ? [...SAMPLE_FINDINGS].sort((a, b) => b.risk - a.risk).slice(0, 8).map((f) => ({ id: f.id, scan_id: withDone[0].latest_done.id, project_id: withDone[0].id,
+          project_name: withDone[0].name, file: f.file, line: f.line, algo: f.algo, risk: f.risk, severity: f.severity, hndl_flag: Boolean(f.hndl_flag) })) : [],
+      });
+    }
     // ---- Week 4: roadmap, reports, ML-KEM demo (fake but shaped like the real answers)
     match = path.match(/^\/scans\/(\d+)\/roadmap$/);
     if (match && method === "GET") {

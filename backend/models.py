@@ -102,3 +102,21 @@ class Migration(Base):
     risk_after: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class StegoRun(Base):
+    """One Stego Lab action (hide, decrypt or compare): numbers only, never keys, passphrases or messages."""
+    __tablename__ = "stego_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))                       # hide | decrypt | compare
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
+    level: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    mode: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    backend: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)   # liboqs or "not liboqs"
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    psnr: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    ber: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    ms: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    note: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)

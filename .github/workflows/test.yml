@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - name: ML-KEM (FIPS 203) incl. NIST ACVP vectors
         run: python -m pytest tests/test_mlkem.py tests/test_mlkem_demo.py tests/test_hybrid.py -q -rs
+      - name: Stego Lab engine (the original project's own tests)
+        run: python -m pytest audio_stego/tests -q -rs
       - run: python -m pytest -q
   frontend:
     runs-on: ubuntu-latest

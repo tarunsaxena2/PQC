@@ -55,7 +55,7 @@ export default function NewScanPage() {
 
   return (
     <div className="max-w-2xl">
-      <Link to="/" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
+      <Link to="/projects" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
       <h1 className="mb-4 mt-2 text-xl font-semibold">New scan</h1>
 
       <label

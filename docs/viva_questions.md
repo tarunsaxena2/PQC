@@ -26,3 +26,12 @@ Uploaded code is only read when scanning. Running tests executes it, in a subpro
 
 **Which NIST standards matter here?**
 FIPS 203 (ML-KEM, key exchange), FIPS 204 (ML-DSA, signatures), FIPS 205 (SLH-DSA, hash-based signatures); IR 8547 (draft) covers the transition timeline. Quote dates only after checking `docs/nist_verification_checklist.md`.
+
+**Is the audio steganography secure? A PSNR of 97 dB sounds perfect.**
+PSNR says the sound is almost unchanged; it does not say the hiding is undetectable. The Stego Lab's own steganalysis test gives p < 0.05 on the sample clips, so a statistical test can tell the stego file from the original. Confidentiality comes from the encryption (ML-KEM keys, AES), not from the hiding.
+
+**Why do the Stego Lab pages say "not the liboqs result"?**
+The engine uses liboqs when it is installed. Without it a slower fallback runs. The functions and the measurements of quality and bit errors are the same, but the timings are not the numbers the project reports as headline results, and ML-DSA signatures are unavailable. The page says so instead of hiding it.
+
+**Why does the server keep my cover audio and message for 30 minutes?**
+So that the Decrypt and Compare pages can measure quality and bit errors against the original. It is deleted after 30 minutes or with the "delete now" button, each person's files are in their own folder, and the passphrase and the secret key file are not kept.

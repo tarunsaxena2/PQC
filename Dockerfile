@@ -9,6 +9,7 @@ COPY src ./src
 COPY backend ./backend
 COPY data ./data
 COPY demo ./demo
+COPY audio_stego ./audio_stego
 COPY docker/backend-entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh && mkdir -p /data
 EXPOSE 8000

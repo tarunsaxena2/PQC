@@ -1,6 +1,140 @@
 {
   "components": {
     "schemas": {
+      "Body_capacity_stego_capacity_post": {
+        "properties": {
+          "carrier": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carrier"
+          },
+          "carrier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carrier Name"
+          },
+          "gcm": {
+            "default": false,
+            "title": "Gcm",
+            "type": "boolean"
+          },
+          "level": {
+            "default": 768,
+            "title": "Level",
+            "type": "integer"
+          },
+          "mode": {
+            "default": "pqc",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "title": "Body_capacity_stego_capacity_post",
+        "type": "object"
+      },
+      "Body_compare_stego_compare_post": {
+        "properties": {
+          "dk": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dk"
+          },
+          "from_run": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Run"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "passphrase": {
+            "title": "Passphrase",
+            "type": "string"
+          },
+          "qkd": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qkd"
+          },
+          "secret": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret"
+          },
+          "stego": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stego"
+          }
+        },
+        "required": [
+          "passphrase"
+        ],
+        "title": "Body_compare_stego_compare_post",
+        "type": "object"
+      },
       "Body_create_scan_projects__project_id__scans_post": {
         "properties": {
           "file": {
@@ -14,6 +148,175 @@
           "file"
         ],
         "title": "Body_create_scan_projects__project_id__scans_post",
+        "type": "object"
+      },
+      "Body_decrypt_stego_decrypt_post": {
+        "properties": {
+          "dk": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Dk",
+            "type": "string"
+          },
+          "passphrase": {
+            "title": "Passphrase",
+            "type": "string"
+          },
+          "qkd": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qkd"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
+          },
+          "stego": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Stego",
+            "type": "string"
+          },
+          "vk": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vk"
+          }
+        },
+        "required": [
+          "passphrase",
+          "stego",
+          "dk"
+        ],
+        "title": "Body_decrypt_stego_decrypt_post",
+        "type": "object"
+      },
+      "Body_hide_stego_hide_post": {
+        "properties": {
+          "carrier": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carrier"
+          },
+          "carrier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carrier Name"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "binary",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "gcm": {
+            "default": false,
+            "title": "Gcm",
+            "type": "boolean"
+          },
+          "level": {
+            "default": 768,
+            "title": "Level",
+            "type": "integer"
+          },
+          "message_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Text"
+          },
+          "mode": {
+            "default": "pqc",
+            "title": "Mode",
+            "type": "string"
+          },
+          "passphrase": {
+            "title": "Passphrase",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passphrase"
+        ],
+        "title": "Body_hide_stego_hide_post",
+        "type": "object"
+      },
+      "Body_verify_stego_verify_post": {
+        "properties": {
+          "decrypt_id": {
+            "title": "Decrypt Id",
+            "type": "string"
+          },
+          "signature": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Signature",
+            "type": "string"
+          },
+          "vk": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Vk",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decrypt_id",
+          "signature",
+          "vk"
+        ],
+        "title": "Body_verify_stego_verify_post",
         "type": "object"
       },
       "ChainStep": {
@@ -83,6 +386,190 @@
           "highlight_line"
         ],
         "title": "CodeContext",
+        "type": "object"
+      },
+      "Dashboard": {
+        "properties": {
+          "algorithms": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Algorithms",
+            "type": "object"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "recent_scans": {
+            "items": {
+              "$ref": "#/components/schemas/RecentScan"
+            },
+            "title": "Recent Scans",
+            "type": "array"
+          },
+          "severity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Severity",
+            "type": "object"
+          },
+          "stego": {
+            "$ref": "#/components/schemas/StegoSummary"
+          },
+          "top_findings": {
+            "items": {
+              "$ref": "#/components/schemas/TopFinding"
+            },
+            "title": "Top Findings",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DashboardTotals"
+          }
+        },
+        "required": [
+          "totals",
+          "projects",
+          "recent_scans",
+          "algorithms",
+          "severity",
+          "top_findings",
+          "stego"
+        ],
+        "title": "Dashboard",
+        "type": "object"
+      },
+      "DashboardProject": {
+        "properties": {
+          "algorithms": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Algorithms",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ScanPoint"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "latest_done": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScanPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_scan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScanPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "scans_count": {
+            "title": "Scans Count",
+            "type": "integer"
+          },
+          "severity": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Severity",
+            "type": "object"
+          },
+          "worst": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "scans_count",
+          "severity",
+          "algorithms",
+          "history"
+        ],
+        "title": "DashboardProject",
+        "type": "object"
+      },
+      "DashboardTotals": {
+        "properties": {
+          "avg_risk": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Risk"
+          },
+          "critical": {
+            "default": 0,
+            "title": "Critical",
+            "type": "integer"
+          },
+          "findings": {
+            "default": 0,
+            "title": "Findings",
+            "type": "integer"
+          },
+          "high": {
+            "default": 0,
+            "title": "High",
+            "type": "integer"
+          },
+          "projects": {
+            "title": "Projects",
+            "type": "integer"
+          },
+          "scans": {
+            "title": "Scans",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projects",
+          "scans"
+        ],
+        "title": "DashboardTotals",
         "type": "object"
       },
       "Finding": {
@@ -920,6 +1407,62 @@
         "title": "ProjectCreate",
         "type": "object"
       },
+      "RecentScan": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "risk_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Score"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total_findings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Findings"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "status",
+          "project_id",
+          "project_name"
+        ],
+        "title": "RecentScan",
+        "type": "object"
+      },
       "Roadmap": {
         "properties": {
           "assumptions": {
@@ -1189,6 +1732,52 @@
         "title": "Scan",
         "type": "object"
       },
+      "ScanPoint": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "risk_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Score"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total_findings": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Findings"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "status"
+        ],
+        "title": "ScanPoint",
+        "type": "object"
+      },
       "ScanStatus": {
         "enum": [
           "queued",
@@ -1348,6 +1937,165 @@
         "title": "SignupRequest",
         "type": "object"
       },
+      "StegoRecent": {
+        "properties": {
+          "backend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backend"
+          },
+          "ber": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ber"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ms"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "psnr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Psnr"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "ok"
+        ],
+        "title": "StegoRecent",
+        "type": "object"
+      },
+      "StegoSummary": {
+        "description": "Stego Lab numbers for the home page. Counts and measurements only: no keys, passphrases or messages.",
+        "properties": {
+          "avg_psnr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Psnr"
+          },
+          "best_ber": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Ber"
+          },
+          "compares": {
+            "title": "Compares",
+            "type": "integer"
+          },
+          "decrypts": {
+            "title": "Decrypts",
+            "type": "integer"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "hides": {
+            "title": "Hides",
+            "type": "integer"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/StegoRecent"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "runs",
+          "hides",
+          "decrypts",
+          "compares",
+          "failed",
+          "recent"
+        ],
+        "title": "StegoSummary",
+        "type": "object"
+      },
       "Suggestion": {
         "properties": {
           "kind": {
@@ -1388,6 +2136,64 @@
           "access_token"
         ],
         "title": "TokenResponse",
+        "type": "object"
+      },
+      "TopFinding": {
+        "properties": {
+          "algo": {
+            "title": "Algo",
+            "type": "string"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "hndl_flag": {
+            "title": "Hndl Flag",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "number"
+          },
+          "scan_id": {
+            "title": "Scan Id",
+            "type": "integer"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scan_id",
+          "project_id",
+          "project_name",
+          "file",
+          "line",
+          "algo",
+          "risk",
+          "severity",
+          "hndl_flag"
+        ],
+        "title": "TopFinding",
         "type": "object"
       },
       "UserOut": {
@@ -1457,9 +2263,9 @@
     }
   },
   "info": {
-    "description": "Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. Accounts, projects, ZIP upload, scans, findings, migration, roadmap, reports and the ML-KEM demo are real.",
+    "description": "Scan a project for quantum-vulnerable cryptography, rank it by risk, and migrate it. Accounts, projects, ZIP upload, scans, findings, migration, roadmap, reports, the ML-KEM demo and the Stego Lab are real.",
     "title": "PQC Migration Advisor API",
-    "version": "0.5.0"
+    "version": "0.7.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -1568,6 +2374,32 @@
         "summary": "Signup",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "operationId": "get_dashboard_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Dashboard",
+        "tags": [
+          "dashboard"
         ]
       }
     },
@@ -2413,6 +3245,570 @@
         "summary": "Get Roadmap",
         "tags": [
           "roadmap"
+        ]
+      }
+    },
+    "/stego/capacity": {
+      "post": {
+        "operationId": "capacity_stego_capacity_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_capacity_stego_capacity_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Capacity",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/carriers": {
+      "get": {
+        "operationId": "carriers_stego_carriers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Carriers",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/carriers/{name}/audio": {
+      "get": {
+        "operationId": "carrier_audio_stego_carriers__name__audio_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Carrier Audio",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/compare": {
+      "post": {
+        "operationId": "compare_stego_compare_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_compare_stego_compare_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Compare",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/compare/{compare_id}/waveform": {
+      "get": {
+        "operationId": "waveform_stego_compare__compare_id__waveform_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compare_id",
+            "required": true,
+            "schema": {
+              "title": "Compare Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_s",
+            "required": false,
+            "schema": {
+              "default": 0.0,
+              "minimum": 0,
+              "title": "Start S",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ms",
+            "required": false,
+            "schema": {
+              "default": 50.0,
+              "exclusiveMinimum": 0,
+              "maximum": 2000,
+              "title": "Ms",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Waveform",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/decrypt": {
+      "post": {
+        "operationId": "decrypt_stego_decrypt_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_decrypt_stego_decrypt_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decrypt",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/demo-secret.wav": {
+      "get": {
+        "operationId": "demo_secret_stego_demo_secret_wav_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Demo Secret",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/hide": {
+      "post": {
+        "operationId": "hide_stego_hide_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_hide_stego_hide_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hide",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/history": {
+      "get": {
+        "operationId": "history_stego_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "History",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/overview": {
+      "get": {
+        "operationId": "overview_stego_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/runs/{kind}/{run_id}": {
+      "delete": {
+        "operationId": "delete_run_stego_runs__kind___run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Run",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/runs/{kind}/{run_id}/files/{name}": {
+      "get": {
+        "operationId": "download_stego_runs__kind___run_id__files__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download",
+        "tags": [
+          "stego"
+        ]
+      }
+    },
+    "/stego/verify": {
+      "post": {
+        "operationId": "verify_stego_verify_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_stego_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify",
+        "tags": [
+          "stego"
         ]
       }
     }

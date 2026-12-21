@@ -9,10 +9,11 @@
 export const TOKEN_KEY = "pqc_token";
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, payload = null) {
     super(message);
     this.name = "ApiError";
     this.status = status; // 0 means the server could not be reached
+    this.payload = payload; // the parsed JSON body of the error, when there was one
   }
 }
 
@@ -88,11 +89,32 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
       clearToken();
       onUnauthorized();
     }
-    throw new ApiError(response.status, describeError(response.status, payload));
+    throw new ApiError(response.status, describeError(response.status, payload), payload);
+  }
+
+  // A file from the server as a Blob. It needs the login token, so a plain link cannot be used (audio players, downloads).
+  async function fetchBlob(path, fallbackName = "download") {
+    const token = getToken();
+    let response;
+    try {
+      response = await doFetch(`${baseUrl}${path}`, { method: "GET", headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    } catch {
+      throw new ApiError(0, "Cannot reach the server. Is it running?");
+    }
+    if (!response.ok) {
+      let payload = null;
+      try { payload = await response.json(); } catch { /* not JSON */ }
+      if (response.status === 401) { clearToken(); onUnauthorized(); }
+      throw new ApiError(response.status, describeError(response.status, payload), payload);
+    }
+    const disposition = (response.headers && response.headers.get && response.headers.get("content-disposition")) || "";
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : fallbackName };
   }
 
   return {
     request,
+    fetchBlob,
     getToken,
     hasToken: () => Boolean(getToken()),
     clearToken,
@@ -157,6 +179,20 @@ export function createApi({ baseUrl = "", storage = null, fetchImpl = null, onUn
       const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
       return { blob: await response.blob(), filename: match ? decodeURIComponent(match[1]) : `patched-${migrationId}.zip` };
     },
+
+    getDashboard: () => request("GET", "/dashboard"),
+
+    // ---- Stego Lab (audio steganography with ML-KEM). Forms are FormData: they carry audio and key files.
+    stegoOverview: () => request("GET", "/stego/overview"),
+    stegoCarriers: () => request("GET", "/stego/carriers"),
+    stegoCapacity: (form) => request("POST", "/stego/capacity", { body: form }),
+    stegoHide: (form) => request("POST", "/stego/hide", { body: form }),
+    stegoDecrypt: (form) => request("POST", "/stego/decrypt", { body: form }),
+    stegoVerify: (form) => request("POST", "/stego/verify", { body: form }),
+    stegoCompare: (form) => request("POST", "/stego/compare", { body: form }),
+    stegoWaveform: (id, startS, ms) => request("GET", `/stego/compare/${id}/waveform?start_s=${startS}&ms=${ms}`),
+    stegoHistory: () => request("GET", "/stego/history"),
+    stegoDelete: (kind, id) => request("DELETE", `/stego/runs/${kind}/${id}`),
 
     // ---- Week 4: roadmap, reports, ML-KEM demo ----
     getRoadmap(scanId, assumptions = {}) {

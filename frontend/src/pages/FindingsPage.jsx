@@ -52,7 +52,7 @@ export default function FindingsPage() {
 
   return (
     <div>
-      <Link to="/" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
+      <Link to="/projects" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
       <div className="mb-1 mt-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">Findings{scan ? `: scan #${scan.id}` : ""}</h1>
         {scan && scan.status === "done" && (

@@ -38,7 +38,7 @@ export default function HistoryPage() {
 
   return (
     <div className="max-w-4xl">
-      <Link to="/" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
+      <Link to="/projects" className="text-sm text-slate-500 hover:underline">&larr; Projects</Link>
       <h1 className="mb-4 mt-2 text-xl font-semibold">History{name ? `: ${name}` : ""}</h1>
       {error && <ErrorBox message={error} onRetry={load} />}
       {!error && scans === null && <Loading text="Loading history..." />}
